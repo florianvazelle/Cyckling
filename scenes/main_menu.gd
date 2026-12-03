@@ -24,7 +24,7 @@ func _ready() -> void:
 	Audio.play_music("menu")
 	UI.screen(self, "", false)
 	var picture := TextureRect.new()
-	picture.texture = load("res://assets/ui/home_bg.png")
+	picture.texture = load("res://assets/ui/home_bg.jpg")
 	picture.set_anchors_preset(PRESET_FULL_RECT)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -73,7 +73,9 @@ func _ready() -> void:
 	_who = who
 	UI.button(who, "Profile", UI.go.bind(get_tree(), "profile_screen"))
 	UI.button(who, "Devices", UI.go.bind(get_tree(), "devices_screen"))
-	UI.avatar(who, Profile.active_name(), UI.go.bind(get_tree(), "profile_picker"))
+	var index := Profile.profiles.map(func(p): return p.id).find(Profile.active_id)
+	UI.avatar(who, Profile.active_name(), UI.go.bind(get_tree(), "profile_picker"),
+		UI.RIDER_COLOURS[Profile.colour_of(index) % UI.RIDER_COLOURS.size()])
 	_corner_bottom = UI.row(self, 12)
 	UI.button(_corner_bottom, "Try the demo", _demo_card)
 	UI.button(_corner_bottom, "Credits", UI.go.bind(get_tree(), "credits"))
@@ -133,8 +135,7 @@ func _ftp_nudge(parent: Control, saved: int) -> void:
 	var buttons := UI.row(card, 8)
 	UI.button(buttons, "Ramp test (20 min)", func():
 		Profile.ftp_nudge_answered(saved)
-		var t := WorkoutLibrary.template("ramp-test")
-		WorkoutLibrary.selected = {"name": t.name, "template": t.id, "segments": WorkoutLibrary.expand(t, {})}
+		WorkoutLibrary.select_template("ramp-test")
 		UI.go(get_tree(), "free_ride"))
 	UI.button(buttons, "Later", func():
 		Profile.ftp_nudge_answered(saved)

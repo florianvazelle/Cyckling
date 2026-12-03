@@ -8,16 +8,17 @@ const MAX_TSS := [["Any TSS", INF], ["TSS up to 50", 50], ["TSS up to 75", 75], 
 
 var _search: LineEdit
 var _tab := "Library"
-var _tab_chips: Array[Button] = []
-var _goal := "All goals"
-var _race := "Any race"
-var _length := 0
-var _goal_chips: Array[Button] = []
-var _race_chips: Array[Button] = []
-var _length_chips: Array[Button] = []
+var _tabs: HBoxContainer  # the band tabs, whose text carries each tab's count
+var _tab_menu: OptionButton  # small windows: the tabs as a dropdown, the band has no room for them
+var _goals := ["All goals"]
+var _goal: OptionButton
+var _length: OptionButton
+var _race: OptionButton
 var _effort: OptionButton
 var _tss: OptionButton
 var _sort: OptionButton
+var _more: Button  # shows the rarer filters, and how many of them are set
+var _more_box: Control
 var _count: Label
 var _list: VBoxContainer
 var _details: VBoxContainer
@@ -28,6 +29,7 @@ var _graph: WorkoutGraph
 var _blocks: VBoxContainer
 var _message: Label
 var _start: Button
+var _page_scroll: ScrollContainer  # small windows: one scroll for the list and the details under it
 
 
 func _ready() -> void:
@@ -42,32 +44,47 @@ func _ready() -> void:
 	UI.button(top, "Import workout", func(): FilePicker.open_bytes(self, WorkoutImport.EXTENSIONS, _preview))
 	_message = UI.error_label(box)
 	_message.visible = false
-	var split := HBoxContainer.new()
+	var split := BoxContainer.new()  # list beside details; small windows stack them (an HBoxContainer can't turn)
+	split.vertical = compact
+	split.size_flags_horizontal = SIZE_EXPAND_FILL
 	split.size_flags_vertical = SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 16)
-	box.add_child(split)
-	# Filters and list scroll together, so small windows still show the list.
-	var list_scroll := ScrollContainer.new()
-	list_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
-	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	split.add_child(list_scroll)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
 	left.add_theme_constant_override("separation", 8)
-	list_scroll.add_child(left)
-	_build_filters(left, left if compact else band)  # the tabs sit in the title band when there is room
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 0 if compact else 470
+	_details = VBoxContainer.new()
+	_details.size_flags_horizontal = SIZE_EXPAND_FILL
+	_details.add_theme_constant_override("separation", 10)
+	if compact:  # one scroll for both: a scroll inside another one would collapse
+		_page_scroll = _scroll(box)
+		_page_scroll.add_child(split)
+		split.add_child(left)
+		split.add_child(panel)
+		panel.add_child(_details)
+	else:  # the filters and list scroll together; the whole detail, Save as mine included, scrolls on its own
+		box.add_child(split)
+		_scroll(split).add_child(left)
+		split.add_child(panel)
+		_scroll(panel).add_child(_details)
+	_build_filters(left, band, compact)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 6)
 	left.add_child(_list)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 290 if compact else 470
-	split.add_child(panel)
-	_details = VBoxContainer.new()
-	_details.add_theme_constant_override("separation", 10)
-	panel.add_child(_details)
 	_start = UI.footer(box, UI.go.bind(get_tree(), "main_menu"), "Start workout", _ride).get_node("Main")
 	_open_first()
+
+
+func _scroll(parent: Control) -> ScrollContainer:
+	var area := ScrollContainer.new()
+	area.size_flags_horizontal = SIZE_EXPAND_FILL
+	area.size_flags_vertical = SIZE_EXPAND_FILL
+	area.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	area.follow_focus = true  # arrow keys bring the focused row into view
+	parent.add_child(area)
+	return area
 
 
 ## Opens the first workout of the current tab, or leaves the detail panel empty.
@@ -83,40 +100,52 @@ func _open_first() -> void:
 		_open(first[0])
 
 
-func _build_filters(parent: Control, tabs_parent: Control) -> void:
-	var tab_row: Container = HFlowContainer.new() if tabs_parent == parent else HBoxContainer.new()  # a row in the band
-	tabs_parent.add_child(tab_row)
-	for i in WorkoutLibrary.TABS.size():
-		_tab_chips.append(UI.chip(tab_row, WorkoutLibrary.TABS[i], WorkoutLibrary.TABS[i] == _tab, func(_on): _pick_tab(i)))
+## The tabs (in the band, or a dropdown in small windows), the search, goal and length, then More filters,
+## which holds race, effort, TSS and sort so the list stays near the top.
+func _build_filters(parent: Control, band: HBoxContainer, compact: bool) -> void:
+	if compact:
+		_tab_menu = _options(parent, WorkoutLibrary.TABS)
+		_tab_menu.selected = WorkoutLibrary.TABS.find(_tab)
+		_tab_menu.item_selected.connect(_pick_tab)
+	else:
+		var heading: Label = band.get_child(0)
+		heading.size_flags_horizontal = SIZE_FILL  # the tabs follow the title
+		heading.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		heading.clip_text = false
+		_tabs = UI.band_tabs(band, WorkoutLibrary.TABS.map(func(t): return [t, t]), _tab, func(t):
+			_pick_tab(WorkoutLibrary.TABS.find(t)))
+		band.move_child(_tabs, 1)
 	_search = LineEdit.new()
 	_search.placeholder_text = "Search by name or goal"
+	_search.right_icon = load("res://assets/ui/icons/search.svg")
 	_search.custom_minimum_size.y = UI.MIN_TOUCH
 	_search.text_changed.connect(func(_t): _refresh_list())
 	parent.add_child(_search)
-	var goals := ["All goals"]
 	for t in WorkoutLibrary.templates():
-		if t.goal not in goals:
-			goals.append(t.goal)
-	var goal_row := HFlowContainer.new()
-	parent.add_child(goal_row)
-	for goal in goals:
-		_goal_chips.append(UI.chip(goal_row, goal, goal == _goal, func(_on): _pick_goal(goal)))
-	var race_row := HFlowContainer.new()
-	parent.add_child(race_row)
-	for race in ["Any race"] + WorkoutLibrary.RACES:
-		_race_chips.append(UI.chip(race_row, race, race == _race, func(_on): _pick_race(race)))
-	var length_row := HFlowContainer.new()
-	parent.add_child(length_row)
-	for i in LENGTHS.size():
-		_length_chips.append(UI.chip(length_row, LENGTHS[i][0], i == _length, func(_on): _pick_length(i)))
-	var more := HFlowContainer.new()  # wraps on narrow windows instead of widening the page
-	parent.add_child(more)
-	_effort = _options(more, ["Any effort"] + WorkoutLibrary.EFFORTS)
-	_tss = _options(more, MAX_TSS.map(func(d): return d[0]))
-	_sort = _options(more, WorkoutLibrary.SORTS.map(func(s): return tr("Sort: %s") % tr(s)))
+		if t.goal not in _goals:
+			_goals.append(t.goal)
+	var main := HFlowContainer.new()  # wraps on narrow windows instead of widening the page
+	main.add_theme_constant_override("h_separation", 8)
+	main.add_theme_constant_override("v_separation", 8)
+	parent.add_child(main)
+	_goal = _options(main, _goals)
+	_length = _options(main, LENGTHS.map(func(d): return d[0]))
+	_more = UI.button(main, "More filters", func():
+		_more_box.visible = not _more_box.visible
+		_refresh_list())
+	_more_box = HFlowContainer.new()
+	_more_box.add_theme_constant_override("h_separation", 8)
+	_more_box.add_theme_constant_override("v_separation", 8)
+	_more_box.visible = false
+	parent.add_child(_more_box)
+	_race = _options(_more_box, ["Any race"] + WorkoutLibrary.RACES)
+	_effort = _options(_more_box, ["Any effort"] + WorkoutLibrary.EFFORTS)
+	_tss = _options(_more_box, MAX_TSS.map(func(d): return d[0]))
+	_sort = _options(_more_box, WorkoutLibrary.SORTS.map(func(s): return tr("Sort: %s") % tr(s)))
 	var status := UI.row(parent, 8)
 	_count = UI.label(status, "", "MutedLabel")
 	_count.size_flags_horizontal = SIZE_EXPAND_FILL
+	_count.size_flags_vertical = SIZE_SHRINK_CENTER
 	UI.button(status, "Reset filters", _reset)
 
 
@@ -131,43 +160,20 @@ func _options(parent: Control, items: Array) -> OptionButton:
 	return node
 
 
-## Chips act as one-choice groups.
 func _pick_tab(index: int) -> void:
 	_tab = WorkoutLibrary.TABS[index]
-	for i in _tab_chips.size():
-		_tab_chips[i].set_pressed_no_signal(i == index)
-	_refresh_list()
-
-
-func _pick_race(race: String) -> void:
-	_race = race
-	for chip in _race_chips:
-		chip.set_pressed_no_signal(chip.text == race)
-	_refresh_list()
-
-
-func _pick_goal(goal: String) -> void:
-	_goal = goal
-	for chip in _goal_chips:
-		chip.set_pressed_no_signal(chip.text == goal)
-	_refresh_list()
-
-
-func _pick_length(index: int) -> void:
-	_length = index
-	for i in _length_chips.size():
-		_length_chips[i].set_pressed_no_signal(i == index)
+	if _tabs:
+		UI.select_segment(_tabs, _tab)
+	else:
+		_tab_menu.selected = index
 	_refresh_list()
 
 
 func _reset() -> void:
 	_search.text = ""
-	_effort.selected = 0
-	_tss.selected = 0
-	_sort.selected = 0
-	_pick_length(0)
-	_pick_race("Any race")
-	_pick_goal("All goals")
+	for filter in [_goal, _length, _race, _effort, _tss, _sort]:
+		filter.selected = 0
+	_refresh_list()
 
 
 func _refresh_list() -> void:
@@ -177,17 +183,23 @@ func _refresh_list() -> void:
 		kept = focused if focused.has_meta("workout") else focused.get_parent().get_parent()
 	for child in _list.get_children():
 		child.queue_free()
-	var f := {"search": _search.text, "min_minutes": LENGTHS[_length][1], "max_minutes": LENGTHS[_length][2],
+	var f := {"search": _search.text, "min_minutes": LENGTHS[_length.selected][1], "max_minutes": LENGTHS[_length.selected][2],
 		"max_tss": MAX_TSS[_tss.selected][1]}
-	if _goal != "All goals":
-		f.goal = _goal
-	if _race != "Any race":
-		f.race = _race
+	if _goal.selected > 0:
+		f.goal = _goals[_goal.selected]
+	if _race.selected > 0:
+		f.race = WorkoutLibrary.RACES[_race.selected - 1]
 	if _effort.selected > 0:
 		f.effort = WorkoutLibrary.EFFORTS[_effort.selected - 1]
 	var all := WorkoutLibrary.entries()
-	for i in _tab_chips.size():  # counts ignore the filters
-		_tab_chips[i].text = "%s %d" % [tr(WorkoutLibrary.TABS[i]), WorkoutLibrary.in_tab(all, WorkoutLibrary.TABS[i]).size()]
+	for i in WorkoutLibrary.TABS.size():  # counts ignore the filters
+		var text := "%s %d" % [tr(WorkoutLibrary.TABS[i]), WorkoutLibrary.in_tab(all, WorkoutLibrary.TABS[i]).size()]
+		if _tabs:
+			UI.caps(_tabs.get_child(i), text)
+		else:
+			_tab_menu.set_item_text(i, text)
+	var hidden := [_race, _effort, _tss, _sort].filter(func(o): return o.selected > 0).size()
+	UI.caps(_more, (tr("More filters") if _more_box.visible or hidden == 0 else tr("More filters (%d)") % hidden))
 	var in_tab := WorkoutLibrary.in_tab(all, _tab)
 	var list := WorkoutLibrary.sort(WorkoutLibrary.filter(in_tab, f), WorkoutLibrary.SORTS[_sort.selected])
 	_count.text = (tr("%d workout") if list.size() == 1 else tr("%d workouts")) % list.size()
@@ -212,7 +224,10 @@ func _row(e: Dictionary) -> void:
 	row.custom_minimum_size.y = 62
 	row.focus_mode = FOCUS_NONE
 	row.set_meta("workout", e.name)
-	row.pressed.connect(_open.bind(e))
+	row.pressed.connect(func():
+		_open(e)
+		if _page_scroll:  # small windows: the details sit under the list, so go down to them
+			(func(): _page_scroll.scroll_vertical = int(_details.get_parent().position.y)).call_deferred())
 	var selected: bool = e.id == _entry.get("id")
 	row.theme_type_variation = "SelectedRow" if selected else "ListRow"
 	_list.add_child(row)
@@ -261,13 +276,7 @@ func _open(entry: Dictionary) -> void:
 	UI.label(_details, entry.name, "SectionLabel").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stats = _stat_grid(_details, compact)
 	_graph = _chart(_details, compact)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_details.add_child(scroll)
-	var body := VBoxContainer.new()
-	body.size_flags_horizontal = SIZE_EXPAND_FILL
-	scroll.add_child(body)
+	var body := _details
 	var template := WorkoutLibrary.template(entry.template)
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -349,22 +358,18 @@ func _update() -> void:
 	_fill(_stats, _graph, segments)
 	for child in _blocks.get_children():
 		child.queue_free()
-	for s in segments:
+	for entry in HudFormat.block_lines(segments, ftp):
 		var line := UI.row(_blocks, 8)
-		var dot := ColorRect.new()
-		dot.color = WorkoutGraph.zone_colour((s.from + s.to) / 2.0)
-		dot.custom_minimum_size = Vector2(10, 10)
-		dot.size_flags_vertical = SIZE_SHRINK_CENTER
-		line.add_child(dot)
-		UI.label(line, block_text(s, ftp))
-
-
-static func block_text(s: Dictionary, ftp: int) -> String:
-	var from := roundi(s.from / 100.0 * ftp)
-	var to := roundi(s.to / 100.0 * ftp)
-	var watts := "%d W" % from if from == to else TranslationServer.translate("%d to %d W") % [from, to]
-	var on_feel := " (%s)" % TranslationServer.translate("on feel") if WorkoutPlayer.is_on_feel(s) else ""
-	return TranslationServer.translate("%d:%02d at %s%s") % [s.duration / 60, s.duration % 60, watts, on_feel]
+		var dots := UI.row(line, 2)
+		dots.size_flags_vertical = SIZE_SHRINK_CENTER
+		for colour in entry.segments.map(func(b): return WorkoutGraph.zone_colour((b.from + b.to) / 2.0)):
+			var dot := ColorRect.new()
+			dot.color = colour
+			dot.custom_minimum_size = Vector2(10, 10)
+			dots.add_child(dot)
+		var words := UI.label(line, entry.text)
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.size_flags_horizontal = SIZE_EXPAND_FILL  # a wrapping label needs the row's width, or it wraps per letter
 
 
 static func _minutes(seconds: int) -> String:

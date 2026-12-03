@@ -274,3 +274,13 @@ func test_resume_at_same_place(t) -> void:
 	t.check(b[2].ride.laps == [0], "no new laps")
 	_free(a)
 	_free(b)
+
+
+func test_block_lines_fold_repeats(t) -> void:
+	var block := func(d, w): return {"duration": d, "from": w, "to": w}
+	var on: Dictionary = block.call(60, 110.0)
+	var off: Dictionary = block.call(120, 55.0)
+	var lines := HudFormat.block_lines([block.call(600, 60.0), on, off, on, off, on, off, block.call(300, 50.0)], 200)
+	t.check(lines.size() == 3, "warm-up, one folded set, cool-down: got %d lines" % lines.size())
+	t.check(lines[1].text == "3 × 1:00 at 220 W, 2:00 at 110 W" and lines[1].segments.size() == 2, "set folded: got %s" % lines[1].text)
+	t.check(HudFormat.block_lines([on, off], 200).size() == 2, "no repeat, nothing folded")

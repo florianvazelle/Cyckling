@@ -43,7 +43,7 @@ The system SHALL render the road around the rider with the ground following the 
 - **THEN** the display shows 3.2 km done, 12.0 km left, 7.5 % and the rider's mark on the elevation profile
 
 ### Requirement: Camera views
-During a ride in the 3D world, the V key and a Camera button on the HUD SHALL cycle the camera through far, close, side, first person, back and helicopter views, in that order, starting at far. The camera SHALL keep following the rider in every view.
+During a ride in the 3D world, the V key and a Camera button on the HUD SHALL cycle the camera through far, close, side, first person, back and helicopter views, in that order, starting at far. The camera SHALL keep following the rider in every view. It SHALL turn smoothly with the road, with no jump where the route's points meet, and frame the rider the same way at any frame rate. Views behind or ahead of the rider SHALL follow the road through bends rather than cut across them. At night the rider's headlight SHALL stay on in every view, first person included.
 
 #### Scenario: Cycling views
 - **WHEN** the rider presses V twice from the start of a ride
@@ -52,6 +52,22 @@ During a ride in the 3D world, the V key and a Camera button on the HUD SHALL cy
 #### Scenario: Touch screen
 - **WHEN** the rider taps the Camera button
 - **THEN** the view changes exactly as with V
+
+#### Scenario: Riding a bend
+- **WHEN** the rider rides through a bend in any view
+- **THEN** the rider's heading and the camera turn smoothly, with no snap every few metres
+
+#### Scenario: Slow machine
+- **WHEN** the same ride runs at 30 fps and at 60 fps in the far view
+- **THEN** the rider appears the same size on screen
+
+#### Scenario: Hairpin
+- **WHEN** the rider rounds a hairpin in the far or close-up view
+- **THEN** the camera stays above the road behind the rider instead of crossing the inside of the bend
+
+#### Scenario: First person at night
+- **WHEN** the rider rides at night in the first person view
+- **THEN** the headlight still lights the road ahead
 
 ### Requirement: Time of day
 Before the first pedal stroke of a ride in the 3D world, the rider SHALL be able to choose morning, golden hour or night with chips on the HUD. The sky, clouds, sun or moon, haze and light SHALL change together to match (see `sky-and-atmosphere`), the road and HUD SHALL stay readable at night, and the choice SHALL be remembered for the next ride.

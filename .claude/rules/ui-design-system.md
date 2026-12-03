@@ -20,3 +20,11 @@ paths: ["scenes/*.gd", "tests/ui_check.gd", "tests/test_layout.gd", "assets/i18n
 - Every new UI string needs a French row in `assets/i18n/strings.csv`, then `godot --headless --import`, or `test_language.gd` fails.
 - Motion: use `UI.tween`, `UI.fade_visible` and `FAST`/`BASE`/`SLOW`, and check `UI.motion_ok(node)` ("Reduce motion"). Live HUD numbers never tween.
 - Small windows (logical size under 900×560, an 800×480 window is 593×356) need their own layout. Check them with the `menu-screenshots` skill and `tests/hud_fit_check.gd`.
+- Test a window's size with `get_viewport().get_visible_rect().size`. `get_viewport_rect()` ignores the small-window scale and reports the unscaled size.
+- Tabs in the title band (`UI.band_tabs`, as on Profile, Devices, Workouts): set the band's heading to `SIZE_FILL`, `OVERRUN_NO_TRIMMING` and `clip_text = false`, or the trimmed title shrinks to nothing and vanishes.
+- A wrapping `Label` inside an `HBoxContainer` needs `SIZE_EXPAND_FILL`, or it gets no width and wraps one letter per line.
+- `test_language.gd` collects the first quoted string of a `UI.label(...)` call as UI text. With a variable as the text, it picks up the style name or a dict key instead. Write `UI.label(x, "", "HudLineLabel")`, then set `.text`.
+- Pure helpers the tests need (text, folding, formats) go in `HudFormat` or `WorkoutLibrary`. Screen scripts name autoloads (`Profile`), so `run_tests.gd` can't compile them.
+- GDScript lambdas copy captured locals, so share mutable state through a Dictionary (`var pick := {"colour": 0}`). `%g` is not a GDScript format code.
+- The ride HUD's fit check runs in English (`hud_fit_check.gd` sets the locale). In French the metrics card can sit up to 24 px off centre with a heart rate strap ("Fréquence cardiaque").
+- Menu backdrop: `assets/ui/home_bg.jpg`, a render of the world from the `design-canvas-sync` probe (`PROBE=world_bg`, 1600×900). Re-render it when the world or rider changes.

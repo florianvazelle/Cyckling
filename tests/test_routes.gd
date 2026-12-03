@@ -88,6 +88,15 @@ func test_bundled_routes(t) -> void:
 	t.check(alpe.size() == 1 and alpe[0].ascent > 1000.0, "Alpe d'Huez climbs over 1000 m")
 
 
+## The rider and the camera turn with direction_at, so it must not jump where samples meet (it did by up to 100° here).
+func test_heading_smooth_across_samples(t) -> void:
+	var r := RouteLibrary.load_route("alpe-dhuez")
+	var worst := 0.0
+	for i in range(1, r.pos.size() - 1):
+		worst = maxf(worst, r.direction_at(i * r.step - 0.01).angle_to(r.direction_at(i * r.step + 0.01)))
+	t.check(rad_to_deg(worst) < 1.0, "heading jumps by %.1f° at a sample" % rad_to_deg(worst))
+
+
 func test_import_survives_reload(t) -> void:
 	t.clean(DIR)
 	RouteLibrary.import_dir = DIR

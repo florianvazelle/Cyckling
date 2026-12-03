@@ -32,6 +32,7 @@ var _road: ShaderMaterial  # shared by every chunk's road, which draws its own l
 var _terrain: ShaderMaterial  # shared by every chunk's ground
 var _rider: RiderRig
 var _camera: Camera3D
+var _cam_offset := Vector3.ZERO  # eased camera position relative to the rider
 var _hud: Control
 var _finished := false
 var _view := 0
@@ -95,11 +96,10 @@ func _ready() -> void:
 	add_child(_rider)
 	if Graphics.current().shadows == "":  # no sun shadows: a soft contact patch grounds the rider
 		_rider.add_child(_blob_shadow())
-	_headlight = OmniLight3D.new()  # keeps the road visible at night
-	_headlight.position = Vector3(0, 2.0, 2.0)
+	_headlight = OmniLight3D.new()  # keeps the road visible at night; not the rider's child, as first person hides the rider
 	_headlight.omni_range = 25.0
 	_headlight.light_energy = 2.0
-	_rider.add_child(_headlight)
+	add_child(_headlight)
 	_rival = RiderRig.new()
 	for mesh: MeshInstance3D in _rival.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():  # see-through copies; the compatibility renderer ignores instance transparency
@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 	elif Recorder.state == RideRecorder.State.PAUSED:
 		speed = 0.0
 	Audio.set_speed(speed)
-	_place(false)
+	_place(false, delta)
 	_animate(delta)
 	_ease_ridges(delta)
 	Trainer.set_road_grade(route.grade_at(distance))  # only sent to the trainer in simulation mode
@@ -164,16 +164,20 @@ func _process(delta: float) -> void:
 		_hud.finish_ride(tr("Route complete."))
 
 
-func _place(snap: bool) -> void:
+func _place(snap: bool, delta := 0.0) -> void:
 	var at := route.position_at(distance)
 	var dir := route.direction_at(distance)
 	_rider.global_transform = Transform3D(Basis.looking_at(-dir), at)  # the model faces +Z
+	_headlight.global_position = _rider.global_transform * Vector3(0, 2.0, 2.0)
 	var view: Array = VIEWS[_view]
-	var eye: Vector3 = at - dir * view[1] + Vector3.UP * view[2] + dir.cross(Vector3.UP) * view[3]
+	# On the road behind (or ahead), so the eye follows bends and grades instead of cutting across them.
+	var eye: Vector3 = route.position_at(distance - view[1]) + Vector3.UP * view[2] + dir.cross(Vector3.UP) * view[3]
 	if _rival.visible:
 		_rival.global_transform = Transform3D(Basis.looking_at(-route.direction_at(_rival_distance)),
 			route.position_at(_rival_distance) + dir.cross(Vector3.UP) * 1.0)
-	_camera.global_position = eye if snap else _camera.global_position.lerp(eye, 0.15)
+	# Eases the offset from the rider, not the position, so a moving rider is never trailed; the same at any frame rate.
+	_cam_offset = eye - at if snap else _cam_offset.lerp(eye - at, 1.0 - exp(-10.0 * delta))
+	_camera.global_position = at + _cam_offset
 	_camera.look_at((route.position_at(distance + view[4]) if view[4] > 0.0 else at) + Vector3.UP * 1.0)
 	if _backdrop:
 		_backdrop.global_position = _camera.global_position  # the horizon stays at eye height
@@ -576,6 +580,8 @@ func _place_area(chunk: Node3D, area_name: String, a: int, b: int, rng: RandomNu
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3))
 			if name in Scenery.ALONG_ROAD:
 				basis = _along_road(i)
+			elif name in Scenery.BUILDINGS:
+				basis = basis.orthonormalized()
 			if keep.call(i) and not _crowds_village(i, offset):
 				transforms.append(Transform3D(basis, _point(i, side * offset) + Vector3.UP * _ground_height(i, side * offset)))
 		_add_multimesh(chunk, name, transforms)

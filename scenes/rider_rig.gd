@@ -13,9 +13,9 @@ const STAND_GRADE := 8.0  # %
 const STAND_CADENCE := 70.0
 const POSTURE_HOLD := 2.0  # s
 const STAND_EASE := 0.4  # s
-## Bones the arm_up one-shot moves; the legs keep pedalling under it.
-const UPPER_BODY := ["spine_01", "spine_02", "spine_03", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r",
-	"upperarm_r", "lowerarm_r", "hand_r", "neck_01", "head"]
+## Bones the arm_up one-shot moves: the raised arm only, so the torso, the other hand on the bars and the legs keep
+## the posture under it (arm_up's seated torso lifted the right hand 11 cm off the bars when out of the saddle).
+const CHEER_BONES := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"]
 const SURFACES := ["jersey", "shorts", "shoes", "skin"]
 const DETAIL_PATH := "res://assets/textures/rider_detail.png"
 ## Jersey pattern cells, in cells right of the plain one in rider_detail.png (tools/make_textures.py RIDER_CELLS).
@@ -214,7 +214,7 @@ func _build_tree() -> void:
 	cheer.fadein_time = 0.2
 	cheer.fadeout_time = 0.3
 	var skeleton_path := str(rider.get_path_to(skeleton))
-	for bone in UPPER_BODY:
+	for bone in CHEER_BONES:
 		cheer.set_filter_path(NodePath("%s:%s" % [skeleton_path, bone]), true)
 	bt.add_node("cheer", cheer)
 	bt.connect_node("stand", 0, "pedal")

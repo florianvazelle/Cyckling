@@ -11,6 +11,7 @@ var failures := 0
 
 func _initialize() -> void:
 	await process_frame
+	TranslationServer.set_locale("en")  # the rider's saved language would change every width measured here
 	var recorder: RideRecorder = root.get_node("Recorder")
 	recorder.current_path = "user://tests/hud_fit/current.jsonl"  # never touch the rider's own ride files
 	DirAccess.make_dir_recursive_absolute("user://tests/hud_fit")
@@ -76,22 +77,21 @@ func _check(choice: String, size: Vector2i) -> void:
 	recorder.discard_current()
 
 
-## Large windows: the metrics card alone and centred at the top, every action in one short card at the bottom-left.
+## Large windows: the ride controls top left, the metrics card centred with the banner in it, Camera, Settings
+## and ? top right, and the trainer card bottom right.
 func _check_large(hud: Control, name: String, size: Vector2i) -> void:
 	var metrics: Control = hud._top.get_child(1)
 	if hud._top.get_child_count() != 3 or not metrics is PanelContainer:
-		_fail("%s: the top row holds only the metrics card between its spacers" % name)
+		_fail("%s: the top row holds the metrics card between its two sides" % name)
 	var off: float = metrics.get_global_rect().get_center().x - size.x / 2.0
 	if absf(off) > 2.0:
 		_fail("%s: the metrics card is %.1f px off centre" % [name, off])
-	if hud._controls_holder.get_parent() != hud._bottom_row or hud._view_holder.get_parent() != hud._buttons_row:
-		_fail("%s: the controls, Camera, Settings and ? share the bottom-left card" % name)
-	var rows := 0
-	for row in hud._controls_stack.get_children() + hud._more_rows.get_children():
-		if row != hud._more_rows and row.visible:
-			rows += 1
-	if rows > 4:
-		_fail("%s: the controls card has %d rows, want at most 4" % [name, rows])
+	if hud._controls_holder.get_parent() != hud._top.get_child(0) or hud._view_holder.get_parent() != hud._top.get_child(2):
+		_fail("%s: the controls sit top left, Camera, Settings and ? top right" % name)
+	if not metrics.is_ancestor_of(hud._banner_panel):
+		_fail("%s: the banner sits in the metrics card" % name)
+	if hud._trainer_stack.get_parent() != hud._trainer_holder or hud._trainer_holder.get_parent() != hud._bottom_row:
+		_fail("%s: the trainer card sits bottom right" % name)
 	var trainer: TrainerService = root.get_node("Trainer")
 	var kept = trainer.trainer
 	trainer.trainer = null  # read the status line without a trainer, then put it back before the next frame
@@ -128,7 +128,8 @@ func _check_hiding(hud: Control, name: String) -> void:
 	hud._toggle_pause()
 
 
-## On a climb the route banner shows it, in place of the route text and profile, and is the only card in the middle.
+## On a climb the route banner shows it, in place of the route text and profile. Small windows show it as the only
+## card in the middle; large ones keep the middle clear, with the banner in the metrics card.
 func _check_climb(hud: Control, size: Vector2i) -> void:
 	var name := "climb at %dx%d, on the climb" % [size.x, size.y]
 	var climb: Dictionary = RouteLibrary.selected.climbs()[0]
@@ -147,8 +148,9 @@ func _check_climb(hud: Control, size: Vector2i) -> void:
 		var rect: Rect2 = panel.get_global_rect()
 		if panel.is_visible_in_tree() and rect.position.y >= top and rect.end.y <= bottom:
 			cards += 1
-	if cards != 1:
-		_fail("%s: %d cards in the middle, want only the banner" % [name, cards])
+	var want := 1 if UI.is_compact(size) else 0
+	if cards != want:
+		_fail("%s: %d cards in the middle, want %d" % [name, cards, want])
 	hud.show_climb({}, climb.end + 10.0, 0)
 	hud.update_route("Route progress", climb.end + 10.0, 1.0)
 	if hud._banner.text != "Route progress" or hud._climb_profile.visible or not hud._route_profile.visible:

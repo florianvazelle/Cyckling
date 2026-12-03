@@ -63,11 +63,11 @@ func test_power_subline(t) -> void:
 	t.check(HudFormat.power_subline(null, 200, 75.0) == "", "nothing without power")
 
 
-func test_gear_label(t) -> void:
-	t.check(HudFormat.gear_label(12, 24) == "Gear 12/24", "got " + HudFormat.gear_label(12, 24))
-	for c in [["gear", 12, "Gear 12/24"], ["intensity", 0.05, "Intensity +5 %"], ["intensity", -0.1, "Intensity -10 %"],
-			["erg", 180, "ERG 180 W"], ["level", 30, "Level 30 %"], ["", 0, ""]]:
-		t.check(HudFormat.adjust_label(c[0], c[1]) == c[2], "%s: got %s" % [c[0], HudFormat.adjust_label(c[0], c[1])])
+func test_adjust_parts(t) -> void:
+	for c in [["gear", 12, ["Gear", "12", "/ 24"]], ["intensity", 0.05, ["Intensity", "+5", "%"]],
+			["intensity", -0.1, ["Intensity", "-10", "%"]], ["erg", 180, ["ERG", "180", "W"]], ["level", 30, ["Level", "30", "%"]],
+			["", 0, ["", "", ""]]]:
+		t.check(HudFormat.adjust_parts(c[0], c[1]) == c[2], "%s: got %s" % [c[0], HudFormat.adjust_parts(c[0], c[1])])
 
 
 ## Every symbol in screen text must exist in the bundled font, or the web build shows empty boxes.

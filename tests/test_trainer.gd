@@ -130,9 +130,9 @@ func test_simulated_trainer(t) -> void:
 ## ERG or level), Camera, and "?". Read from the source, since the ride screen needs the autoloads.
 func test_ride_keys_have_buttons(t) -> void:
 	var source := FileAccess.get_file_as_string("res://scenes/ride_screen.gd")
-	for row in ["_effort_row", "_pair_row"]:
-		t.check(source.contains('UI.square_button(%s, "−"' % row) and source.contains('UI.square_button(%s, "+"' % row), "%s has − and +" % row)
-	t.check(source.contains('"Camera", camera_pressed.emit') and source.contains('UI.square_button(view_buttons, "?"'), "camera and ? buttons")
+	for pair in [["effort", "_effort.bind(-10)", "_effort.bind(10)"], ["pair", "_trainer_side.bind(-1)", "_trainer_side.bind(1)"]]:
+		t.check(source.contains('"−", %s' % pair[1]) and source.contains('"+", %s' % pair[2]), "%s has − and +" % pair[0])
+	t.check(source.contains('"Camera", camera_pressed.emit') and source.contains('"Keys", _toggle_keys'), "camera and ? buttons")
 	t.check(source.contains('"Pause", _toggle_pause') and source.contains('"Lap", Recorder.lap'), "pause and lap buttons")
 	t.check(RideKeys.KEYS.map(func(k): return k.action) == ["harder", "easier", "pause", "lap", "camera", "help"], "no key without a button here")
 

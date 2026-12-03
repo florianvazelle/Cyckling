@@ -6,7 +6,7 @@ const LOOK_DIR := "user://test/look"
 
 func test_skeleton_has_the_bones_the_rig_uses(t) -> void:
 	var rig := RiderRig.new()
-	for bone in ["head", "foot_l", "foot_r"] + RiderRig.UPPER_BODY:
+	for bone in ["head", "foot_l", "foot_r"] + RiderRig.CHEER_BONES:
 		t.check(rig.skeleton.find_bone(bone) >= 0, "rider.glb has no %s bone" % bone)
 	var player: AnimationPlayer = rig.rider.get_node("AnimationPlayer")
 	for clip in ["pedal", "pedal_standing", "coast", "foot_down", "arm_up"]:

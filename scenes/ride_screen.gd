@@ -27,9 +27,9 @@ var _tile: StyleBoxFlat  # the power tile's own style: its fill is the zone colo
 var _tile_ink: Control  # the tile's text, dark or light by the fill
 var _tile_fill := Color.TRANSPARENT  # the fill the tile last moved to; it tweens only when this changes
 var _gauge: ZoneGauge
-var _trainer_name: Label  # the controls card's first line: the trainer and its state
-var _status_row: Control  # that line; small windows show it only when there is no trainer, so the card stays short
-var _effort_keys: Control  # Up and Down after the simulated rider's effort pair
+var _trainer_name: Label  # the trainer card's first line: the trainer and its state
+var _status_row: Control  # that line; small windows move it to the controls card and show it only with no trainer
+var _effort_value: Label  # the simulated rider's effort, in watts
 # controls
 var _reconnect: Button
 var _pause: Button
@@ -42,8 +42,15 @@ var _back: Button
 var _erg: CheckButton
 var _effort_row: Control
 var _pair_row: Control  # the trainer-side − + pair: gear, intensity, ERG target or level
-var _pair_label: Label
-var _times: Control
+var _pair_caption: Label
+var _pair_value: Label
+var _pair_unit: Label
+var _ladder: Control  # every gear as a bar, the one in use lit
+var _trainer_holder: Control  # the trainer card at the bottom right, empty in small windows
+var _trainer_stack: VBoxContainer  # its content, which small windows move to the "More" card
+var _trainer_head: Control  # the status line and the ERG switch
+var _times: Control  # time of day, chosen while the ride waits for the first pedal stroke
+var _times_row: Control  # centres the time of day card under the top row
 var _on_feel: Label
 # context
 var _banner: Label
@@ -51,6 +58,8 @@ var _banner_next: Label  # the workout's next block, under the current one
 var _block_bar: ProgressBar  # how much of the workout block has passed, in its zone colour
 var _grade: Label  # the route's gradient beside its profile
 var _banner_panel: Control
+var _banner_row: Control  # small windows: the banner's own card under the top row
+var _banner_slot: Control  # large windows: the banner's place in the metrics card, under the numbers
 var _route_profile: ElevationProfile
 var _lap_label: Label
 var _lap_time: Label
@@ -91,11 +100,10 @@ var _overlay_top: Control  # spacers that keep the floating controls below the t
 var _overlay_bottom: Control
 var _controls_holder: Container
 var _controls_stack: VBoxContainer
-var _buttons_row: HBoxContainer  # Pause, Lap, Finish or Back; then Camera, Settings and "?" in large windows
-var _more_rows: VBoxContainer  # time of day, effort, Skip/+1 min, ERG and the labelled pair
-var _compact_row: HBoxContainer  # "More", then Camera and "?" when compact
+var _buttons_row: HBoxContainer  # Pause, Lap, Finish or Back
+var _compact_row: HBoxContainer  # "More", then Camera, Settings and "?" when compact
 var _more_card: Control
-var _view_holder: Container
+var _view_holder: Container  # Camera, Settings and "?": bare at the top right in large windows
 var _bottom_row: HBoxContainer
 var _strip: Control
 var _message_box: Control
@@ -124,13 +132,24 @@ func _ready() -> void:
 	page.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(page)
 	_page = page
-	_top = UI.row(page, 16)
-	_spacer(_top)
+	_top = UI.row(page, 16)  # the ride controls, the metrics card, then Camera, Settings and "?"
+	var left := UI.row(_top, 0)
 	_build_metrics(_top)
-	_spacer(_top)  # equal spacers keep the metrics card centred
-	var banner_row := CenterContainer.new()
-	page.add_child(banner_row)
-	_banner_panel = UI.card(banner_row, true)
+	var right := UI.row(_top, 0)
+	right.alignment = BoxContainer.ALIGNMENT_END
+	for side in [left, right]:  # equal sides keep the metrics card centred
+		side.size_flags_horizontal = SIZE_EXPAND_FILL
+		side.mouse_filter = MOUSE_FILTER_IGNORE
+	_build_controls(left)
+	_view_holder = _holder(right)
+	var view_buttons := UI.row(_view_holder, 8)  # bare buttons over the world, no card
+	UI.icon_button(view_buttons, "camera", "Camera", camera_pressed.emit)
+	UI.icon_button(view_buttons, "settings", "Settings", open_settings)
+	_help = UI.icon_button(view_buttons, "help", "Keys", _toggle_keys)
+	_help.visible = not DisplayServer.is_touchscreen_available()
+	_banner_row = CenterContainer.new()
+	page.add_child(_banner_row)
+	_banner_panel = UI.card(_banner_row, true)
 	_banner_panel.get_parent().visible = false  # fades in once it has something to say
 	_banner = UI.label(_banner_panel, "")
 	_banner_next = UI.label(_banner_panel, "", "MutedLabel")
@@ -160,6 +179,7 @@ func _ready() -> void:
 		_climb_profile.by_grade = true
 		_climb_profile.visible = false
 		_banner_column.add_child(_climb_profile)
+	_build_times(page)
 	var climb_row := CenterContainer.new()
 	page.add_child(climb_row)
 	var climb_cards := UI.row(climb_row, 16)  # summit and sprint cards
@@ -193,16 +213,6 @@ func _ready() -> void:
 		_route_map = RouteMap.new()
 		_route_map.route = _route
 		lap_row.add_child(_route_map)
-	_build_controls(bottom_row)
-	_spacer(_buttons_row).custom_minimum_size.x = 24  # Camera, Settings and "?" set apart from the ride controls
-	_view_holder = _holder(_buttons_row)
-	var view_buttons := UI.row(_view_holder, 8)
-	view_buttons.size_flags_vertical = SIZE_SHRINK_END
-	UI.button(view_buttons, "Camera", camera_pressed.emit).size_flags_vertical = SIZE_SHRINK_END
-	UI.button(view_buttons, "Settings", open_settings).size_flags_vertical = SIZE_SHRINK_END
-	_help = UI.square_button(view_buttons, "?", _toggle_keys)
-	_help.size_flags_vertical = SIZE_SHRINK_END
-	_help.visible = not DisplayServer.is_touchscreen_available()
 	var message_box := CenterContainer.new()
 	message_box.size_flags_horizontal = SIZE_EXPAND_FILL
 	message_box.mouse_filter = MOUSE_FILTER_IGNORE
@@ -210,6 +220,7 @@ func _ready() -> void:
 	_message_box = message_box
 	_message = UI.label(message_box, "", "WarnLabel")
 	_message.visible = false
+	_build_trainer(bottom_row)
 	var strip := UI.card(page, true)
 	_strip = strip.get_parent()
 	_strip.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -235,6 +246,7 @@ func _ready() -> void:
 	Trainer.control_pressed.connect(_on_control)
 	Trainer.devices_changed.connect(_update_buttons)
 	get_viewport().size_changed.connect(_fit)
+	_relayout(false)  # puts the banner in the metrics card; _fit then moves things again for small windows
 	_fit()
 	_update_buttons()
 	if restoring and _workout:
@@ -259,58 +271,97 @@ func _spacer(parent: Control) -> Control:
 	return s
 
 
+## The ride controls at the top left: Pause, Lap and Finish while riding, Back before it starts.
 func _build_controls(parent: Control) -> void:
 	_controls_holder = _holder(parent)
-	_controls_holder.size_flags_vertical = SIZE_SHRINK_END
 	var stack := UI.card(_controls_holder, true)
 	_controls_stack = stack
-	_status_row = UI.row(stack, 8)
-	_trainer_name = UI.label(_status_row, "", "MutedLabel")
-	_trainer_name.size_flags_vertical = SIZE_SHRINK_CENTER
-	_reconnect = UI.primary_button(_status_row, "Reconnect", Trainer.scan.bind("trainer"))
 	var buttons := UI.row(stack, 8)
 	_buttons_row = buttons
-	_pause = UI.button(buttons, "Pause", _toggle_pause)
-	_lap = UI.button(buttons, "Lap", Recorder.lap)
-	_finish_gap = Control.new()  # Finish stands apart from Lap, so a hurried lap press can't land on it
-	_finish_gap.custom_minimum_size.x = 24
+	_pause = UI.button(buttons, "Pause", _toggle_pause, "pause")
+	_lap = UI.button(buttons, "Lap", Recorder.lap, "flag")
+	_finish_gap = VSeparator.new()  # Finish stands apart from Lap, so a hurried lap press can't land on it
+	_finish_gap.custom_minimum_size.x = 16
 	buttons.add_child(_finish_gap)
-	_finish = UI.button(buttons, "Finish", func(): pass)  # finishing needs a hold: _finish_down and _finish_up
+	_finish = UI.button(buttons, "Finish", func(): pass, "stop")  # finishing needs a hold: _finish_down and _finish_up
 	_finish.button_down.connect(_finish_down)
 	_finish.button_up.connect(_finish_up)
 	_finish_fill = Panel.new()
 	_finish_fill.add_theme_stylebox_override("panel", UI.box(Color(UI.C.error, 0.35)))
 	_finish_fill.mouse_filter = MOUSE_FILTER_IGNORE
 	_finish.add_child(_finish_fill)
-	_back = UI.button(buttons, "Back", UI.go.bind(get_tree(), "main_menu"))
-	_more_rows = VBoxContainer.new()
-	_more_rows.add_theme_constant_override("separation", 6)
-	stack.add_child(_more_rows)
+	_back = UI.button(buttons, "Back", UI.go.bind(get_tree(), "main_menu"), "back")
+	for button in [_pause, _lap, _finish, _back]:  # as narrow as their words, so the top row fits 1280 px
+		button.theme_type_variation = "StopButton" if button == _finish else "HudButton"
+		button.custom_minimum_size.x = 0
 	_compact_row = UI.row(stack, 8)
 	UI.button(_compact_row, "More", _toggle_more)
 	_compact_row.visible = false
-	stack = _more_rows  # the rows below move to the "More" card in small windows
-	_times = UI.row(stack, 8)  # time of day, chosen while the ride waits for the first pedal stroke
-	UI.label(_times, "Time of day", "MutedLabel")
+
+
+## The time of day card, centred under the top row while the ride waits for the first pedal stroke.
+func _build_times(parent: Control) -> void:
+	var center := CenterContainer.new()
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	parent.add_child(center)
+	_times_row = center
+	_times = UI.card(center, true)
+	var head := UI.row(_times, 24)
+	UI.label(head, "Time of day").size_flags_horizontal = SIZE_EXPAND_FILL
+	UI.label(head, "Pick before you start · hides when you pedal", "MutedLabel").size_flags_vertical = SIZE_SHRINK_CENTER
+	var chip_row := UI.row(_times, 8)
 	var chips := {}
 	for time in RiderProfile.TIMES_OF_DAY:
-		chips[time] = UI.chip(_times, TIME_NAMES[time], Profile.data.time_of_day == time, func(_on):
+		chips[time] = UI.chip(chip_row, TIME_NAMES[time], Profile.data.time_of_day == time, func(_on):
 				for other in chips:
 					chips[other].set_pressed_no_signal(other == time)
 				Profile.set_value("time_of_day", time)
 				time_of_day_changed.emit())
-	_effort_row = UI.row(stack, 8)
-	_effort_row.visible = Trainer.trainer is SimulatedTrainer
-	UI.label(_effort_row, "Your effort", "MutedLabel")
-	UI.square_button(_effort_row, "−", _effort.bind(-10))
-	UI.square_button(_effort_row, "+", _effort.bind(10))
-	_effort_keys = UI.row(_effort_row, 2)  # its key caps hide themselves on touch screens
-	_effort_keys.size_flags_vertical = SIZE_SHRINK_CENTER
-	UI.keycap(_effort_keys, "Up")
-	UI.keycap(_effort_keys, "Down")
-	var adjust: Control = null  # Skip and +1 min, or the ERG switch; the − + pair shares its row
+
+
+## The trainer card at the bottom right: the trainer and the ERG switch, the trainer-side setting in big numbers
+## with its − + and, for gears, a bar per gear; Skip and +1 min in a workout; the simulated rider's effort.
+func _build_trainer(parent: Control) -> void:
+	_trainer_stack = UI.card(parent, true)
+	_trainer_stack.custom_minimum_size.x = 260
+	_trainer_holder = _trainer_stack.get_parent()
+	_trainer_holder.size_flags_vertical = SIZE_SHRINK_END  # sits on the chart, like the lap card
+	_trainer_head = UI.row(_trainer_stack, 8)
+	_status_row = UI.row(_trainer_head, 8)
+	_status_row.size_flags_horizontal = SIZE_EXPAND_FILL
+	_trainer_name = UI.label(_status_row, "", "MutedLabel")
+	_trainer_name.size_flags_vertical = SIZE_SHRINK_CENTER
+	_reconnect = UI.primary_button(_status_row, "Reconnect", Trainer.scan.bind("trainer"))
+	if not _workout and _route == null and Trainer.trainer and Trainer.trainer.controllable:
+		_erg = CheckButton.new()
+		_erg.text = "ERG"
+		_erg.focus_mode = FOCUS_NONE
+		_erg.button_pressed = Trainer.mode == TrainerService.Mode.ERG
+		_erg.toggled.connect(func(on): Trainer.set_mode(TrainerService.Mode.ERG if on else TrainerService.Mode.SIMULATION))  # off: the road's hills set the resistance
+		_trainer_head.add_child(_erg)
+	_pair_row = VBoxContainer.new()
+	_trainer_stack.add_child(_pair_row)
+	_pair_row.add_child(HSeparator.new())
+	_pair_caption = UI.label(_pair_row, "")
+	var line := UI.row(_pair_row, 8)
+	_pair_value = UI.label(line, "", "FocalLabel")
+	_pair_unit = UI.label(line, "", "HudLineLabel")
+	_pair_unit.self_modulate = UI.C.muted
+	_pair_unit.size_flags_horizontal = SIZE_EXPAND_FILL
+	_pair_unit.size_flags_vertical = SIZE_SHRINK_END
+	UI.align_unit.call_deferred(_pair_value, _pair_unit)
+	var steps := VBoxContainer.new()
+	steps.size_flags_vertical = SIZE_SHRINK_CENTER
+	line.add_child(steps)
+	UI.square_button(steps, "+", _trainer_side.bind(1))
+	UI.square_button(steps, "−", _trainer_side.bind(-1))
+	_ladder = Control.new()
+	_ladder.custom_minimum_size.y = 22
+	_ladder.mouse_filter = MOUSE_FILTER_IGNORE
+	_ladder.draw.connect(_draw_ladder)
+	_pair_row.add_child(_ladder)
 	if _workout:
-		adjust = UI.row(stack, 8)
+		var adjust := UI.row(_trainer_stack, 8)
 		UI.button(adjust, "Skip", func():
 			if _player:
 				_player.skip()
@@ -320,18 +371,32 @@ func _build_controls(parent: Control) -> void:
 				_player.extend()
 				_workout_graph.segments = _player.segments
 				_note_workout())
-	elif _route == null and Trainer.trainer and Trainer.trainer.controllable:
-		_erg = CheckButton.new()
-		_erg.text = "ERG"
-		_erg.focus_mode = FOCUS_NONE
-		_erg.button_pressed = Trainer.mode == TrainerService.Mode.ERG
-		_erg.toggled.connect(func(on): Trainer.set_mode(TrainerService.Mode.ERG if on else TrainerService.Mode.SIMULATION))  # off: the road's hills set the resistance
-		adjust = UI.row(stack, 8)
-		adjust.add_child(_erg)
-	_pair_row = UI.row(adjust if adjust else stack, 8)
-	UI.square_button(_pair_row, "−", _trainer_side.bind(-1))
-	_pair_label = UI.label(_pair_row, "")
-	UI.square_button(_pair_row, "+", _trainer_side.bind(1))
+	var effort := VBoxContainer.new()
+	effort.visible = Trainer.trainer is SimulatedTrainer
+	_trainer_stack.add_child(effort)
+	effort.add_child(HSeparator.new())
+	_effort_row = UI.row(effort, 8)
+	var caption := UI.label(_effort_row, "Your effort")
+	caption.size_flags_horizontal = SIZE_EXPAND_FILL
+	caption.size_flags_vertical = SIZE_SHRINK_CENTER
+	var reading := UI.row(_effort_row, 4)
+	reading.size_flags_vertical = SIZE_SHRINK_CENTER
+	_effort_value = UI.label(reading, "", "HudLineLabel")
+	var watts := UI.label(reading, "W", "MutedLabel")
+	watts.size_flags_vertical = SIZE_SHRINK_END
+	UI.align_unit.call_deferred(_effort_value, watts)
+	UI.square_button(_effort_row, "−", _effort.bind(-10))
+	UI.square_button(_effort_row, "+", _effort.bind(10))
+
+
+## A bar per virtual gear, taller as the gears get harder: the gears below the one in use lit, that one white.
+func _draw_ladder() -> void:
+	var count := TrainerService.GEARS
+	var step := _ladder.size.x / count
+	for g in range(1, count + 1):
+		var h := _ladder.size.y * lerpf(0.45, 1.0, (g - 1) / float(count - 1))
+		var fill: Color = UI.C.text if g == Trainer.gear else (UI.C.border.lightened(0.35) if g < Trainer.gear else UI.C.border)
+		_ladder.draw_rect(Rect2((g - 1) * step, _ladder.size.y - h, step - 3, h), fill)
 
 
 ## The metrics bar: the zone-coloured power tile with its gauge, then a cell per number with its icon.
@@ -357,12 +422,16 @@ func _build_metrics(parent: Control) -> void:
 	_power_target.visible = false
 	_gauge = ZoneGauge.new()
 	tile_column.add_child(_gauge)
-	_speed = UI.metric(numbers, "Speed", "km/h", "MetricLabel", "speed", UI.C.text)
-	_cadence = UI.metric(numbers, "Cadence", "rpm", "MetricLabel", "cadence", UI.C.text)
-	_hr = UI.metric(numbers, "Heart rate", "bpm", "MetricLabel", "heart", UI.C.error)
+	_banner_slot = VBoxContainer.new()  # the numbers, then the route or workout banner in large windows
+	_banner_slot.add_theme_constant_override("separation", 10)
+	numbers.add_child(_banner_slot)
+	var cells := UI.row(_banner_slot, 10)
+	_speed = UI.metric(cells, "Speed", "km/h", "MetricLabel", "speed", UI.C.text)
+	_cadence = UI.metric(cells, "Cadence", "rpm", "MetricLabel", "cadence", UI.C.text)
+	_hr = UI.metric(cells, "Heart rate", "bpm", "MetricLabel", "heart", UI.C.error)
 	_hr.value.get_parent().get_parent().visible = false  # fades in once a heart rate arrives
-	_time = UI.metric(numbers, "Time", "", "HudLineLabel", "clock", UI.C.text)  # secondary: smaller numbers
-	_distance = UI.metric(numbers, "Distance", "km", "HudLineLabel", "distance", UI.C.text)
+	_time = UI.metric(cells, "Time", "", "HudLineLabel", "clock", UI.C.text)  # secondary: smaller numbers
+	_distance = UI.metric(cells, "Distance", "km", "HudLineLabel", "distance", UI.C.text)
 	_on_feel = UI.status(card, "On feel", "warn")
 	_on_feel.visible = false
 	_fps = UI.label(card, "", "MutedLabel")
@@ -376,12 +445,14 @@ func _fit() -> void:
 	var compact := UI.is_compact(window)
 	_compact = compact
 	_power.value.theme_type_variation = "MetricLabel" if window.x < UI.COMPACT_WIDTH else "FocalLabel"
-	_power_target.theme_type_variation = "HudLineLabel" if compact else "MetricLabel"
+	_power_target.theme_type_variation = "HudLineLabel"  # small, so a workout's tile leaves the top row room
 	if _power.value.is_inside_tree():
 		UI.align_unit(_power.value, _power.unit)
 		UI.align_unit(_power.value, _power_target)
 	for cell in [_power, _speed, _cadence, _hr, _time, _distance]:  # small windows: the icons name the cells
 		cell.caption.visible = not compact
+		if cell != _power:
+			cell.caption.get_parent().get_child(0).visible = compact
 		if cell in [_speed, _cadence, _hr]:
 			cell.value.theme_type_variation = "HudLineLabel" if compact else "MetricLabel"
 			if cell.value.is_inside_tree():
@@ -392,12 +463,14 @@ func _fit() -> void:
 	_lap_best.visible = not compact
 	_lap_time.visible = not compact
 	_banner.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if compact else TextServer.OVERRUN_NO_TRIMMING
+	for line in [_banner, _banner_next]:  # large: wraps at the numbers' width rather than widening the metrics card
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 	_banner.custom_minimum_size.x = window.x - 92 if compact and _route == null else 0.0  # margins and panel padding
 	var chart_height := 56.0 if compact else 110.0
 	if _route_map:
 		_route_map.custom_minimum_size = Vector2(90, 56) if compact else Vector2(120, 90)
 	if _route_profile:
-		_route_profile.custom_minimum_size = Vector2(300, 30) if compact else Vector2(420, 54)
+		_route_profile.custom_minimum_size = Vector2(300, 30) if compact else Vector2(220, 40)
 		_climb_profile.custom_minimum_size = _route_profile.custom_minimum_size  # the banner keeps its height on a climb
 	var chart_width := 200.0 if compact else 300.0  # small windows: the chart shares its row with the lap card
 	if _workout_graph:
@@ -406,8 +479,9 @@ func _fit() -> void:
 		_power_strip.custom_minimum_size = Vector2(chart_width, chart_height * 0.7)
 
 
-## Moves the controls, Camera and "?", the message, the chart and the route text between the large and the small
-## layout. Nodes move rather than being built twice, so their callbacks and state stay as they are.
+## Moves the controls, Camera and "?", the time of day, the trainer card, the message, the chart and the route
+## banner between the large and the small layout. Nodes move rather than being built twice, so their callbacks
+## and state stay as they are.
 func _relayout(compact: bool) -> void:
 	_layout_compact = compact
 	_more_card.get_parent().hide()
@@ -416,29 +490,44 @@ func _relayout(compact: bool) -> void:
 	for holder in _hideable:
 		holder.custom_minimum_size = Vector2.ZERO
 	_compact_row.visible = compact
+	_trainer_holder.visible = not compact
+	var banner_card := _banner_panel.get_parent()
 	if compact:
 		_controls_holder.reparent(_overlay, false)
 		_overlay.move_child(_controls_holder, 1)
-		_more_rows.reparent(_more_card, false)
-		_more_card.move_child(_more_rows, 0)
+		_status_row.reparent(_controls_stack, false)
+		_controls_stack.move_child(_status_row, 0)
+		_times.reparent(_more_card, false)
+		_more_card.move_child(_times, 0)
+		_trainer_stack.reparent(_more_card, false)
+		_more_card.move_child(_trainer_stack, 1)
 		_view_holder.reparent(_compact_row, false)
+		_controls_stack.get_parent().remove_theme_stylebox_override("panel")  # floating mid-screen, it needs its card
 		_message_box.reparent(_overlay, false)
 		_overlay.move_child(_message_box, _overlay.get_child_count() - 2)
 		_strip.reparent(_bottom_row, false)
+		banner_card.reparent(_banner_row, false)
+		banner_card.theme_type_variation = "HudPanel"
 		if _banner_column:
 			_banner.reparent(_banner_column, false)
 			_banner_column.move_child(_banner, 0)
 	else:
-		_controls_holder.reparent(_bottom_row, false)
-		_bottom_row.move_child(_controls_holder, 1)
-		_more_rows.reparent(_controls_stack, false)
-		_controls_stack.move_child(_more_rows, 2)  # after the status line and the buttons
-		_view_holder.reparent(_buttons_row, false)
+		_controls_holder.reparent(_top.get_child(0), false)
+		_status_row.reparent(_trainer_head, false)
+		_trainer_head.move_child(_status_row, 0)
+		_times.reparent(_times_row.get_child(0), false)
+		_trainer_stack.reparent(_trainer_holder, false)
+		_view_holder.reparent(_top.get_child(2), false)
+		_controls_stack.get_parent().add_theme_stylebox_override("panel", StyleBoxEmpty.new())  # bare buttons top left
 		_message_box.reparent(_bottom_row, false)
+		_bottom_row.move_child(_message_box, 1)
 		_strip.reparent(_page, false)
+		banner_card.reparent(_banner_slot, false)
+		banner_card.theme_type_variation = "HudInset"
 		if _banner_column:
 			_banner.reparent(_banner_panel, false)
 			_banner_panel.move_child(_banner, 0)
+	_update_buttons()
 
 
 ## The floating layer for small windows: the controls below the top row, the message above the bottom row.
@@ -533,8 +622,15 @@ func _process(_delta: float) -> void:
 	_distance.unit.text = distance_text[1]
 	var kind := _trainer_kind()
 	_pair_row.visible = kind != ""
-	_pair_label.text = HudFormat.adjust_label(kind, {"gear": Trainer.gear, "intensity": _player.offset if _player else 0.0,
+	var parts := HudFormat.adjust_parts(kind, {"gear": Trainer.gear, "intensity": _player.offset if _player else 0.0,
 		"erg": Trainer.erg_watts, "level": Trainer.level}.get(kind, 0))
+	_pair_caption.text = parts[0]
+	_pair_value.text = parts[1]
+	_pair_unit.text = parts[2]
+	_ladder.visible = kind == "gear"
+	_ladder.queue_redraw()
+	if Trainer.trainer is SimulatedTrainer:
+		_effort_value.text = str(Trainer.trainer.effort)
 	var laps := HudFormat.lap_times(Recorder.ride.get("laps", [0]), moving)
 	_lap_label.text = tr("Lap %d") % laps.lap
 	_lap_time.text = HudFormat.mmss(laps.time)
@@ -909,12 +1005,15 @@ func _update_buttons() -> void:
 	else:
 		_trainer_name.text = "%s · %s" % [remembered, tr("Not connected")] if remembered else tr("Not connected")
 	_pause.visible = not idle
-	UI.caps(_pause, "Resume" if Recorder.state == RideRecorder.State.PAUSED else "Pause")
+	var paused := Recorder.state == RideRecorder.State.PAUSED
+	UI.caps(_pause, "Resume" if paused else "Pause")
+	UI.set_icon(_pause, "play" if paused else "pause")
 	_lap.visible = Recorder.state == RideRecorder.State.RECORDING
 	_finish.visible = not idle
 	_finish_gap.visible = _finish.visible
 	_back.visible = idle
 	_times.visible = idle
+	_times_row.visible = idle and not _layout_compact  # small windows keep the time of day in the "More" card
 
 
 ## Holding Finish for a second ends the ride; letting go earlier only says how.

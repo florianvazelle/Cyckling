@@ -238,9 +238,9 @@ func position_at(d: float) -> Vector3:
 	return pos[i].lerp(pos[i + 1], f - i)
 
 
-## Horizontal travel direction at a distance (unit vector).
+## Horizontal travel direction at a distance (unit vector). Taken over one sample around d, so it turns smoothly
+## instead of jumping where samples meet.
 func direction_at(d: float) -> Vector3:
-	var i := mini(int(index_at(d)), pos.size() - 2)
-	var dir := pos[i + 1] - pos[i]
+	var dir := position_at(d + step * 0.5) - position_at(d - step * 0.5)
 	dir.y = 0.0
 	return dir.normalized() if dir.length() > 0.001 else Vector3.FORWARD

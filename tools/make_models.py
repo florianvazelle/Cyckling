@@ -20,7 +20,7 @@ import random
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, geometry
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out_dir = args[0]
@@ -657,9 +657,10 @@ def window(centre, normal, width=1.9, height=1.5):
 
 
 def door(centre, normal, width=1.2, height=2.3):
+    """A door on the ground, standing 1 cm proud of the wall and of plinths up to 0.05 m, so it never z-fights them."""
     nx, ny = normal
     size = (0.06, width, height) if nx else (width, 0.06, height)
-    whole(cube(1.0, (centre[0] + nx * 0.02, centre[1] + ny * 0.02, height / 2 + 0.3), "door", scale=size))
+    whole(cube(1.0, (centre[0] + nx * 0.04, centre[1] + ny * 0.04, height / 2), "door", scale=size))
 
 
 def gable_roof(length, width, eaves_z, ridge_z, cell, overhang=0.35, thickness=0.15):
@@ -673,26 +674,43 @@ def gable_roof(length, width, eaves_z, ridge_z, cell, overhang=0.35, thickness=0
          cell)
 
 
-def gables(length, width, eaves_z, ridge_z, cell):
+def panel(verts, cell):
+    """A flat one-sided polygon, such as a gable end, wound to face away from the model's origin: Godot culls back
+    faces, and recalc_face_normals can't orient a lone face (it flipped half the gables)."""
+    verts = [Vector(v) for v in verts]
+    if geometry.normal(verts).dot(sum(verts, Vector()) / len(verts)) < 0:
+        verts.reverse()
+    return mesh(verts, [tuple(range(len(verts)))], cell, recalc=False)
+
+
+def gables(length, width, eaves_z, ridge_z, cell, drop=0.0):
+    """Gable ends; drop (the wall's bevel) lowers their base over the bevelled wall top, which otherwise shows a slit."""
     for x in (-length / 2, length / 2):
-        mesh([(x, -width / 2, eaves_z), (x, width / 2, eaves_z), (x, 0, ridge_z)], [(0, 1, 2)], cell)
+        panel([(x, -width / 2, eaves_z - drop), (x, width / 2, eaves_z - drop), (x, 0, ridge_z)], cell)
 
 
-def shell(length, width, eaves_z, ridge_z, wall, roof):
-    """A building's far version: a box under a pitched roof, about 20 triangles."""
+## Metres buildings reach below their origin: placed by the ground at their centre, they would float over a slope.
+FOOTING = 2.0
+
+
+def shell(length, width, eaves_z, ridge_z, wall, roof, overhang=0.3, x=0.0):
+    """A building's far version: a box under a pitched roof, about 20 triangles, centred x along X like the near one."""
     def far():
-        cube(1.0, (0, 0, eaves_z / 2), wall, scale=(length, width, eaves_z))
+        before = set(bpy.data.objects)
+        cube(1.0, (0, 0, (eaves_z - FOOTING) / 2), wall, scale=(length, width, eaves_z + FOOTING))
         gables(length, width, eaves_z, ridge_z, wall)
-        gable_roof(length, width, eaves_z, ridge_z, roof, overhang=0.3, thickness=0.05)
+        gable_roof(length, width, eaves_z, ridge_z, roof, overhang=overhang, thickness=0.05)
+        for o in set(bpy.data.objects) - before:
+            o.location.x += x
     return far
 
 
 # House: plastered walls on a stone plinth, gables, a tiled roof with eaves, a chimney, shuttered windows and a door.
 bevel(cube(1.0, (0, 0, 2.0), "plaster", scale=(8, 6, 4)), 0.05)
-bevel(cube(1.0, (0, 0, 0.2), "stone", scale=(8.2, 6.2, 0.4)), 0.04)
-gables(8, 6, 4, 6.3, "plaster")
+bevel(cube(1.0, (0, 0, (0.4 - FOOTING) / 2), "stone", scale=(8.2, 6.2, 0.4 + FOOTING)), 0.04)
+gables(8, 6, 4, 6.3, "plaster", drop=0.05)
 gable_roof(8, 6, 4, 6.3, "roof_red")
-bevel(cube(1.0, (2.2, 1.4, 6.3), "brick", scale=(0.6, 0.6, 1.8)), 0.03)
+bevel(cube(1.0, (2.2, 1.4, 6.1), "brick", scale=(0.6, 0.6, 2.2)), 0.03)  # its foot inside the roof on the low side
 bevel(cube(1.0, (2.2, 1.4, 7.25), "concrete", scale=(0.75, 0.75, 0.12)), 0.02)
 door((0, -3.0), (0, -1))
 bevel(cube(1.0, (0, -3.35, 0.1), "stone", scale=(1.8, 0.6, 0.2)), 0.04)
@@ -705,7 +723,7 @@ world_export("house", far=shell(8, 6, 4, 6.3, "plaster", "roof_red"))
 
 # Barn: plank walls on a stone base, a gambrel slate roof, big plank doors and a hayloft door.
 bevel(cube(1.0, (0, 0, 2.25), "timber", scale=(10, 7, 4.5)), 0.04)
-bevel(cube(1.0, (0, 0, 0.15), "stone", scale=(10.2, 7.2, 0.3)), 0.04)
+bevel(cube(1.0, (0, 0, (0.3 - FOOTING) / 2), "stone", scale=(10.2, 7.2, 0.3 + FOOTING)), 0.04)
 outer = [(-3.8, 4.3), (-3.0, 6.2), (0, 7.3), (3.0, 6.2), (3.8, 4.3)]
 inner = [(-3.6, 4.4), (-2.85, 6.05), (0, 7.1), (2.85, 6.05), (3.6, 4.4)]
 profile = outer + inner[::-1]
@@ -713,7 +731,7 @@ mesh([(x, y, z) for x in (-5.3, 5.3) for y, z in profile],
      [(k, k + 1, 8 - k, 9 - k) for k in range(4)] + [(10 + k, 11 + k, 18 - k, 19 - k) for k in range(4)]
      + [(i, (i + 1) % 10, (i + 1) % 10 + 10, i + 10) for i in range(10)], "roof_slate")
 for x in (-5.0, 5.0):
-    mesh([(x, -3.5, 4.5), (x, -2.8, 6.0), (x, 0, 7.05), (x, 2.8, 6.0), (x, 3.5, 4.5)], [(0, 1, 2), (0, 2, 4), (2, 3, 4)], "timber")
+    panel([(x, -3.5, 4.46), (x, -2.8, 6.0), (x, 0, 7.05), (x, 2.8, 6.0), (x, 3.5, 4.46)], "timber")
 for y in (-1.0, 1.0):
     bevel(cube(1.0, (5.05, y, 1.6), "planks", scale=(0.08, 1.9, 3.1)), 0.02)
 bevel(cube(1.0, (5.06, 0, 3.3), "planks", scale=(0.1, 4.25, 0.15)), 0.02)
@@ -795,11 +813,11 @@ for k in range(8):
 world_export("poplar", fit=((-1.5, -1.5, 0.0), (1.5, 1.5, 16.0)), far="impostor")
 
 # Chalet: a stone ground floor, a timber upper floor with a balcony, and a wide low slate roof with deep eaves.
-bevel(cube(1.0, (0, 0, 1.25), "stone", scale=(8, 6.5, 2.5)), 0.05)
+bevel(cube(1.0, (0, 0, (2.5 - FOOTING) / 2), "stone", scale=(8, 6.5, 2.5 + FOOTING)), 0.05)
 bevel(cube(1.0, (0, 0, 3.6), "timber", scale=(8, 6.5, 2.2)), 0.04)
-gables(8, 6.5, 4.7, 6.4, "timber")
+gables(8, 6.5, 4.7, 6.4, "timber", drop=0.04)
 gable_roof(8, 6.5, 4.7, 6.4, "roof_slate", overhang=1.0)
-bevel(cube(1.0, (0, -3.9, 2.75), "planks", scale=(6.5, 1.2, 0.12)), 0.02)
+bevel(cube(1.0, (0, -3.85, 2.75), "planks", scale=(6.5, 1.2, 0.12)), 0.02)  # against the wall
 for x in (-3.1, -1.55, 0.0, 1.55, 3.1):
     cube(1.0, (x, -4.45, 3.2), "planks", scale=(0.1, 0.1, 0.9))
 cube(1.0, (0, -4.45, 3.62), "planks", scale=(6.5, 0.1, 0.1))
@@ -807,20 +825,28 @@ door((0, -3.25), (0, -1))
 for x in (-2.6, 2.6):
     window((x, -3.25, 1.4), (0, -1))
     window((x, -3.25, 3.7), (0, -1))
-world_export("chalet", far=shell(8, 6.5, 4.7, 6.4, "timber", "roof_slate"))
+world_export("chalet", far=shell(8, 6.5, 4.7, 6.4, "timber", "roof_slate", overhang=1.0))
 
 # Vineyard hut: a small dry-stone cabin with a single-pitch tiled roof and a dark doorway.
 rng = random.Random(13)
-jitter(bevel(cube(1.0, (0, 0, 1.2), "stone", scale=(3.0, 2.6, 2.4)), 0.06), 0.02, rng)
-mesh([(-1.8, -1.6, 2.7), (1.8, -1.6, 2.7), (1.8, 1.6, 2.2), (-1.8, 1.6, 2.2),
-      (-1.8, -1.6, 2.85), (1.8, -1.6, 2.85), (1.8, 1.6, 2.35), (-1.8, 1.6, 2.35)],
-     [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], "roof_red")
-whole(cube(1.0, (0.5, -1.31, 0.9), "door", scale=(0.8, 0.04, 1.6)))
+def hut():
+    """The hut's walls, their top sloping into the roof slab (a flat top left a gap at the front and poked through
+    at the back), and the roof."""
+    profile = [(-1.3, -FOOTING), (-1.3, 2.7), (1.3, 2.3), (1.3, -FOOTING)]
+    walls = mesh([(x, y, z) for x in (-1.5, 1.5) for y, z in profile],
+                 [(0, 1, 2, 3), (4, 5, 6, 7)] + [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)], "stone")
+    mesh([(-1.8, -1.6, 2.7), (1.8, -1.6, 2.7), (1.8, 1.6, 2.2), (-1.8, 1.6, 2.2),
+          (-1.8, -1.6, 2.85), (1.8, -1.6, 2.85), (1.8, 1.6, 2.35), (-1.8, 1.6, 2.35)],
+         [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], "roof_red")
+    return walls
+
+
+jitter(bevel(hut(), 0.06), 0.02, rng)
+whole(cube(1.0, (0.5, -1.36, 0.8), "door", scale=(0.8, 0.04, 1.6)))  # proud of the jittered wall
 
 
 def hut_far():
-    cube(1.0, (0, 0, 1.2), "stone", scale=(3.0, 2.6, 2.4))
-    mesh([(-1.8, -1.6, 2.7), (1.8, -1.6, 2.7), (1.8, 1.6, 2.2), (-1.8, 1.6, 2.2)], [(0, 1, 2, 3)], "roof_red")
+    hut()
 
 
 world_export("stone_hut", far=hut_far)
@@ -841,42 +867,42 @@ world_export("peak")
 # New kinds: farm and village buildings, village street furniture and roadside props.
 
 # Farmhouse: a long two-storey stone house with a plastered upper floor, a timber barn end, a tiled roof and chimneys.
-bevel(cube(1.0, (-1.5, 0, 1.5), "stone", scale=(11, 7, 3.0)), 0.05)
+bevel(cube(1.0, (-1.5, 0, (3.0 - FOOTING) / 2), "stone", scale=(11, 7, 3.0 + FOOTING)), 0.05)
 bevel(cube(1.0, (-1.5, 0, 4.25), "plaster_ochre", scale=(11, 7, 2.5)), 0.04)
-bevel(cube(1.0, (6.5, 0, 2.5), "timber", scale=(5, 7, 5.0)), 0.04)
+bevel(cube(1.0, (6.5, 0, (5.0 - FOOTING) / 2), "timber", scale=(5, 7, 5.0 + FOOTING)), 0.04)
 for x0, length in ((-1.5, 11), (6.5, 5)):
     for x in (x0 - length / 2, x0 + length / 2):
-        mesh([(x, -3.5, 5.5 if x0 < 0 else 5.0), (x, 3.5, 5.5 if x0 < 0 else 5.0), (x, 0, 7.8 if x0 < 0 else 7.0)], [(0, 1, 2)],
-             "plaster_ochre" if x0 < 0 else "timber")
+        panel([(x, -3.5, 5.46 if x0 < 0 else 4.96), (x, 3.5, 5.46 if x0 < 0 else 4.96), (x, 0, 7.8 if x0 < 0 else 7.0)],
+              "plaster_ochre" if x0 < 0 else "timber")
 for obj_x, length, eaves, ridge in ((-1.5, 11, 5.5, 7.8), (6.5, 5, 5.0, 7.0)):
     before = set(bpy.data.objects)
     gable_roof(length, 7, eaves, ridge, "roof_red", overhang=0.3)
     for o in set(bpy.data.objects) - before:
         o.location.x += obj_x
-bevel(cube(1.0, (-5.0, 1.5, 8.0), "brick", scale=(0.7, 0.7, 2.0)), 0.03)
+bevel(cube(1.0, (-5.0, 1.5, 7.75), "brick", scale=(0.7, 0.7, 2.5)), 0.03)  # its foot inside the roof on the low side
 door((-1.5, -3.5), (0, -1))
 for x in (-6.0, -3.6, 0.6, 3.0):
     window((x, -3.5, 1.7), (0, -1), width=1.7, height=1.3)
     window((x, -3.5, 4.3), (0, -1), width=1.7, height=1.3)
 bevel(cube(1.0, (6.5, -3.52, 1.6), "planks", scale=(3.0, 0.08, 3.2)), 0.02)
-world_export("farmhouse", far=shell(16, 7, 5.5, 7.8, "plaster_ochre", "roof_red"))
+world_export("farmhouse", far=shell(16, 7, 5.5, 7.8, "plaster_ochre", "roof_red", x=1.0))
 
 # Village houses: narrow, tall town houses that stand in rows facing the street (-Y).
 bevel(cube(1.0, (0, 0, 3.5), "plaster_ochre", scale=(6, 8, 7)), 0.04)
-bevel(cube(1.0, (0, 0, 0.3), "stone", scale=(6.1, 8.1, 0.6)), 0.03)
-gables(6, 8, 7, 9.2, "plaster_ochre")
+bevel(cube(1.0, (0, 0, (0.6 - FOOTING) / 2), "stone", scale=(6.1, 8.1, 0.6 + FOOTING)), 0.03)
+gables(6, 8, 7, 9.2, "plaster_ochre", drop=0.04)
 gable_roof(6, 8, 7, 9.2, "roof_red", overhang=0.4)
 door((-1.6, -4.0), (0, -1))
 window((1.2, -4.0, 1.8), (0, -1), width=1.7, height=1.4)
 for x in (-1.5, 1.5):
     window((x, -4.0, 4.6), (0, -1), width=1.6, height=1.4)
     window((x, 4.0, 4.6), (0, 1), width=1.6, height=1.4)
-bevel(cube(1.0, (1.8, 2.0, 9.6), "brick", scale=(0.6, 0.6, 1.6)), 0.03)
+bevel(cube(1.0, (1.8, 2.0, 8.95), "brick", scale=(0.6, 0.6, 2.9)), 0.03)  # its foot inside the roof on the low side
 world_export("village_house", far=shell(6, 8, 7, 9.2, "plaster_ochre", "roof_red"))
 
 bevel(cube(1.0, (0, 0, 4.5), "plaster", scale=(7, 8, 9)), 0.04)
-bevel(cube(1.0, (0, 0, 0.5), "stone", scale=(7.1, 8.1, 1.0)), 0.03)
-gables(7, 8, 9, 11.0, "plaster")
+bevel(cube(1.0, (0, 0, (1.0 - FOOTING) / 2), "stone", scale=(7.1, 8.1, 1.0 + FOOTING)), 0.03)
+gables(7, 8, 9, 11.0, "plaster", drop=0.04)
 gable_roof(7, 8, 9, 11.0, "roof_slate", overhang=0.4)
 door((0, -4.0), (0, -1), width=1.4)
 for x in (-2.2, 2.2):
@@ -884,7 +910,7 @@ for x in (-2.2, 2.2):
 for z in (4.6, 7.4):
     for x in (-2.2, 0.0, 2.2):
         window((x, -4.0, z), (0, -1), width=1.5, height=1.4)
-bevel(cube(1.0, (0, -4.6, 4.0), "metal", scale=(3.2, 1.0, 0.1)), 0.02)  # a small iron balcony
+bevel(cube(1.0, (0, -4.5, 3.78), "metal", scale=(3.2, 1.0, 0.1)), 0.02)  # a small iron balcony, against the wall, under the sills
 world_export("village_house_2", far=shell(7, 8, 9, 11.0, "plaster", "roof_slate"))
 
 # Church: a stone nave along Y with a slate roof, and a square bell tower with a pointed spire; door to -Y.
@@ -896,11 +922,11 @@ def nave_roof(cell, overhang, thickness=0.15):
         o.location.y += 2.0
 
 
-bevel(cube(1.0, (0, 2.0, 3.5), "stone", scale=(9, 16, 7)), 0.06)
+bevel(cube(1.0, (0, 2.0, (7 - FOOTING) / 2), "stone", scale=(9, 16, 7 + FOOTING)), 0.06)
 for y in (-6.0, 10.0):
-    mesh([(-4.5, y, 7), (4.5, y, 7), (0, y, 10.5)], [(0, 1, 2)], "stone")
+    panel([(-4.5, y, 6.94), (4.5, y, 6.94), (0, y, 10.5)], "stone")
 nave_roof("roof_slate", 0.4)
-bevel(cube(1.0, (0, -7.5, 7.5), "stone", scale=(4.2, 4.2, 15)), 0.06)
+bevel(cube(1.0, (0, -7.5, (15 - FOOTING) / 2), "stone", scale=(4.2, 4.2, 15 + FOOTING)), 0.06)
 cone(3.2, 7.0, (0, -7.5, 18.5), "roof_slate", vertices=4, rotation=(0, 0, math.pi / 4))
 for a in range(4):  # belfry openings
     nx, ny = round(math.cos(a * math.pi / 2)), round(math.sin(a * math.pi / 2))
@@ -912,11 +938,11 @@ for y in (-2.0, 2.0, 6.0):
 
 
 def church_far():
-    cube(1.0, (0, 2.0, 3.5), "stone", scale=(9, 16, 7))
+    cube(1.0, (0, 2.0, (7 - FOOTING) / 2), "stone", scale=(9, 16, 7 + FOOTING))
     for y in (-6.0, 10.0):
-        mesh([(-4.5, y, 7), (4.5, y, 7), (0, y, 10.5)], [(0, 1, 2)], "stone")
+        panel([(-4.5, y, 7), (4.5, y, 7), (0, y, 10.5)], "stone")
     nave_roof("roof_slate", 0.3, 0.05)
-    cube(1.0, (0, -7.5, 7.5), "stone", scale=(4.2, 4.2, 15))
+    cube(1.0, (0, -7.5, (15 - FOOTING) / 2), "stone", scale=(4.2, 4.2, 15 + FOOTING))
     cone(3.2, 7.0, (0, -7.5, 18.5), "roof_slate", vertices=4, rotation=(0, 0, math.pi / 4))
 
 
@@ -1181,6 +1207,9 @@ for side in (1, -1):  # mesh2motion's _l bones are on +X
     down = Vector((side * math.cos(A_POSE), 0, -math.sin(A_POSE)))
     elbow, wrist = shoulder + down * 0.296, shoulder + down * 0.576
     capsule([shoulder, shoulder + down * 0.12, shoulder + down * 0.17], [0.056, 0.05, 0.048], jersey, reach=(0.2, 1.0))
+    # Deltoid: bridges the chest to the sleeve over the shoulder joint, so the arm never shows a gap when it reaches
+    capsule([(side * 0.1, 0.05, 1.39), (side * 0.15, 0.06, 1.425), shoulder + down * 0.05], [0.045, 0.054, 0.054],
+            jersey)
     capsule([shoulder + down * 0.1, elbow - down * 0.1, elbow, wrist - down * 0.12, wrist],
             [0.042, 0.04, 0.033, 0.035, 0.026], skin)
     across = Vector((0, 1, 0))
@@ -1193,8 +1222,10 @@ for side in (1, -1):  # mesh2motion's _l bones are on +X
 # end between the thighs, the jersey's hem at the waist and its top inside the shoulders.
 capsule([(0, 0.03, 0.87), (0, 0.03, 0.94), (0, 0.03, 1.02)], [(0.14, 0.1), (0.152, 0.106), (0.142, 0.1)], shorts,
         sides=16, reach=(0.35, 1.0))
-capsule([(0, 0.03, 1.0), (0, 0.03, 1.08), (0, 0.025, 1.2), (0, 0.025, 1.32), (0, 0.035, 1.42)],
-        [(0.14, 0.1), (0.132, 0.1), (0.165, 0.118), (0.172, 0.112), (0.125, 0.08)], jersey, sides=16, reach=(0.2, 0.7))
+# A slim athletic build: a narrow waist, the chest widening to the shoulder line, flatter front to back.
+capsule([(0, 0.03, 1.0), (0, 0.03, 1.09), (0, 0.03, 1.2), (0, 0.04, 1.31), (0, 0.05, 1.4)],
+        [(0.135, 0.095), (0.126, 0.09), (0.152, 0.104), (0.168, 0.104), (0.15, 0.084)], jersey, sides=16,
+        reach=(0.2, 0.7))
 capsule([(0, 0.045, 1.4), (0, 0.015, 1.5), (0, -0.005, 1.58)], [0.06, 0.05, 0.048], skin)  # neck
 # Head, the size the items are built for: centre (0, -0.01, 1.64), half-widths 0.099, 0.11, 0.1155. Short hair on
 # the faces above a line from the brow to the nape, so it can never poke through a helmet.

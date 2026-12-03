@@ -11,12 +11,17 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 
 <p>
   <img alt="Godot 4.7" src="https://img.shields.io/badge/Godot-4.7-478CBF?style=flat&logo=godotengine&logoColor=white" />
+  <img alt="License GPLv3" src="https://img.shields.io/badge/Code-GPLv3-C2410C?style=flat&logo=gnu&logoColor=white" />
   <img alt="Android" src="https://img.shields.io/badge/Android-supported-3DDC84?style=flat&logo=android&logoColor=white" />
   <img alt="Linux, Windows, macOS" src="https://img.shields.io/badge/Desktop-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-181717?style=flat" />
   <img alt="Web" src="https://img.shields.io/badge/Web-PWA-D9A184?style=flat" />
 </p>
 
 <sub><b>English</b> · Français in the app</sub>
+
+<br/>
+
+<img src="docs/screenshots/ride.jpg" width="820" alt="Riding a climb on the Chianti route: power, speed and cadence at the top, the climb's profile, the lap card with the route map, and the trainer card with the gear" />
 
 </div>
 
@@ -77,6 +82,25 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 </tr>
 </table>
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/home.jpg" alt="Home: Ride, Workouts, Routes, History and My rider over the 3D world" /><br/><sub><b>Home</b></sub></td>
+<td width="50%"><img src="docs/screenshots/ride-workout.jpg" alt="A Sweet Spot workout in progress: the target power, the current block, and the workout chart along the bottom" /><br/><sub><b>Riding a workout</b></sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/workouts.jpg" alt="Workouts: search, goal and length filters, the list with mini charts, and the selected workout's chart and blocks" /><br/><sub><b>Workouts</b></sub></td>
+<td width="50%"><img src="docs/screenshots/ride-report.jpg" alt="Ride report: distance, moving time, average power and training load, then the power and heart rate chart" /><br/><sub><b>Ride report</b></sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/devices.jpg" alt="Devices: trainer, heart rate and controller tiles with Reconnect, and the Scan switch" /><br/><sub><b>Devices</b></sub></td>
+<td width="50%"><img src="docs/screenshots/profile.jpg" alt="Profile: the rider's name, weights, FTP, units and language" /><br/><sub><b>Profile</b></sub></td>
+</tr>
+</table>
+
+<sub>Screenshots taken in the app at 1280×720.</sub>
+
 ## Platforms
 
 | Platform | Bluetooth through | Status |
@@ -118,7 +142,7 @@ them on every push.
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. For anything big, open an
-issue first. [TODO.md](TODO.md) lists what's planned, and
+issue first.
 [`openspec/`](openspec/) holds the change proposals.
 
 To translate, add a column to

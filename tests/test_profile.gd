@@ -181,6 +181,16 @@ func test_profile_names(t) -> void:
 		t.check(p.active_name() == "dan" and p.data.ftp_w == 280, "renamed, data kept"))
 
 
+func test_new_rider_values(t) -> void:
+	_with_profiles(t, func(p: RiderProfile):
+		p.load_profiles()
+		t.check(p.add_profile("Ben", 2, {"ftp_w": 1000}) != "" and p.profiles.size() == 1, "a refused FTP creates nothing")
+		t.check(p.add_profile("Ben", 2, {"ftp_w": 231.6, "weight_kg": 64.0}) == "", "added with values")
+		t.check(p.data.ftp_w == 232 and p.data.weight_kg == 64.0 and p.data.bike_kg == 9.0, "values set, the rest default")
+		t.check(p.colour_of(1) == 2 and p.colour_of(0) == 0, "chosen colour kept, older profile by its place")
+		t.check(p.value_of("", "ftp_w") == 200 and p.value_of(p.active_id, "ftp_w") == 232, "FTP read without switching"))
+
+
 func test_switching_profiles(t) -> void:
 	_with_profiles(t, func(p: RiderProfile):
 		p.load_profiles()

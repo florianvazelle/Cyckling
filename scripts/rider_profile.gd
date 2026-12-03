@@ -86,19 +86,38 @@ func use_profile(id: String) -> void:
 	changed.emit()
 
 
-## Adds a profile with default values and makes it active. Returns an error message, or "" when added.
-func add_profile(profile_name: String) -> String:
+## Adds a profile and makes it active: colour is an index into UI.RIDER_COLOURS, values optional rider values
+## (metric) such as {"ftp_w": 230}; the rest keep their defaults. Returns an error message, or "" when added.
+## Nothing is created when the name or a value is refused.
+func add_profile(profile_name: String, colour := 0, values := {}) -> String:
 	if profiles.size() >= MAX_PROFILES:
 		return tr("You can have at most %d profiles.") % MAX_PROFILES
 	var error := _name_error(profile_name, "")
 	if error:
 		return error
+	for key in values:
+		if _out_of_range(key, values[key]):
+			return range_message(key)
 	var id := "p%d" % Time.get_unix_time_from_system()
 	while profiles.any(func(p): return p.id == id):
 		id += "x"
-	profiles.append({"id": id, "name": profile_name.strip_edges()})
+	profiles.append({"id": id, "name": profile_name.strip_edges(), "colour": colour})
 	use_profile(id)
+	for key in values:
+		set_value(key, values[key])
 	return ""
+
+
+## A profile's colour index: the one chosen for it, else one by its place in the list (profiles from before colours).
+func colour_of(index: int) -> int:
+	return int(profiles[index].get("colour", index))
+
+
+## A stored value of any profile, for showing it without switching to that profile.
+func value_of(id: String, key: String) -> Variant:
+	var stored = JsonFile.read(profile_dir(id).path_join("profile.json"))
+	var value = stored.get(key) if stored is Dictionary else null
+	return DEFAULTS[key] if value == null or _out_of_range(key, value) else value
 
 
 ## Renames the active profile. Returns an error message, or "" when renamed.
@@ -184,7 +203,7 @@ func set_value(key: String, value: Variant, persist := true) -> String:
 		if not value is bool:
 			return tr("Reduce motion must be on or off.")
 	elif not (key == "max_hr" and value == null):
-		if not (value is int or value is float) or value < RANGES[key][0] or value > RANGES[key][1]:
+		if _out_of_range(key, value):
 			return range_message(key)
 		value = roundi(value) if key in ["ftp_w", "max_hr"] else float(value)
 	data[key] = value
@@ -229,6 +248,11 @@ func apply_language() -> void:
 	if language == "auto":
 		language = "fr" if OS.get_locale_language() == "fr" else "en"
 	TranslationServer.set_locale(language)
+
+
+## True when value is not a number inside RANGES[key].
+static func _out_of_range(key: String, value: Variant) -> bool:
+	return not (value is int or value is float) or value < RANGES[key][0] or value > RANGES[key][1]
 
 
 func range_message(key: String) -> String:

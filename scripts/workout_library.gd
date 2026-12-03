@@ -28,6 +28,12 @@ static func template(id: String) -> Dictionary:
 	return {}
 
 
+## Makes a template, with its default parameters, the workout of the next ride.
+static func select_template(id: String) -> void:
+	var t := template(id)
+	selected = {"name": t.name, "template": t.id, "segments": expand(t, {})}
+
+
 ## Parameters limited to each one's range and step; missing ones take their default.
 static func clamp_params(t: Dictionary, params: Dictionary) -> Dictionary:
 	var out := {}

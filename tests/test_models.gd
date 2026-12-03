@@ -50,6 +50,17 @@ func test_far_models_within_budget(t) -> void:
 		t.check(tris <= FAR_BUDGETS[name], "%s_far has %d triangles, budget %d" % [name, tris, FAR_BUDGETS[name]])
 
 
+## A building's far model stands where its near one does (or it jumps when the chunk turns near), and both reach
+## below the ground so a building on a slope never floats.
+func test_far_buildings_match_near(t) -> void:
+	for name in Scenery.VILLAGE_HOUSES + Scenery.BUILDINGS + ["church"]:
+		var near := Scenery.mesh_of(load("res://assets/models/%s.glb" % name)).get_aabb()
+		var far := Scenery.mesh_of(load("res://assets/models/%s_far.glb" % name)).get_aabb()
+		var centre := (near.get_center() - far.get_center()) * Vector3(1, 0, 1)
+		t.check(centre.length() < 0.5, "%s_far is %.2f m off the near model" % [name, centre.length()])
+		t.check(near.position.y <= -1.0 and far.position.y <= -1.0, "%s reaches below the ground" % name)
+
+
 func test_uvs_inside_the_atlas(t) -> void:
 	for name in BUDGETS.keys() + FAR_BUDGETS.keys().map(func(n): return n + "_far"):
 		if not exists(name):

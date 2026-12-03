@@ -7,6 +7,8 @@ const C := {
 	"ok": Color("5fd38d"), "warn": Color("f59e2c"), "error": Color("ef5b4c"),
 	"brand": Color("5fbf45"), "brand_dark": Color("3d8f2c"), "shadow": Color("050a14", 0.6),
 }
+## The colours a rider can pick for their tile; profiles store the index.
+const RIDER_COLOURS := [Color("ffe02a"), Color("469c3d"), Color("3390db"), Color("e68a2e"), Color("de4a3d"), Color("a57fe0")]
 ## Display face: titles, buttons, section headings and numbers. Text face: everything else.
 const DISPLAY_FONT := "res://assets/fonts/BarlowCondensed-ExtraBold.ttf"
 const TEXT_FONT := "res://assets/fonts/Barlow-Regular.ttf"
@@ -28,6 +30,8 @@ const COMPACT_WIDTH := 900
 const COMPACT_HEIGHT := 560
 ## Menu screens keep their content in a centred column at most this wide.
 const COLUMN_WIDTH := 960.0
+## Screens laid out in columns() take this much instead.
+const WIDE_WIDTH := 1120.0
 ## Content scale used when the real window is small, so controls stay tappable (see design.md).
 const SMALL_WINDOW_SCALE := 1.35
 
@@ -44,16 +48,47 @@ static func theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font(TEXT_FONT)
 	t.default_font_size = 16
-	t.set_stylebox("panel", "PanelContainer", box(C.panel, NONE, RADIUS, 11, 0.0, true))
+	t.set_stylebox("panel", "PanelContainer", box(C.panel))  # flat: a drop band under every card read as a stray margin
 	t.set_type_variation("HudPanel", "PanelContainer")
-	t.set_stylebox("panel", "HudPanel", box(Color(C.panel, 0.82), NONE, 8, 11, 0.0, true))
+	t.set_stylebox("panel", "HudPanel", box(Color(C.panel, 0.82), NONE, 8))
 	t.set_type_variation("BannerPanel", "PanelContainer")
 	t.set_stylebox("panel", "BannerPanel", box(Color(C.ok, 0.16)))
+	t.set_type_variation("HudInset", "PanelContainer")  # a darker box inside a HUD card
+	t.set_stylebox("panel", "HudInset", box(Color(C.bg, 0.75)))
 	_buttons(t, "Button", C.raised, C.text)
 	t.set_type_variation("PrimaryButton", "Button")
 	_buttons(t, "PrimaryButton", C.accent, C.on_accent, SLANT)
 	t.set_type_variation("DangerButton", "Button")
 	_buttons(t, "DangerButton", C.error, C.text, SLANT)
+	t.set_type_variation("HudButton", "Button")  # tighter, for the ride HUD's row of icon and text buttons
+	_buttons(t, "HudButton", C.raised, C.text)
+	t.set_type_variation("StopButton", "HudButton")  # its red text warns, such as the ride's Finish
+	_buttons(t, "StopButton", C.raised, C.error)
+	for type in ["HudButton", "StopButton"]:
+		t.set_constant("icon_max_width", type, 18)
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var s: StyleBoxFlat = t.get_stylebox(state, type)
+			s.content_margin_left = 10
+			s.content_margin_right = 10
+	t.set_type_variation("BandTab", "Button")  # text tabs in a title band, see band_tabs()
+	for state in ["normal", "hover", "disabled"]:
+		var plain := StyleBoxEmpty.new()
+		plain.content_margin_left = 8
+		plain.content_margin_right = 8
+		t.set_stylebox(state, "BandTab", plain)
+	for state in ["pressed", "hover_pressed"]:
+		var underline := box(Color(0, 0, 0, 0), C.text, 0, 6)
+		underline.content_margin_left = 8
+		underline.content_margin_right = 8
+		underline.set_border_width_all(0)
+		underline.border_width_bottom = 3
+		t.set_stylebox(state, "BandTab", underline)
+	t.set_stylebox("focus", "BandTab", _outline(3))
+	t.set_font_size("font_size", "BandTab", 24)
+	for state in ["font_color", "font_disabled_color"]:
+		t.set_color(state, "BandTab", Color(C.text, 0.65))
+	for state in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		t.set_color(state, "BandTab", C.text)
 	t.set_type_variation("Chip", "Button")
 	_buttons(t, "Chip", C.raised, C.muted)
 	for state in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
@@ -70,6 +105,14 @@ static func theme() -> Theme:
 		s.set_corner_radius_all(MIN_TOUCH / 2 + (3 if state == "focus" else 0))  # the ring sits 3 px outside
 		s.set_content_margin_all(0)  # the minimum size alone makes it a circle
 		s.anti_aliasing = true
+	t.set_type_variation("RiderTile", "Button")  # its fill is the rider's colour, see paint_tile()
+	t.set_font("font", "RiderTile", font(DISPLAY_FONT))
+	t.set_font_size("font_size", "RiderTile", 72)
+	var tile_ring := _outline(14)
+	tile_ring.border_color = C.text
+	tile_ring.set_border_width_all(4)
+	tile_ring.set_expand_margin_all(8)
+	t.set_stylebox("focus", "RiderTile", tile_ring)
 	t.set_type_variation("MainMenuButton", "Button")
 	_buttons(t, "MainMenuButton", C.brand_dark, C.text, SLANT)
 	t.set_type_variation("MenuPrimary", "Button")
@@ -283,7 +326,7 @@ static func screen(parent: Control, title: String, background := true, width := 
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		parent.add_child(bg)
 		var picture := TextureRect.new()
-		picture.texture = load("res://assets/ui/home_bg.png")
+		picture.texture = load("res://assets/ui/home_bg.jpg")
 		picture.set_anchors_preset(Control.PRESET_FULL_RECT)
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -420,7 +463,8 @@ static func footer(page: Control, back: Callable, main_text := "", main := Calla
 	var hint := row(bar, 6)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.alignment = BoxContainer.ALIGNMENT_CENTER
-	hint.visible = not DisplayServer.is_touchscreen_available()
+	# hidden in small windows, where Back and the main action need the whole width
+	hint.visible = not DisplayServer.is_touchscreen_available() and not (page.is_inside_tree() and is_compact(page.get_viewport().get_visible_rect().size))
 	for pair in [["Arrows", "Move"], ["Enter", "Select"]]:
 		keycap(hint, pair[0])
 		label(hint, pair[1], "MutedLabel").size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -510,10 +554,12 @@ static func label(parent: Control, text: String, variation := "") -> Label:
 	return node
 
 
-## Secondary button. Its text is translated once and set in upper case (see caps()).
-static func button(parent: Control, text: String, pressed: Callable) -> Button:
+## Secondary button. Its text is translated once and set in upper case (see caps()); icon_name goes before it.
+static func button(parent: Control, text: String, pressed: Callable, icon_name := "") -> Button:
 	var node := Button.new()
 	caps(node, text)
+	if icon_name:
+		set_icon(node, icon_name)
 	node.custom_minimum_size = Vector2(MIN_TOUCH * 2, MIN_TOUCH)
 	node.focus_mode = Control.FOCUS_NONE  # arrow keys drive the simulated trainer
 	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # keeps its height in a row next to taller content
@@ -560,6 +606,20 @@ static func icon(parent: Control, icon_name: String, tint: Color = C.text, size 
 	node.modulate = tint
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(node)
+	return node
+
+
+## Puts one of the white SVG icons in assets/ui/icons on a button; it takes the text colour.
+static func set_icon(node: Button, icon_name: String) -> void:
+	node.icon = load("res://assets/ui/icons/%s.svg" % icon_name)
+
+
+## A square button showing only an icon; tip names it on hover.
+static func icon_button(parent: Control, icon_name: String, tip: String, pressed: Callable) -> Button:
+	var node := square_button(parent, "", pressed)
+	set_icon(node, icon_name)
+	node.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	node.tooltip_text = TranslationServer.translate(tip)  # caps() turned auto-translation off
 	return node
 
 
@@ -617,7 +677,7 @@ static func menu_button(parent: Control, text: String, pressed: Callable, primar
 
 ## A full-width list row: its name on the left, detail (muted) on the right. selected paints it brand green,
 ## as the highlighted row of an options list. Names are shown as given, not in upper case.
-static func list_row(parent: Control, text: String, detail: String, pressed: Callable, selected := false) -> Button:
+static func list_row(parent: Control, text: String, detail: String, pressed: Callable, selected := false, icon_name := "") -> Button:
 	var node := Button.new()
 	node.theme_type_variation = "SelectedRow" if selected else "ListRow"
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -633,6 +693,8 @@ static func list_row(parent: Control, text: String, detail: String, pressed: Cal
 	line.offset_right = -16
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ink: Color = C.on_accent if selected else C.text
+	if icon_name:
+		icon(line, icon_name, C.muted, 20)
 	var name_label := label(line, text)
 	name_label.add_theme_font_override("font", font(TEXT_BOLD_FONT))
 	name_label.add_theme_font_size_override("font_size", 17)
@@ -668,6 +730,112 @@ static func setting_row(parent: Control, text: String) -> HBoxContainer:
 	return holder
 
 
+## Side-by-side cards of equal share, stacked in small windows. parent must be in the tree. Returns their boxes.
+static func columns(parent: Control, count: int) -> Array[VBoxContainer]:
+	var holder := BoxContainer.new()  # not an HBoxContainer: its orientation switches
+	holder.add_theme_constant_override("separation", 20)
+	parent.add_child(holder)
+	var boxes: Array[VBoxContainer] = []
+	for i in count:
+		var inner := card(holder)
+		inner.add_theme_constant_override("separation", 10)
+		inner.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		boxes.append(inner)
+	var fit := func(): holder.vertical = is_compact(holder.get_viewport().get_visible_rect().size)
+	fit.call()
+	var viewport := holder.get_viewport()
+	viewport.size_changed.connect(fit)
+	holder.tree_exiting.connect(func(): viewport.size_changed.disconnect(fit))
+	return boxes
+
+
+## A text field with its caption above and an optional unit inside it, on the right (the unit label is the
+## field's first child). parent must be in the tree.
+static func field(parent: Control, caption: String, placeholder: String, unit := "") -> LineEdit:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 2)
+	parent.add_child(column)
+	label(column, caption, "MutedLabel")
+	var input := LineEdit.new()
+	input.placeholder_text = placeholder
+	input.custom_minimum_size = Vector2(80, MIN_TOUCH)
+	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(input)
+	if unit:
+		var suffix := label(input, unit, "MutedLabel")
+		suffix.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+		suffix.offset_left = -48
+		suffix.offset_right = -12
+		suffix.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		suffix.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		suffix.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var room: StyleBoxFlat = input.get_theme_stylebox("normal").duplicate()
+		room.content_margin_right += 40  # typing stops short of the unit
+		input.add_theme_stylebox_override("normal", room)
+	return input
+
+
+## A segmented choice: options as [value, text] pairs in a dark track, the chosen one lit. on_pick gets the value.
+## Returns the track's row; select_segment() moves the light from code.
+static func segments(parent: Control, options: Array, current: Variant, on_pick: Callable) -> HBoxContainer:
+	var track := PanelContainer.new()
+	var style := box(Color(C.bg, 0.8), NONE, 22, 4)
+	style.content_margin_left = 4
+	style.content_margin_right = 4
+	track.add_theme_stylebox_override("panel", style)
+	parent.add_child(track)
+	var line := row(track, 4)
+	for option in options:
+		var node := chip(line, option[1], option[0] == current, func(_on):
+			select_segment(line, option[0])  # pressing the lit one again keeps it lit
+			on_pick.call(option[0]))
+		node.set_meta("value", option[0])
+		node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return line
+
+
+## Text tabs for a title band: options as [value, text] pairs, upper case, the chosen one white and underlined.
+## on_pick gets the value. Returns their row; select_segment() moves the underline from code.
+static func band_tabs(band: HBoxContainer, options: Array, current: Variant, on_pick: Callable) -> HBoxContainer:
+	var line := row(band, 4)
+	for option in options:
+		var node := Button.new()
+		node.toggle_mode = true
+		node.theme_type_variation = "BandTab"
+		caps(node, option[1])
+		node.button_pressed = option[0] == current
+		node.set_meta("value", option[0])
+		node.custom_minimum_size.y = MIN_TOUCH
+		node.focus_mode = Control.FOCUS_NONE
+		node.size_flags_vertical = Control.SIZE_SHRINK_END
+		node.pressed.connect(func():
+			select_segment(line, option[0])
+			on_pick.call(option[0]))
+		_feedback(node)
+		line.add_child(node)
+		_menu_focus(node)
+	return line
+
+
+static func select_segment(line: HBoxContainer, value: Variant) -> void:
+	for node in line.get_children():
+		node.set_pressed_no_signal(node.get_meta("value") == value)
+
+
+## A setting that needs more than one line (a slider with its value, a hint under a switch), in the same raised box
+## as setting_row(). Returns its box.
+static func setting_block(parent: Control) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", box(Color(C.raised, 0.75), NONE, 3, 10))
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(panel)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 6)
+	panel.add_child(inner)
+	return inner
+
+
 ## A toggle chip for short filter lists; on_toggled receives the new state.
 static func chip(parent: Control, text: String, on: bool, on_toggled: Callable) -> Button:
 	var node := Button.new()
@@ -684,19 +852,81 @@ static func chip(parent: Control, text: String, on: bool, on_toggled: Callable) 
 	return node
 
 
+## A rider's square tile: mark (their initial, or "+") on fill, with title and detail lines under it, both already
+## translated where they are UI text. fill null makes the faint "add" tile. Returns the square button.
+static func rider_tile(parent: Control, mark: String, fill: Variant, title: String, detail: String, pressed: Callable) -> Button:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	parent.add_child(column)
+	var node := Button.new()
+	node.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	node.theme_type_variation = "RiderTile"
+	node.custom_minimum_size = Vector2(132, 132)
+	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	node.focus_mode = Control.FOCUS_NONE
+	paint_tile(node, mark, fill)
+	node.pressed.connect(pressed)
+	_feedback(node)
+	column.add_child(node)
+	_menu_focus(node)
+	for line in [[title, ""], [detail, "MutedLabel"]]:
+		if line[0]:
+			var words := label(column, line[0], line[1])
+			words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # rider names are never translated
+			words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if line[1] == "":
+				words.add_theme_font_override("font", font(TEXT_BOLD_FONT))
+				words.add_theme_font_size_override("font_size", 20)
+	return node
+
+
+## Sets a rider tile's mark and fill (null: the faint "add" tile), for a preview that follows a form.
+static func paint_tile(node: Button, mark: String, fill: Variant) -> void:
+	node.text = mark
+	var colour: Color = fill if fill != null else Color(C.raised, 0.45)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		node.add_theme_stylebox_override(state, box(colour.darkened(0.15) if state == "pressed" else colour,
+			NONE if fill != null else C.border, 10))
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+		node.add_theme_color_override(state, ink_on(colour) if fill != null else C.muted)
+
+
+## A round colour choice, ringed while chosen. Move the ring with set_pressed_no_signal.
+static func swatch(parent: Control, colour: Color, on: bool, pressed: Callable) -> Button:
+	var node := Button.new()
+	node.toggle_mode = true
+	node.button_pressed = on
+	node.custom_minimum_size = Vector2(MIN_TOUCH, MIN_TOUCH)
+	node.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		node.add_theme_stylebox_override(state, box(colour, C.text if state.ends_with("pressed") else NONE, MIN_TOUCH / 2))
+	node.pressed.connect(pressed)
+	_feedback(node)
+	parent.add_child(node)
+	_menu_focus(node)
+	return node
+
+
 ## "anna berg van dijk" gives "AB": the first letters of the first two words. Rider data, never translated.
 static func initials(rider_name: String) -> String:
 	var words := Array(rider_name.split(" ", false).slice(0, 2))
 	return "".join(words.map(func(w: String): return w[0])).to_upper()
 
 
-## The round button with the rider's initials; hovering it shows the full name.
-static func avatar(parent: Control, rider_name: String, pressed: Callable) -> Button:
+## The round button with the rider's initials, on their colour when fill is given; hovering it shows the full name.
+static func avatar(parent: Control, rider_name: String, pressed: Callable, fill: Variant = null) -> Button:
 	var node := Button.new()
 	node.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	node.text = initials(rider_name)
 	node.tooltip_text = rider_name
 	node.theme_type_variation = "Avatar"
+	if fill != null:
+		for state in ["normal", "hover", "pressed"]:
+			var round: StyleBoxFlat = theme().get_stylebox(state, "Avatar").duplicate()
+			round.bg_color = fill.darkened(0.15) if state == "pressed" else fill
+			node.add_theme_stylebox_override(state, round)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			node.add_theme_color_override(state, ink_on(fill))
 	node.custom_minimum_size = Vector2(MIN_TOUCH, MIN_TOUCH)
 	node.focus_mode = Control.FOCUS_NONE  # arrow keys drive the simulated trainer
 	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # a column would stretch it into a pill
@@ -868,10 +1098,11 @@ class Modal extends Control:
 	var _focus: Button
 
 	## kind: "primary" (yellow, focused), "danger" (red) or "normal". The button closes the modal, then calls
-	## on_press if it is valid.
-	func add_button(text: String, kind: String, on_press: Callable) -> Button:
+	## on_press if it is valid; with closes false, on_press closes it itself (once a form is accepted).
+	func add_button(text: String, kind: String, on_press: Callable, closes := true) -> Button:
 		var b := UI.button(buttons, text, func():
-			close()
+			if closes:
+				close()
 			if on_press.is_valid():
 				on_press.call())
 		b.theme_type_variation = {"primary": "PrimaryButton", "danger": "DangerButton"}.get(kind, "")

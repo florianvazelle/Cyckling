@@ -1,7 +1,9 @@
 """Keys the cycling clips on the rigged rider and exports assets/models/rider.glb.
 
-Feet follow the pedals of the generic bike, the pelvis sits on its Saddle marker and the hands hold its Bars marker,
-through IK constraints baked to keys. Clips: pedal (one crank turn, 1 s), pedal_standing, coast (cranks level),
+Feet follow the pedals of the generic bike, the pelvis sits on its Saddle marker and the hands hold the hoods either
+side of its Bars marker, through IK constraints baked to keys. The back is posed bone by bone (each spine bone aims
+at a set angle from vertical), so it keeps one clean line from the saddle to the shoulders, the neck extends and the
+eyes look up the road. Clips: pedal (one crank turn, 1 s), pedal_standing, coast (cranks level),
 foot_down (left foot on the ground), arm_up (2 s, used on the upper body only).
 At clip time t the crank angle is t turns: the rider's left (+X) pedal is forward at t = 0, like the bike's Crank node.
 
@@ -17,9 +19,10 @@ rigged_path, bike_path, out_path = sys.argv[sys.argv.index("--") + 1:][:3]
 FPS = 30
 CRANK_RADIUS = 0.17
 PEDAL_X = 0.13
-ANKLE_ABOVE_PEDAL = Vector((0, 0.15, 0.10))  # ankle behind and above the pedal spindle, ball of the foot on it
-HAND_X = 0.2
-WRIST_FROM_BARS = Vector((0, 0.07, 0.03))
+ANKLE_ABOVE_PEDAL = Vector((0, 0.14, 0.11))  # ankle behind and above the pedal spindle, ball of the foot on it
+HOOD = Vector((0.204, -0.085, 0.005))  # rider's left hood from the Bars marker, where the palm rests
+WRIST_FROM_HOOD = Vector((0, 0.065, 0.03))  # wrist straight in line with the forearm, behind and above the hood
+BACK = ("pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.render.fps = FPS
@@ -47,12 +50,11 @@ def constrain(bone, kind, target, **settings):
     return c
 
 
-T = {name: empty(name) for name in ("pelvis", "pelvis_aim", "chest", "head_aim", "ankle_l", "ankle_r", "ball_l",
-                                     "ball_r", "wrist_l", "wrist_r", "elbow_l", "elbow_r", "knee_l", "knee_r")}
+T = {name: empty(name) for name in ("pelvis", "ankle_l", "ankle_r", "ball_l", "ball_r", "wrist_l", "wrist_r",
+                                     "elbow_l", "elbow_r", "knee_l", "knee_r") + tuple(b + "_aim" for b in BACK)}
 constrain("pelvis", "COPY_LOCATION", T["pelvis"])
-constrain("pelvis", "DAMPED_TRACK", T["pelvis_aim"])
-constrain("spine_03", "IK", T["chest"], chain_count=3)
-constrain("head", "DAMPED_TRACK", T["head_aim"])
+for bone in BACK:
+    constrain(bone, "DAMPED_TRACK", T[bone + "_aim"])
 for side in ("l", "r"):
     constrain("calf_" + side, "IK", T["ankle_" + side], chain_count=2, pole_target=T["knee_" + side])
     constrain("foot_" + side, "DAMPED_TRACK", T["ball_" + side])
@@ -65,30 +67,37 @@ def pedal(side_sign, turns):
     return BB + Vector((side_sign * PEDAL_X, -side_sign * CRANK_RADIUS * math.cos(a), -side_sign * CRANK_RADIUS * math.sin(a)))
 
 
+# Forward lean of each BACK bone from vertical, in degrees. Seated on the hoods: the pelvis rolled forward, the back
+# flattening a little toward the shoulders, the neck tipped back up from it and the head near level, eyes ahead.
+SEATED = (36, 39, 44, 49, 22, 10)
+STANDING = (38, 40, 44, 50, 24, 14)  # out of the saddle the hips ride over the cranks and the back is more upright
+STOPPED = (24, 24, 26, 30, 14, 6)  # foot down, sat back on the saddle nose
+
+
 def seated(turns, sway):
     """Targets for a seated rider, crank at `turns`, swaying `sway` metres toward the pushing leg."""
     s = math.cos(math.tau * turns) * sway
-    return {"pelvis": SADDLE + Vector((s * 0.3, -0.03, 0.065)), "chest": BARS + Vector((s, 0.33, 0.40)), "lean": 0.45}
+    return {"pelvis": SADDLE + Vector((s * 0.3, 0.03, 0.085)), "back": SEATED, "sway": s}
 
 
 def standing(turns, sway):
     a = math.tau * turns
     s = math.cos(a) * sway
-    return {"pelvis": SADDLE + Vector((s * 0.6, -0.15, 0.13 + 0.015 * math.cos(2 * a))),
-            "chest": BARS + Vector((s, 0.28, 0.52)), "lean": 0.65}
+    return {"pelvis": SADDLE + Vector((s * 0.6, -0.17, 0.1 + 0.015 * math.cos(2 * a))), "back": STANDING, "sway": s}
 
 
 def pose(body, turns, foot_down=False, arm_up=0.0):
     """Places every target for one frame."""
     T["pelvis"].location = body["pelvis"]
-    lean = body["lean"]
-    T["pelvis_aim"].location = body["pelvis"] + Vector((0, -math.sin(lean), math.cos(lean)))
-    T["chest"].location = body["chest"]
-    T["head_aim"].location = body["chest"] + Vector((0, -1.0, 2.0))
+    for i, (bone, lean) in enumerate(zip(BACK, body["back"])):
+        lean = math.radians(lean)
+        side = body.get("sway", 0.0) * i * 0.5  # the shoulders rock a little more than the hips
+        # Far off, so the aim is a direction whatever the bone's head does
+        T[bone + "_aim"].location = body["pelvis"] + Vector((side, -math.sin(lean), math.cos(lean))) * 100
     for side, sign in (("l", 1), ("r", -1)):
         spindle = pedal(sign, turns)
         if foot_down and side == "l":
-            spindle = Vector((0.24, SADDLE.y - 0.1, 0.0))
+            spindle = Vector((0.24, SADDLE.y - 0.22, 0.0))
             T["ankle_l"].location = spindle + Vector((0, 0.15, 0.09))
             T["ball_l"].location = spindle + Vector((0, -0.02, 0.0))
         else:
@@ -96,11 +105,15 @@ def pose(body, turns, foot_down=False, arm_up=0.0):
             T["ball_" + side].location = spindle + Vector((0, -0.04, 0.0))
         # Knee pole ahead of the leg and a little out, so the knee stays over the pedal
         T["knee_" + side].location = (body["pelvis"] + T["ankle_" + side].location) / 2 + Vector((sign * 0.05, -0.5, 0.15))
-        wrist = BARS + Vector((sign * HAND_X, 0, 0)) + WRIST_FROM_BARS
+        wrist = BARS + Vector((sign * HOOD.x, HOOD.y, HOOD.z)) + WRIST_FROM_HOOD
         if side == "l" and arm_up > 0.0:
-            wrist = wrist.lerp(body["chest"] + Vector((0.28, -0.12, 0.55)), arm_up)
+            # Up, forward and out beside the head, a fist pump: higher overhead the upper arm twists past 100 degrees and drags the back
+            wrist = wrist.lerp(BARS + Vector((0.45, -0.1, 0.6)), arm_up)
         T["wrist_" + side].location = wrist
-        T["elbow_" + side].location = wrist + Vector((sign * 0.2, 0.45, -0.35))
+        elbow = Vector((sign * 0.12, 0.45, -0.45))  # elbows soft, back and a little out
+        if side == "l":
+            elbow = elbow.lerp(Vector((0.4, -0.4, 0.25)), arm_up)  # the least twist found by a search
+        T["elbow_" + side].location = wrist + elbow
     for obj in T.values():
         obj.keyframe_insert("location")
 
@@ -161,8 +174,8 @@ def bake(name, frames, at):
 bake("pedal", FPS, lambda f: pose(seated(f / FPS, 0.012), f / FPS))
 bake("pedal_standing", FPS, lambda f: pose(standing(f / FPS, 0.05), f / FPS))
 bake("coast", FPS, lambda f: pose(seated(0.0, 0.0), 0.0))
-bake("foot_down", FPS, lambda f: pose({"pelvis": SADDLE + Vector((0.03, -0.2, -0.03)), "chest": BARS + Vector((0, 0.25, 0.42)),
-                                       "lean": 0.35}, 0.5, foot_down=True))
+bake("foot_down", FPS, lambda f: pose({"pelvis": SADDLE + Vector((0.03, -0.2, 0.0)), "back": STOPPED}, 0.0,
+                                      foot_down=True))  # cranks level as RiderRig stops them
 raise_at = lambda f: min(1.0, f / 9.0, max(0.0, (2 * FPS - f) / 12.0))  # up in 0.3 s, held, down in the last 0.4 s
 bake("arm_up", 2 * FPS, lambda f: pose(seated(0.0, 0.0), 0.0, arm_up=raise_at(f)))
 

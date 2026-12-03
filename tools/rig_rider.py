@@ -25,7 +25,8 @@ for o in list(bpy.data.objects):
     if o is not rig:
         bpy.data.objects.remove(o)
 rig.name = "Rider"
-bpy.ops.import_scene.gltf(filepath=body_path)
+# Merged: the export splits vertices at UV and baked-AO seams, and split halves would smooth to different weights
+bpy.ops.import_scene.gltf(filepath=body_path, merge_vertices=True)
 body = next(o for o in bpy.data.objects if o.type == "MESH")
 
 bpy.context.view_layer.objects.active = rig
@@ -51,11 +52,13 @@ def distance(p, bone):
     """Distance to the bone, doubled for points before its head: a hip vertex lies above the thigh's head, closer to
     it than to the pelvis bone down the middle, but must follow the pelvis (likewise the shoulder and upper arm).
     Not for the pelvis itself: the crotch lies below its head and must blend with it, or the shorts tear between
-    the thighs."""
+    the thighs. Likewise doubled for an upper arm at points nearer the middle than the shoulder joint: in the A-pose
+    the arm hangs beside the chest, and chest skin that followed it tore across the back when the arm was raised."""
     a, b = rig.matrix_world @ bone.head_local, rig.matrix_world @ bone.tail_local
     along = (p - a).dot(b - a) / max((b - a).length_squared, 1e-9)
     t = max(0.0, min(1.0, along))
-    return (a + (b - a) * t - p).length * (2.0 if along < 0 and bone.name != "pelvis" else 1.0)
+    medial = bone.name.startswith("upperarm") and abs(p.x) < abs(a.x)
+    return (a + (b - a) * t - p).length * (2.0 if along < 0 and bone.name != "pelvis" or medial else 1.0)
 
 
 for bone in DEFORM:

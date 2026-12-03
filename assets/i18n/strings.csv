@@ -14,7 +14,6 @@ An unfinished ride of about %d min was found.,Une sortie inachevée d'environ %d
 Recover,Récupérer
 Discard,Abandonner
 Rider,Cycliste
-Stored only on this device. FTP sets every workout target.,Enregistré uniquement sur cet appareil. La FTP fixe toutes les cibles des séances.
 Units,Unités
 Metric,Métrique
 Imperial,Impérial
@@ -27,9 +26,6 @@ Mute,Muet
 Music,Musique
 Ambient,Ambiance
 Cues,Signaux
-Rider weight (%s),Poids du cycliste (%s)
-Bike weight (%s),Poids du vélo (%s)
-"Max heart rate (bpm, optional)","Fréquence cardiaque max (bpm, facultatif)"
 Rider weight,Poids du cycliste
 FTP,FTP
 Bike weight,Poids du vélo
@@ -40,19 +36,15 @@ Max heart rate,Fréquence cardiaque max
 "Your profile could not be read, so it was reset to the defaults.",Votre profil était illisible : il a été remis aux valeurs par défaut.
 Units must be metric or imperial.,Les unités doivent être métriques ou impériales.
 "Language must be automatic, English or French.","La langue doit être automatique, anglaise ou française."
-Your trainer is ready: %s. ERG and simulation work.,Votre home trainer est prêt : %s. Les modes ERG et simulation fonctionnent.
 Checking the Bluetooth adapter...,Vérification de l'adaptateur Bluetooth...
 "Bluetooth isn't available here. %s On the web, open the app in Chrome or Edge. You can still ride with the simulated trainer.","Le Bluetooth n'est pas disponible ici. %s Sur le web, ouvrez l'application dans Chrome ou Edge. Vous pouvez quand même rouler avec le home trainer simulé."
 Smart trainer or power meter,Home trainer connecté ou capteur de puissance
-Use the simulated trainer instead,Utiliser le home trainer simulé
 Heart rate strap,Ceinture cardio
 Riding,Pédalage
-Grade difficulty: %d %%,Difficulté des pentes : %d %%
 How much of a road's gradient the trainer makes you feel on routes.,Part de la pente réelle que le home trainer vous fait ressentir sur les parcours.
 Not connected,Non connecté
 Connected,Connecté
 Disconnected,Déconnecté
-Reconnect %s,Reconnecter %s
 Disconnect,Déconnecter
 Simulated: the Up/Down keys or − + set your effort,Simulé : les flèches haut/bas ou − + règlent votre effort
 ERG and simulation supported,ERG et simulation pris en charge
@@ -76,7 +68,7 @@ ride controller,commande de guidon
 Shift and − + buttons,Changement de vitesse et boutons − +
 Virtual shifting,Vitesses virtuelles
 "For Zwift Cog and other single-speed bikes: on routes, the app holds a virtual gear. Shift with a controller, Page Up/Down or the HUD's gear buttons.","Pour le Zwift Cog et les autres vélos monovitesse : sur les parcours, l'application gère un braquet virtuel. Changez de vitesse avec une commande, Page préc./suiv. ou les boutons de braquet du HUD."
-Gear %d/%d,Braquet %d/%d
+Gear,Braquet
 %s disconnected.,%s déconnecté.
 No rides yet. Finished rides show up here.,Aucune sortie pour l'instant. Les sorties terminées s'affichent ici.
 Unreadable ride,Sortie illisible
@@ -144,11 +136,9 @@ Finish,Terminer
 Your effort,Votre effort
 Skip,Passer
 +1 min,+1 min
-Intensity %+d %%,Intensité %+d %%
 Speed,Vitesse
 Cadence,Cadence
-ERG %d W,ERG %d W
-Level %d %%,Niveau %d %%
+Level,Niveau
 Start pedalling to begin,Pédalez pour commencer
 Paused · Start pedalling to resume,En pause · Pédalez pour reprendre
 Your power meter went quiet,Votre capteur de puissance ne répond plus
@@ -181,7 +171,6 @@ Could not save the route: %s,Impossible d'enregistrer le parcours : %s
 "It has no elevation data, so it will be ridden flat.",Il n'a pas de données d'altitude : il sera roulé à plat.
 Imported %s.%s,%s importé.%s
 "Bundled routes © OpenStreetMap contributors (ODbL), routed with BRouter, elevation from SRTM.","Parcours inclus © contributeurs OpenStreetMap (ODbL), itinéraires BRouter, altitude SRTM."
-Targets at %d W FTP. Every number below follows your FTP.,Cibles pour une FTP de %d W. Tous les chiffres ci-dessous suivent votre FTP.
 Search by name or goal,Chercher par nom ou objectif
 All goals,Tous les objectifs
 Any length,Toutes durées
@@ -214,8 +203,6 @@ Load,Charge
 Intensity,Intensité
 Peak,Pic
 Peak target,Cible maximale
-Adjust,Réglages
-Blocks,Blocs
 Name for your version,Nom de votre version
 Save as mine,Enregistrer ma version
 %s (mine),%s (ma version)
@@ -310,10 +297,7 @@ Supported trainers,Home trainers compatibles
 Trainer details,Détails du home trainer
 Calibrate,Étalonner
 Runs a spin-down so your trainer reads power right.,Lance un spin-down pour que votre home trainer mesure bien la puissance.
-Trainer mass: Off,Masse du home trainer : désactivée
-Trainer mass: %d kg,Masse du home trainer : %d kg
 "The rider and bike weight your trainer assumes, so climbs feel right for your real weight.","Le poids cycliste et vélo que suppose votre home trainer, pour que les montées collent à votre vrai poids."
-Max grade: %d %%,Pente max : %d %%
 Steeper roads are capped at this grade.,Les routes plus raides sont plafonnées à cette pente.
 "Wake it by turning the pedals, then pick it from the list.","Réveillez-le en tournant les pédales, puis choisissez-le dans la liste."
 Search by brand or model,Rechercher par marque ou modèle
@@ -405,10 +389,7 @@ A name must be 1 to %d characters.,Un nom doit faire de 1 à %d caractères.
 %s is already used by another profile.,%s est déjà utilisé par un autre profil.
 Switch,Changer
 Who's riding?,Qui roule ?
-Add profile,Ajouter un profil
 Name,Nom
-Add,Ajouter
-Delete profile,Supprimer le profil
 Delete %s? Their rides and settings are deleted too.,Supprimer %s ? Ses sorties et réglages seront aussi supprimés.
 Sprint,Sprint
 %d m sprint in %d m,Sprint de %d m dans %d m
@@ -421,19 +402,13 @@ Rival won by %.1f s,Le rival gagne de %.1f s
 Dead heat with the rival,Égalité avec le rival
 new best!,nouveau record !
 %s · %d W average · %d W peak,%s · %d W de moyenne · %d W au max
-Search,Rechercher
-Stop,Arrêter
 Smart trainer,Home trainer connecté
 Ride controller,Commande de guidon
 Unknown device,Appareil inconnu
 My devices,Mes appareils
-Nearby devices,Appareils à proximité
-Searching...,Recherche...
 Connecting...,Connexion...
 No devices found,Aucun appareil trouvé
 Search again,Rechercher à nouveau
-Press Search to find it.,Appuyez sur Rechercher pour le trouver.
-"Wake your devices by turning the pedals, then press Search and pick one.","Réveillez vos appareils en tournant les pédales, puis appuyez sur Rechercher et choisissez-en un."
 "For devices that don't show up, for example on a Chromebook.","Pour les appareils qui n'apparaissent pas, par exemple sur un Chromebook."
 Wake it: turn the pedals or put on the strap.,Réveillez-le : tournez les pédales ou mettez la ceinture.
 Close other apps that may be connected to it.,Fermez les autres applis qui y sont peut-être connectées.
@@ -493,5 +468,47 @@ OK,OK
 Barlow fonts,Polices Barlow
 Quality,Qualité
 Best quality this computer runs smoothly,La meilleure qualité fluide sur cet ordinateur
-Delete this profile,Supprimer ce profil
+Delete profile,Supprimer le profil
 Settings,Réglages
+Pick before you start · hides when you pedal,Choisissez avant de partir · disparaît quand vous pédalez
+FTP %d,FTP %d
+Add rider,Ajouter un cycliste
+Manage profiles,Gérer les profils
+New rider,Nouveau cycliste
+Add a profile for someone who rides on this trainer.,Ajoutez un profil pour quelqu'un qui roule sur ce home trainer.
+Rider name,Nom du cycliste
+Colour,Couleur
+FTP (optional),FTP (facultatif)
+Weight (optional),Poids (facultatif)
+Don't know your FTP? Leave it empty and take the ramp test later to measure it.,Vous ne connaissez pas votre FTP ? Laissez vide et faites le test rampe plus tard pour la mesurer.
+Save rider,Enregistrer le cycliste
+Scan,Rechercher
+Scanning for Bluetooth devices...,Recherche d'appareils Bluetooth...
+"Wake your devices by turning the pedals, then turn on Scan.","Réveillez vos appareils en tournant les pédales, puis activez Rechercher."
+Grade difficulty,Difficulté des pentes
+Trainer mass,Masse du home trainer
+Max grade,Pente maximale
+Off,Désactivé
+Switch rider,Changer de cycliste
+Stored only on this device.,Enregistré uniquement sur cet appareil.
+Take the FTP test,Faire le test FTP
+FTP sets every workout target,La FTP fixe chaque cible d'entraînement
+optional,facultatif
+Targets at %d W FTP. Every number below follows your FTP.,Cibles pour une FTP de %d W. Tous les chiffres ci-dessous suivent votre FTP.
+Adjust,Réglages
+Blocks,Blocs
+Graphics,Graphismes
+Trainer / power,Home trainer / puissance
+Controller,Manette
+Change,Changer
+Use the simulated trainer,Utiliser le home trainer simulé
+Pick a trainer,Choisir un home trainer
+Pick a heart rate strap,Choisir une ceinture cardio
+Pick a controller,Choisir une manette
+More filters,Plus de filtres
+More filters (%d),Plus de filtres (%d)
+%d × %s,%d × %s
+Each device shows in the tile it fits; pick it to connect. %d found nearby.,Chaque appareil s'affiche dans la case qui lui correspond ; choisissez-le pour le connecter. %d trouvés à proximité.
+Last used,Dernier utilisé
+%d more,%d de plus
+trainer mass %s · max grade %d %%,masse du home trainer %s · pente max %d %%

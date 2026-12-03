@@ -66,24 +66,20 @@ static func date_line(start: int) -> String:
 		TranslationServer.translate(MONTHS[d.month - 1]), d.year, d.hour, d.minute]
 
 
-## The label of the HUD's trainer-side − + pair for a RideKeys.target kind: "Gear 12/24", "Intensity +5 %",
-## "ERG 180 W" or "Level 30 %". value is the gear, the intensity offset (0.05 = +5 %), the watts or the level.
-static func adjust_label(kind: String, value: float) -> String:
+## The caption, number and unit of the HUD's trainer-side − + pair for a RideKeys.target kind: ["Gear", "12", "/ 24"],
+## ["Intensity", "+5", "%"], ["ERG", "180", "W"] or ["Level", "30", "%"]. value is the gear, the intensity offset
+## (0.05 = +5 %), the watts or the level. The caption is left for its label to translate.
+static func adjust_parts(kind: String, value: float) -> Array:
 	match kind:
 		"gear":
-			return gear_label(int(value), TrainerService.GEARS)
+			return ["Gear", str(int(value)), "/ %d" % TrainerService.GEARS]
 		"intensity":
-			return TranslationServer.translate("Intensity %+d %%") % roundi(value * 100)
+			return ["Intensity", "%+d" % roundi(value * 100), "%"]
 		"erg":
-			return TranslationServer.translate("ERG %d W") % roundi(value)
+			return ["ERG", str(roundi(value)), "W"]
 		"level":
-			return TranslationServer.translate("Level %d %%") % roundi(value)
-	return ""
-
-
-## "Gear 12/24" for virtual shifting.
-static func gear_label(gear: int, count: int) -> String:
-	return TranslationServer.translate("Gear %d/%d") % [gear, count]
+			return ["Level", str(roundi(value)), "%"]
+	return ["", "", ""]
 
 
 ## The banner prompt for the ride state, or "" when the banner shows its usual context. Quiet data wins.
@@ -131,3 +127,33 @@ static func sprint_result(seconds: int, avg_w: int, peak_w: int, margin: float, 
 	var record: String = TranslationServer.translate("new best!") if new_best else TranslationServer.translate("best %s") % (mmss(best) if best >= 0 else "–")
 	return "%s\n%s · %s" % [TranslationServer.translate("%s · %d W average · %d W peak") % [mmss(seconds), avg_w, peak_w], winner, record]
 
+
+## The block list with repeats folded: an interval set reads "3 × 1:00 at 220 W, 2:00 at 110 W" on one line.
+## Returns [{text, segments}], the blocks one line stands for (once each).
+static func block_lines(segments: Array, ftp: int) -> Array:
+	var texts := segments.map(func(s): return block_text(s, ftp))
+	var lines := []
+	var i := 0
+	while i < texts.size():
+		var period := 1
+		var times := 1
+		for p in [1, 2, 3]:  # the longest run of one block, or of a pair or trio, repeated back to back
+			var n := 1
+			while i + (n + 1) * p <= texts.size() and texts.slice(i + n * p, i + (n + 1) * p) == texts.slice(i, i + p):
+				n += 1
+			if n > 1 and n * p > times * period:
+				period = p
+				times = n
+		var group := texts.slice(i, i + period)
+		lines.append({"text": TranslationServer.translate("%d × %s") % [times, ", ".join(group)] if times > 1 else group[0],
+			"segments": segments.slice(i, i + period)})
+		i += times * period
+	return lines
+
+
+static func block_text(s: Dictionary, ftp: int) -> String:
+	var from := roundi(s.from / 100.0 * ftp)
+	var to := roundi(s.to / 100.0 * ftp)
+	var watts := "%d W" % from if from == to else TranslationServer.translate("%d to %d W") % [from, to]
+	var on_feel := " (%s)" % TranslationServer.translate("on feel") if WorkoutPlayer.is_on_feel(s) else ""
+	return TranslationServer.translate("%d:%02d at %s%s") % [s.duration / 60, s.duration % 60, watts, on_feel]

@@ -16,6 +16,8 @@ godot --disable-vsync -s .claude/skills/menu-screenshots/scripts/capture.gd -- <
 - Always pass `--disable-vsync`. Without it a run can hang when its window lands on a hidden workspace. Wrap the command in `timeout 60`.
 - The language is set after the autoloads start, because the profile's language setting would otherwise override it.
 
+For an app *state* rather than a screen (a modal open, the ride HUD riding, paused or in a workout, a Profile or Devices tab, the ride report), use the probe in the `design-canvas-sync` skill: `PROBE=<state>`.
+
 Environment switches:
 - `CALL=_demo_card` calls that method on the screen first, for example to open a modal.
 - `SCROLL=1` scrolls every list to the bottom.
