@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'app.cyckling.ble'
+    compileSdk 36
+    buildToolsVersion '36.1.0'
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    compileOnly 'org.godotengine:godot:4.7.2.stable'
+}
+
+// Copies the AAR where the Godot editor export plugin picks it up.
+tasks.register('copyAarToAddon', Copy) {
+    from layout.buildDirectory.file('outputs/aar/cyckling-ble-release.aar')
+    into '../../addons/cyckling_ble_android/bin'
+}
+afterEvaluate { tasks.named('assembleRelease') { finalizedBy 'copyAarToAddon' } }

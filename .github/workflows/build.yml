@@ -1,0 +1,89 @@
+# Builds everything: the NativeBle libraries (native.yml), the CycklingBle Android plugin,
+# the headless tests, then an export of every preset in export_presets.cfg.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2  # same as the godot dependency in native/android-ble/build.gradle
+
+jobs:
+  native:
+    uses: ./.github/workflows/native.yml
+
+  android-plugin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native/android-ble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.1.0" > /dev/null
+      - name: Build
+        run: ./gradlew --no-daemon assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyckling-ble-release.aar
+          path: addons/cyckling_ble_android/bin/cyckling-ble-release.aar
+
+  export:
+    needs: [native, android-plugin]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*cyckling_ble.*"
+          path: bin
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: cyckling-ble-release.aar
+          path: addons/cyckling_ble_android/bin
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Godot and export templates
+        working-directory: ${{ runner.temp }}
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          curl -fsSLO "$base/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip"
+          curl -fsSLO "$base/Godot_v$GODOT_VERSION-stable_export_templates.tpz"
+          unzip -q "Godot_v$GODOT_VERSION-stable_linux.x86_64.zip"
+          sudo mv "Godot_v$GODOT_VERSION-stable_linux.x86_64" /usr/local/bin/godot
+          unzip -q "Godot_v$GODOT_VERSION-stable_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates
+          mv templates ~/.local/share/godot/export_templates/"$GODOT_VERSION".stable
+      - name: Import
+        run: godot --headless --import
+      - name: Test
+        run: godot --headless -s tests/run_tests.gd
+      - name: Generate Android debug keystore
+        run: keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      # Godot takes the SDK and JDK from ANDROID_HOME and JAVA_HOME, the debug keystore from these variables.
+      - name: Export
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p build/web build/linux build/windows build/macos build/android
+          godot --headless --export-release Web build/web/index.html
+          godot --headless --export-release Linux build/linux/cyckling.x86_64
+          godot --headless --export-release Windows build/windows/cyckling.exe
+          godot --headless --export-release macOS build/macos/cyckling.zip
+          godot --headless --install-android-build-template --export-debug Android build/android/cyckling.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyckling-builds
+          path: build/
+          if-no-files-found: error

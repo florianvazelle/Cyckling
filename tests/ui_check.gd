@@ -1,0 +1,218 @@
+extends SceneTree
+## Headless checks of menu behaviour that needs frames and input: godot --headless -s tests/ui_check.gd
+## Separate from run_tests.gd for the same reason as hud_fit_check.gd: tests in _init get no tree or input.
+
+var failures := 0
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures += 1
+		printerr("FAIL ui_check: " + what)
+
+
+func _initialize() -> void:
+	await process_frame
+	await _esc_closes_the_modal_first()
+	await _arrows_and_enter()
+	await _click_keeps_no_focus_look()
+	await _recovery_modal()
+	await _rider_button()  # last: it changes scene
+	print("%d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+func _press_esc() -> void:
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await process_frame
+	await process_frame
+
+
+## A screen with a footer and an open modal: Esc closes only the modal, a second Esc goes back.
+func _esc_closes_the_modal_first() -> void:
+	var screen := Control.new()
+	screen.size = Vector2(1280, 720)
+	root.add_child(screen)
+	var counts := {"back": 0, "cancel": 0}
+	var page := UI.screen(screen, "Check")
+	UI.footer(page, func(): counts.back += 1)
+	var m := UI.modal(screen, "Delete", "Delete this ride?")
+	m.add_button("Cancel", "normal", Callable())
+	m.on_cancel = func():
+		counts.cancel += 1
+		m.close()
+	await process_frame
+	await _press_esc()
+	check(counts.cancel == 1 and counts.back == 0, "Esc runs the modal's cancel once, not Back: %s" % counts)
+	await create_timer(0.4).timeout
+	check(not is_instance_valid(m), "the modal is gone after closing")
+	await _press_esc()
+	check(counts.back == 1, "with the modal gone, Esc goes back: %s" % counts)
+	screen.free()
+
+
+func _key(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	var up := event.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await process_frame
+
+
+## On a menu screen the first button has focus, Down moves it and Enter presses it. Outside one (the ride HUD)
+## buttons never take focus.
+func _arrows_and_enter() -> void:
+	var screen := Control.new()
+	screen.size = Vector2(1280, 720)
+	root.add_child(screen)
+	var page := UI.screen(screen, "Check")
+	var rows := UI.scroll(page)
+	var pressed := []
+	for name in ["Workouts", "Routes", "History"]:
+		UI.button(rows, name, func(): pressed.append(name))
+	await process_frame
+	await process_frame
+	var first: Button = rows.get_child(0)
+	check(first.has_focus(), "the first button is focused when the screen opens")
+	await _key("ui_down")
+	check(rows.get_child(1).has_focus(), "Down moves focus to the next button")
+	await _key("ui_accept")
+	check(pressed == ["Routes"], "Enter presses the focused button: %s" % [pressed])
+	screen.free()
+	var hud := Control.new()
+	root.add_child(hud)
+	check(UI.button(hud, "Pause", func(): pass).focus_mode == Control.FOCUS_NONE, "buttons outside menu screens take no focus")
+	hud.free()
+
+
+## A click leaves Godot's focus on the button but hidden: the button must not stay lifted once the pointer
+## leaves, and Enter must show the focus rather than press the clicked button again. Down still moves on.
+## In a SubViewport, because the headless window is too small to click in.
+func _click_keeps_no_focus_look() -> void:
+	var view := SubViewport.new()
+	view.size = Vector2i(1280, 720)
+	root.add_child(view)
+	var screen := Control.new()
+	screen.size = Vector2(1280, 720)
+	view.add_child(screen)
+	var rows := UI.scroll(UI.screen(screen, "Check"))
+	var pressed := []
+	for name in ["Workouts", "Routes", "History"]:
+		UI.menu_button(rows, name, func(): pressed.append(name))
+	for i in 20:
+		await process_frame
+	var last: Button = rows.get_child(2)
+	for down in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = last.get_global_rect().get_center()
+		view.push_input(click)
+		await process_frame
+	var away := InputEventMouseMotion.new()
+	away.position = Vector2(4, 4)
+	view.push_input(away)
+	await create_timer(0.4).timeout
+	check(pressed == ["History"] and last.has_focus() and not last.has_focus(true), "a click focuses the button, hidden: %s" % [pressed])
+	check(last.scale == Vector2.ONE and last.self_modulate == Color.WHITE, "a clicked button doesn't stay lit once the pointer leaves")
+	for action in ["ui_accept", "ui_up"]:
+		var key := InputEventAction.new()
+		key.action = action
+		key.pressed = true
+		view.push_input(key)
+		await process_frame
+		check(pressed == ["History"], "%s after a click doesn't press the button again: %s" % [action, pressed])
+	check(rows.get_child(1).has_focus(true), "Enter showed the focus, then Up moved it")
+	view.gui_release_focus()
+	await process_frame  # the lift runs deferred on focus loss
+	view.free()
+
+
+const DIR := "user://tests/ui_check"
+
+
+func _write_unfinished(recorder: RideRecorder) -> void:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var lines := [JSON.stringify({"start": 1764000000, "ftp": 200})]
+	for t in 180:
+		lines.append(JSON.stringify({"t": t, "power": 150, "cadence": 90, "speed": 30.0, "distance": t * 8.3}))
+	var file := FileAccess.open(recorder.current_path, FileAccess.WRITE)
+	file.store_string("\n".join(lines) + "\n")
+	file.close()
+
+
+## Home's round button shows the rider's initials and opens "Who's riding?".
+func _rider_button() -> void:
+	var menu := await _open_menu()
+	var profile := root.get_node("Profile")
+	var avatar: Button = menu.find_children("*", "Button", true, false).filter(
+			func(b): return b.theme_type_variation == "Avatar").front()
+	check(avatar != null and avatar.text == UI.initials(profile.active_name()), "the round button shows the initials")
+	check(avatar.tooltip_text == profile.active_name(), "hovering it shows the full name")
+	check(is_equal_approx(avatar.size.x, avatar.size.y), "it is round, not a pill: %s" % avatar.size)
+	avatar.pressed.emit()
+	await create_timer(1.0).timeout
+	check(current_scene != null and current_scene.name == "ProfilePicker", "pressing it opens Who's riding?")
+	menu.free()
+
+
+func _open_menu() -> Control:
+	load("res://scenes/main_menu.gd").set("_asked", true)  # skip "who's riding?"
+	var menu: Control = load("res://scenes/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	for i in 3:
+		await process_frame
+	return menu
+
+
+func _modal_in(menu: Node) -> Control:
+	for node in menu.get_children():
+		if node is UI.Modal and not node.has_meta("closing"):
+			return node
+	return null
+
+
+func _press(modal: Control, text: String) -> void:
+	for b in modal.buttons.get_children():
+		if b is Button and b.text == TranslationServer.translate(text).to_upper():
+			b.pressed.emit()
+	await create_timer(0.4).timeout
+
+
+## The unfinished ride modal: Esc keeps the file for next launch, Save stores it, Discard drops it.
+func _recovery_modal() -> void:
+	var recorder: RideRecorder = root.get_node("Recorder")
+	var saved_path := recorder.current_path
+	var saved_dir := RideHistory.dir
+	recorder.current_path = DIR + "/current.jsonl"  # never touch the rider's own ride files
+	RideHistory.dir = DIR
+	_write_unfinished(recorder)
+	var menu := await _open_menu()
+	var m := _modal_in(menu)
+	check(m != null, "an unfinished ride opens the recovery modal")
+	await _press_esc()
+	await create_timer(0.4).timeout
+	check(_modal_in(menu) == null and FileAccess.file_exists(recorder.current_path), "Esc closes it and keeps the ride file")
+	menu.free()
+	menu = await _open_menu()
+	check(_modal_in(menu) != null, "the ride is offered again on the next launch")
+	var before := RideHistory.list().size()
+	await _press(_modal_in(menu), "Save")
+	check(not FileAccess.file_exists(recorder.current_path) and RideHistory.list().size() == before + 1, "Save stores the ride")
+	menu.free()
+	_write_unfinished(recorder)
+	menu = await _open_menu()
+	await _press(_modal_in(menu), "Discard")
+	check(not FileAccess.file_exists(recorder.current_path) and RideHistory.list().size() == before + 1, "Discard drops it unsaved")
+	menu.free()
+	for file in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(DIR + "/" + file)
+	recorder.current_path = saved_path
+	RideHistory.dir = saved_dir

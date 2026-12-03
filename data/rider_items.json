@@ -1,0 +1,57 @@
+{
+	"head": [
+		{"id": "helmet_road", "name": "Road helmet", "model": "helmet_road"},
+		{"id": "helmet_aero", "name": "Aero helmet", "model": "helmet_aero"},
+		{"id": "helmet_urban", "name": "Urban helmet", "model": "helmet_urban"},
+		{"id": "cap", "name": "Cycling cap", "model": "cap"},
+		{"id": "beanie", "name": "Beanie", "model": "beanie"},
+		{"id": "none", "name": "None", "model": ""}
+	],
+	"glasses": [
+		{"id": "none", "name": "None", "model": ""},
+		{"id": "sport", "name": "Sport glasses", "model": "glasses_sport"},
+		{"id": "round", "name": "Round glasses", "model": "glasses_round"}
+	],
+	"jersey": [
+		{"id": "blue", "name": "Blue", "color": "#1f4db3"},
+		{"id": "red", "name": "Red", "color": "#c62828"},
+		{"id": "yellow", "name": "Yellow", "color": "#f2c230"},
+		{"id": "green", "name": "Green", "color": "#2e8b57"},
+		{"id": "black", "name": "Black", "color": "#1c1c1e"},
+		{"id": "white", "name": "White", "color": "#ececea"},
+		{"id": "pink", "name": "Pink", "color": "#e75a9a"},
+		{"id": "orange", "name": "Orange", "color": "#ef7d22"}
+	],
+	"pattern": [
+		{"id": "plain", "name": "Plain"},
+		{"id": "hoops", "name": "Hoops"},
+		{"id": "stripe", "name": "Stripe"}
+	],
+	"shorts": [
+		{"id": "black", "name": "Black", "color": "#141416"},
+		{"id": "navy", "name": "Navy", "color": "#1b2a4a"},
+		{"id": "grey", "name": "Grey", "color": "#5a5d63"},
+		{"id": "red", "name": "Red", "color": "#a52222"}
+	],
+	"shoes": [
+		{"id": "white", "name": "White", "color": "#e6e6e1"},
+		{"id": "black", "name": "Black", "color": "#18181a"},
+		{"id": "red", "name": "Red", "color": "#c62828"},
+		{"id": "yellow", "name": "Yellow", "color": "#f2c230"}
+	],
+	"skin": [
+		{"id": "light", "name": "Fair", "color": "#f1c9a5"},
+		{"id": "medium", "name": "Olive", "color": "#d9a57a"},
+		{"id": "tan", "name": "Tan", "color": "#b07a50"},
+		{"id": "brown", "name": "Brown", "color": "#7d4f31"},
+		{"id": "dark", "name": "Deep", "color": "#4a2e1d"}
+	],
+	"bike_color": [
+		{"id": "red", "name": "Red", "color": "#d93333"},
+		{"id": "blue", "name": "Blue", "color": "#2f5fd0"},
+		{"id": "black", "name": "Black", "color": "#202024"},
+		{"id": "white", "name": "White", "color": "#ececea"},
+		{"id": "green", "name": "Green", "color": "#2e8b57"},
+		{"id": "orange", "name": "Orange", "color": "#ef7d22"}
+	]
+}

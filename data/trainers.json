@@ -1,0 +1,200 @@
+[
+ {
+  "brand": "Wahoo",
+  "model": "KICKR",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Wahoo",
+  "model": "KICKR CORE",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Wahoo",
+  "model": "KICKR SNAP",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Wahoo",
+  "model": "KICKR BIKE",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Wahoo",
+  "model": "KICKR ROLLR",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Tacx",
+  "model": "NEO 2T Smart",
+  "status": "should_work",
+  "note": "Bluetooth FTMS once its firmware is up to date in the maker's app."
+ },
+ {
+  "brand": "Tacx",
+  "model": "Flux S Smart",
+  "status": "should_work",
+  "note": "Bluetooth FTMS once its firmware is up to date in the maker's app."
+ },
+ {
+  "brand": "Tacx",
+  "model": "Flux 2 Smart",
+  "status": "should_work",
+  "note": "Bluetooth FTMS once its firmware is up to date in the maker's app."
+ },
+ {
+  "brand": "Tacx",
+  "model": "Vortex Smart",
+  "status": "should_work",
+  "note": "Bluetooth FTMS once its firmware is up to date in the maker's app."
+ },
+ {
+  "brand": "Tacx",
+  "model": "Satori Smart",
+  "status": "power_only",
+  "note": "Sends power over Bluetooth but can't be controlled: you set the resistance yourself."
+ },
+ {
+  "brand": "Tacx",
+  "model": "Boost",
+  "status": "not_supported",
+  "note": "No electronics. Add a Bluetooth power meter to ride with power."
+ },
+ {
+  "brand": "Elite",
+  "model": "Suito-T",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Elite",
+  "model": "Direto XR",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Elite",
+  "model": "Zumo",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Elite",
+  "model": "Justo",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Elite",
+  "model": "Tuo",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Elite",
+  "model": "Novo Force",
+  "status": "not_supported",
+  "note": "No electronics. Add a Bluetooth power meter to ride with power."
+ },
+ {
+  "brand": "Saris",
+  "model": "H3",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Saris",
+  "model": "H4",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Saris",
+  "model": "M2",
+  "status": "power_only",
+  "note": "Sends power over Bluetooth but can't be controlled: you set the resistance yourself."
+ },
+ {
+  "brand": "Saris",
+  "model": "Fluid2",
+  "status": "not_supported",
+  "note": "No electronics. Add a Bluetooth power meter to ride with power."
+ },
+ {
+  "brand": "JetBlack",
+  "model": "Volt",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "JetBlack",
+  "model": "Victory",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Zwift",
+  "model": "Hub",
+  "status": "should_work",
+  "note": "Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting."
+ },
+ {
+  "brand": "Zwift",
+  "model": "Hub One",
+  "status": "should_work",
+  "note": "Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting."
+ },
+ {
+  "brand": "Zwift",
+  "model": "Ride",
+  "status": "should_work",
+  "note": "Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting."
+ },
+ {
+  "brand": "Wattbike",
+  "model": "Atom",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Wattbike",
+  "model": "Proton",
+  "status": "should_work",
+  "note": "Bluetooth FTMS: ERG, level and simulation should all work."
+ },
+ {
+  "brand": "Favero",
+  "model": "Assioma Duo",
+  "status": "power_only",
+  "note": "Reads power and cadence over Bluetooth; you set the resistance yourself."
+ },
+ {
+  "brand": "Garmin",
+  "model": "Rally",
+  "status": "power_only",
+  "note": "Reads power and cadence over Bluetooth; you set the resistance yourself."
+ },
+ {
+  "brand": "4iiii",
+  "model": "Precision",
+  "status": "power_only",
+  "note": "Reads power and cadence over Bluetooth; you set the resistance yourself."
+ },
+ {
+  "brand": "Stages",
+  "model": "Power L",
+  "status": "power_only",
+  "note": "Reads power and cadence over Bluetooth; you set the resistance yourself."
+ },
+ {
+  "brand": "Quarq",
+  "model": "DZero",
+  "status": "power_only",
+  "note": "Reads power and cadence over Bluetooth; you set the resistance yourself."
+ }
+]

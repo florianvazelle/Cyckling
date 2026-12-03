@@ -1,0 +1,6 @@
+mesh2motion_human_skeleton.glb: the human skeleton template of Mesh2Motion by Scott Petrovic,
+https://github.com/scottpetrovic/mesh2motion-app (static/assets/human/skeleton.glb, commit 342da14).
+Licence: CC0 1.0 (all 3D models, rigs and animations of that repository; its code is MIT).
+
+rider_body.glb is made by tools/make_models.py, rider_rigged.glb by tools/rig_rider.py (skeleton above, distance
+weights), and assets/models/rider.glb by tools/make_rider_anims.py. All three are part of Cyckling.

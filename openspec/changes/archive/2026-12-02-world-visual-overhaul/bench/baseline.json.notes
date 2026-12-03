@@ -1,0 +1,6 @@
+Baseline before the overhaul, on Mesa Intel HD Graphics 530 (desktop, vsync off), Chianti over 120 s.
+Draw calls and triangles are 3D only (visible + shadow passes), not the HUD.
+After the sky shader (task 2.3): Low 133 calls / 175 fps, Medium 161 / 156 fps. Clouds on vs off on Low: within noise (< 1 ms).
+After the terrain (tasks 3.1, 4.2): Low 151 calls / 68 592 tris / 29.7 MB / 151 fps; High 187 / 115 902 / 39.3 MB / 106 fps. Low is 1 call over until the line mesh goes (5.1).
+After the road shader (5.1): Low 147 calls / 67 592 tris / 35.3 MB / 149 fps, within budget.
+After models and LOD (6.x, 7.1): High without LOD 157 calls / 70 506 tris; with LOD 129 / 59 802 / 46.2 MB / 100 fps. Low with LOD 110 / 45 228 / 36.6 MB / 139 fps.

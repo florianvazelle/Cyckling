@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-01
+goal: Ride real-world roads from bundled or imported GPX routes with simulated
+  grade, physics and GPX export

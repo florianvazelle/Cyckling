@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-01
+goal: Connect smart trainers, power meters and HR straps over Bluetooth (web
+  first) and control them in ERG, level and simulation modes

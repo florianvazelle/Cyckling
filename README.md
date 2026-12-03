@@ -1,0 +1,125 @@
+<div align="center">
+
+<img src="icon.svg" width="94" alt="Cyckling" />
+
+# Cyckling
+
+Indoor cycling, fully offline.<br/>
+Connect your smart trainer, pick a workout or a climb, and ride.
+
+<br/>
+
+<p>
+  <img alt="Godot 4.7" src="https://img.shields.io/badge/Godot-4.7-478CBF?style=flat&logo=godotengine&logoColor=white" />
+  <img alt="Android" src="https://img.shields.io/badge/Android-supported-3DDC84?style=flat&logo=android&logoColor=white" />
+  <img alt="Linux, Windows, macOS" src="https://img.shields.io/badge/Desktop-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-181717?style=flat" />
+  <img alt="Web" src="https://img.shields.io/badge/Web-PWA-D9A184?style=flat" />
+</p>
+
+<sub><b>English</b> · Français in the app</sub>
+
+</div>
+
+## What it does
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Riding
+
+- **Free rides** through a 3D world with your rider on the road
+- **Real routes**: Alpe d'Huez, Mont Ventoux, Lac d'Annecy and Chianti
+- **Climb bests** and an elevation profile with the route map
+- The ride **starts on your first pedal strokes**
+- **Auto-pause** and auto-resume, and **resume after a crash** where you left off
+- A small **reward** for every 5 km
+
+</td>
+<td width="50%" valign="top">
+
+### Workouts
+
+- **22 workouts**, from Zone 2 to threshold and sweet spot
+- **ERG mode** holds the target power for you
+- **Import** `.zwo`, `.erg`, `.mrc` and `.fit` workouts
+- A workout chart coloured by zone
+- **Favourites** with a star
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Devices
+
+- **Smart trainers** over Bluetooth FTMS, with ERG and simulation
+- **Power meters** (Cycling Power) and **heart rate** straps
+- **Spin-down calibration**, trainer mass and max grade
+- **Calm reconnection** when a trainer drops or sleeps
+- **Zwift Click** style controllers as + and − buttons
+- A list of **33 supported trainers**, with what's tested
+- A **demo mode** with a simulated trainer
+
+</td>
+<td width="50%" valign="top">
+
+### Your data
+
+- Ride **history** and a **ride report** after every ride
+- Export as **.fit** (for Strava, Garmin and others) or **.gpx**
+- A **ride card** image to share
+- Rider **profiles**
+- No account, no ads, no analytics, no network
+- **Graphics presets**, dynamic resolution and an FPS counter
+
+</td>
+</tr>
+</table>
+
+## Platforms
+
+| Platform | Bluetooth through | Status |
+|---|---|---|
+| Android | `addons/cyckling_ble_android` (Kotlin plugin) | Supported |
+| Linux, Windows, macOS | `native/ble` (Rust GDExtension) | Supported |
+| Web | Web Bluetooth, installable as a PWA | Supported |
+
+## Privacy
+
+Cyckling has no accounts and never talks to a server. Your rides stay on your
+device until you export them yourself.
+
+## Building
+
+You need [Godot 4.7.2](https://godotengine.org/download) with its export
+templates. The desktop Bluetooth library needs Rust, and the Android plugin
+needs JDK 17 and the Android SDK.
+
+```sh
+# Desktop Bluetooth library (copy the result into bin/)
+cd native/ble && cargo build --release && cd ../..
+
+# Android Bluetooth plugin
+cd native/android-ble && ./gradlew assembleRelease && cd ../..
+
+# Tests
+godot --headless --import
+godot --headless -s tests/run_tests.gd
+
+# Export, for example
+godot --headless --export-release Linux build/linux/cyckling.x86_64
+```
+
+The presets are `Web`, `Linux`, `Windows`, `macOS` and `Android`.
+[`.github/workflows/build.yml`](.github/workflows/build.yml) builds all of
+them on every push.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. For anything big, open an
+issue first. [TODO.md](TODO.md) lists what's planned, and
+[`openspec/`](openspec/) holds the change proposals.
+
+To translate, add a column to
+[`assets/i18n/strings.csv`](assets/i18n/strings.csv).

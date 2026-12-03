@@ -1,0 +1,20 @@
+Brand bike shortlist (task 5.1), checked 2026-12-02
+Rule: CC0 or CC-BY only, downloadable without an account or API token, licence verified on the source page.
+
+Result: no real-brand bike qualifies, so zero brand bikes are bundled. The catalogue (scripts/bike_catalog.gd), the
+asset test (tests/test_bikes.gd) and the credits screen run with the generic bike; adding a folder
+assets/bikes/<id>/ with bike.glb + asset.json is all a future bike needs.
+
+Checked:
+- poly.pizza search "bicycle" (https://poly.pizza/search/bicycle): 34 results, CC0/CC-BY, no account needed, but
+  every bicycle is generic ("Bicycle", "Bike", "old bike"); none is a real brand model.
+- Sketchfab (e.g. https://sketchfab.com/3d-models/ultra-low-poly-bicycles-set-of-3-fca3293dcac3417ebce7625f5261275c,
+  CC BY): downloads need a Sketchfab account, so excluded by the rule. Brand-named Sketchfab models were not pursued.
+- itch.io duhgless "PSX Style Low-poly Bike" packs (https://duhgless.itch.io/psx-style-low-poly-bike): CC0, but
+  motorcycles, not bicycles.
+- CGTrader "cervelo road bike" (https://www.cgtrader.com/3d-models/vehicle/bicycle/cervelo-road-bike) and
+  "bicycle bike trek" (https://www.cgtrader.com/3d-models/vehicle/bicycle/bicycle-bike-trek): royalty-free
+  marketplace licences (not CC0 / CC-BY), account needed.
+- TurboSquid "Road bike 1.0" (https://www.turbosquid.com/3d-models/3d-model-road-bike-1577352): TurboSquid licence,
+  account needed, generic.
+- Poly Haven, ambientCG, OpenGameArt: no bicycle of a real brand found.

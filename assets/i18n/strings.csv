@@ -1,0 +1,497 @@
+keys,fr
+Back,Retour
+Cyckling,Cyckling
+"Indoor cycling, fully offline.","Vélo d'intérieur, entièrement hors ligne."
+Ride,Rouler
+Workouts,Séances
+Routes,Parcours
+History,Historique
+Profile,Profil
+Devices,Appareils
+No trainer connected,Aucun home trainer connecté
+"An unfinished ride was found but it can't be read, so it was discarded.","Une sortie inachevée a été trouvée, mais elle est illisible : elle a été supprimée."
+An unfinished ride of about %d min was found.,Une sortie inachevée d'environ %d min a été trouvée.
+Recover,Récupérer
+Discard,Abandonner
+Rider,Cycliste
+Stored only on this device. FTP sets every workout target.,Enregistré uniquement sur cet appareil. La FTP fixe toutes les cibles des séances.
+Units,Unités
+Metric,Métrique
+Imperial,Impérial
+Language,Langue
+Automatic,Automatique
+English,English
+Français,Français
+Sound,Son
+Mute,Muet
+Music,Musique
+Ambient,Ambiance
+Cues,Signaux
+Rider weight (%s),Poids du cycliste (%s)
+Bike weight (%s),Poids du vélo (%s)
+"Max heart rate (bpm, optional)","Fréquence cardiaque max (bpm, facultatif)"
+Rider weight,Poids du cycliste
+FTP,FTP
+Bike weight,Poids du vélo
+Max heart rate,Fréquence cardiaque max
+%s must be a number.,%s : saisissez un nombre.
+%s must be between %.1f and %.1f %s.,%s : la valeur doit être comprise entre %.1f et %.1f %s.
+%s must be between %d and %d %s.,%s : la valeur doit être comprise entre %d et %d %s.
+"Your profile could not be read, so it was reset to the defaults.",Votre profil était illisible : il a été remis aux valeurs par défaut.
+Units must be metric or imperial.,Les unités doivent être métriques ou impériales.
+"Language must be automatic, English or French.","La langue doit être automatique, anglaise ou française."
+Your trainer is ready: %s. ERG and simulation work.,Votre home trainer est prêt : %s. Les modes ERG et simulation fonctionnent.
+Checking the Bluetooth adapter...,Vérification de l'adaptateur Bluetooth...
+"Bluetooth isn't available here. %s On the web, open the app in Chrome or Edge. You can still ride with the simulated trainer.","Le Bluetooth n'est pas disponible ici. %s Sur le web, ouvrez l'application dans Chrome ou Edge. Vous pouvez quand même rouler avec le home trainer simulé."
+Smart trainer or power meter,Home trainer connecté ou capteur de puissance
+Use the simulated trainer instead,Utiliser le home trainer simulé
+Heart rate strap,Ceinture cardio
+Riding,Pédalage
+Grade difficulty: %d %%,Difficulté des pentes : %d %%
+How much of a road's gradient the trainer makes you feel on routes.,Part de la pente réelle que le home trainer vous fait ressentir sur les parcours.
+Not connected,Non connecté
+Connected,Connecté
+Disconnected,Déconnecté
+Reconnect %s,Reconnecter %s
+Disconnect,Déconnecter
+Simulated: the Up/Down keys or − + set your effort,Simulé : les flèches haut/bas ou − + règlent votre effort
+ERG and simulation supported,ERG et simulation pris en charge
+"Power only: you shift, the app reads your power","Puissance seule : vous changez de vitesse, l'application lit votre puissance"
+Heart rate,Fréquence cardiaque
+Simulated trainer,Home trainer simulé
+"simulated, controllable","simulé, pilotable"
+controllable trainer,home trainer pilotable
+power only,puissance seule
+heart rate,fréquence cardiaque
+Bluetooth permission was not granted.,L'autorisation Bluetooth n'a pas été accordée.
+The Bluetooth plugin is missing from this build.,Le module Bluetooth est absent de cette version.
+Bluetooth can't be used without the nearby devices permission. Allow it in the system settings.,Le Bluetooth ne peut pas fonctionner sans l'autorisation « Appareils à proximité ». Activez-la dans les réglages du système.
+%s refused control. Live data is still recorded.,%s a refusé le pilotage. Les données en direct sont quand même enregistrées.
+%s rejected a command (op 0x%02x).,%s a rejeté une commande (op 0x%02x).
+%s is not a %s.,%s n'est pas reconnu comme %s.
+heart rate strap,ceinture cardio
+trainer or power meter,home trainer ou capteur de puissance
+ride controller,commande de guidon
+"Ride controller (Zwift Click, Ride, Play)","Commande de guidon (Zwift Click, Ride, Play)"
+Shift and − + buttons,Changement de vitesse et boutons − +
+Virtual shifting,Vitesses virtuelles
+"For Zwift Cog and other single-speed bikes: on routes, the app holds a virtual gear. Shift with a controller, Page Up/Down or the HUD's gear buttons.","Pour le Zwift Cog et les autres vélos monovitesse : sur les parcours, l'application gère un braquet virtuel. Changez de vitesse avec une commande, Page préc./suiv. ou les boutons de braquet du HUD."
+Gear %d/%d,Braquet %d/%d
+%s disconnected.,%s déconnecté.
+No rides yet. Finished rides show up here.,Aucune sortie pour l'instant. Les sorties terminées s'affichent ici.
+Unreadable ride,Sortie illisible
+"%s · this ride can't be read, so it can only be deleted","%s · cette sortie est illisible, elle peut seulement être supprimée"
+Delete,Supprimer
+Delete this ride?,Supprimer cette sortie ?
+Open,Ouvrir
+That ride can't be read; it can only be deleted.,Cette sortie est illisible ; elle peut seulement être supprimée.
+Could not delete the ride: %s,Impossible de supprimer la sortie : %s
+Could not save the ride: %s,Impossible d'enregistrer la sortie : %s
+Free ride,Sortie libre
+Distance,Distance
+Moving time,Temps en mouvement
+Average power,Puissance moyenne
+Training load,Charge d'entraînement
+NP %s W · IF %s · max %s W · avg cadence %s rpm · avg heart rate %s bpm · %s elapsed,NP %s W · IF %s · max %s W · cadence moy. %s rpm · FC moy. %s bpm · %s au total
+Power and heart rate,Puissance et fréquence cardiaque
+Discard this ride? It will not be saved.,Abandonner cette sortie ? Elle ne sera pas enregistrée.
+Export .fit,Exporter .fit
+Export .gpx,Exporter .gpx
+Save,Enregistrer
+Close,Fermer
+More,Plus
+Laps,Tours
+Lap,Tour
+Time,Temps
+Power,Puissance
+HR,FC
+Best,Meilleur
+Time in zones,Temps par zone
+Sunday,dimanche
+Monday,lundi
+Tuesday,mardi
+Wednesday,mercredi
+Thursday,jeudi
+Friday,vendredi
+Saturday,samedi
+January,janvier
+February,février
+March,mars
+April,avril
+May,mai
+June,juin
+July,juillet
+August,août
+September,septembre
+October,octobre
+November,novembre
+December,décembre
+Recovery,Récupération
+Endurance,Endurance
+Tempo,Tempo
+Threshold,Seuil
+VO2max,VO2max
+Anaerobic,Anaérobie
+Neuromuscular,Neuromusculaire
+Could not save %s: %s,Impossible d'enregistrer %s : %s
+Saved to Downloads/%s,Enregistré dans Téléchargements/%s
+Lap %d,Tour %d
+best %s,meilleur %s
+Start,Démarrer
+Pause,Pause
+Resume,Reprendre
+Finish,Terminer
+Your effort,Votre effort
+Skip,Passer
++1 min,+1 min
+Intensity %+d %%,Intensité %+d %%
+Speed,Vitesse
+Cadence,Cadence
+ERG %d W,ERG %d W
+Level %d %%,Niveau %d %%
+Start pedalling to begin,Pédalez pour commencer
+Paused · Start pedalling to resume,En pause · Pédalez pour reprendre
+Your power meter went quiet,Votre capteur de puissance ne répond plus
+%s reconnected.,%s reconnecté.
+Continue,Continuer
+Reconnect,Reconnecter
+on feel,au ressenti
+target %d W,cible %d W
+Workout complete.,Séance terminée.
+Route complete.,Parcours terminé.
+%s · %s done · %d m,%s · %s parcourus · %d m
+ %d of %d, %d sur %d
+Next: %s %s at %d W,Suivant : %s %s à %d W
+Last block,Dernier bloc
+recovery,récupération
+easy,facile
+tempo,tempo
+threshold,seuil
+anaerobic,anaérobie
+Real roads with their real gradient. Bring your own as a GPX file.,De vraies routes avec leur vraie pente. Ajoutez les vôtres en fichier GPX.
+Import GPX,Importer un GPX
+%s · %d m climbing · %s,%s · %d m de dénivelé · %s
+bundled,inclus
+imported,importé
+No elevation data: ridden flat,Pas de données d'altitude : roulé à plat
+Delete %s?,Supprimer %s ?
+This route can't be read.,Ce parcours est illisible.
+%s has no usable track or route points.,%s ne contient aucun point de trace ou de parcours utilisable.
+Could not save the route: %s,Impossible d'enregistrer le parcours : %s
+"It has no elevation data, so it will be ridden flat.",Il n'a pas de données d'altitude : il sera roulé à plat.
+Imported %s.%s,%s importé.%s
+"Bundled routes © OpenStreetMap contributors (ODbL), routed with BRouter, elevation from SRTM.","Parcours inclus © contributeurs OpenStreetMap (ODbL), itinéraires BRouter, altitude SRTM."
+Targets at %d W FTP. Every number below follows your FTP.,Cibles pour une FTP de %d W. Tous les chiffres ci-dessous suivent votre FTP.
+Search by name or goal,Chercher par nom ou objectif
+All goals,Tous les objectifs
+Any length,Toutes durées
+Up to 30 min,30 min max
+Up to 45 min,45 min max
+30-60 min,30-60 min
+60-90 min,60-90 min
+Over 90 min,Plus de 90 min
+Any TSS,Tout TSS
+TSS up to 50,TSS jusqu'à 50
+TSS up to 75,TSS jusqu'à 75
+TSS up to 100,TSS jusqu'à 100
+TSS up to 150,TSS jusqu'à 150
+Any effort,Tout effort
+moderate,modéré
+hard,difficile
+very hard,très difficile
+Sort: %s,Tri : %s
+default,par défaut
+shortest,plus courtes
+longest,plus longues
+hardest,plus dures
+most TSS,TSS le plus élevé
+Reset filters,Réinitialiser
+%d workout,%d séance
+%d workouts,%d séances
+No workout matches these filters.,Aucune séance ne correspond à ces filtres.
+Total time,Durée totale
+Load,Charge
+Intensity,Intensité
+Peak,Pic
+Peak target,Cible maximale
+Adjust,Réglages
+Blocks,Blocs
+Name for your version,Nom de votre version
+Save as mine,Enregistrer ma version
+%s (mine),%s (ma version)
+Start workout,Lancer la séance
+%d min,%d min
+%d to %d W,de %d à %d W
+%d:%02d at %s%s,"%d:%02d, %s%s"
+Zone 2,Zone 2
+Duration (min),Durée (min)
+Intensity (% FTP),Intensité (% FTP)
+Endurance with Surges,Endurance avec accélérations
+Surges,Accélérations
+Base between surges (min),Base entre accélérations (min)
+Base (% FTP),Base (% FTP)
+Surge (% FTP),Accélération (% FTP)
+Tempo 2x20,Tempo 2x20
+Sets,Séries
+Set length (min),Durée d'une série (min)
+Rest (min),Récupération (min)
+Sweet Spot 3x12,Sweet Spot 3x12
+Sweet Spot,Sweet Spot
+Threshold 2x20,Seuil 2x20
+Over-Unders,Sur-sous seuil
+Cycles per set,Cycles par série
+Under (% FTP),Sous (% FTP)
+Over (% FTP),Sur (% FTP)
+Fractionné 30/30,Fractionné 30/30
+Repetitions,Répétitions
+Work (s),Effort (s)
+Rest (s),Récupération (s)
+Work (% FTP),Effort (% FTP)
+Rest (% FTP),Récupération (% FTP)
+Warm-up (min),Échauffement (min)
+VO2max 5x3,VO2max 5x3
+Work (min),Effort (min)
+Repetitions per set,Répétitions par série
+Sprints,Sprints
+Sprint,Sprint
+Sprint (s),Sprint (s)
+Long Climb,Longue montée
+Climbing,Montée
+Climb (min),Montée (min)
+Average (% FTP),Moyenne (% FTP)
+Col Simulation,Simulation de col
+Steps,Paliers
+Step (min),Palier (min)
+First step (% FTP),Premier palier (% FTP)
+Increase per step (%),Hausse par palier (%)
+Recovery Spin,Récupération active
+Ramp Test,Test rampe
+FTP test,Test FTP
+Increase per minute (%),Hausse par minute (%)
+Import workout,Importer une séance
+"Import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.","Importez un fichier .zwo, .erg, .mrc ou .fit, ou enregistrez votre propre version d'une séance."
+Star a workout to keep it here.,Mettez une étoile à une séance pour la garder ici.
+%d block,%d bloc
+%d blocks,%d blocs
+Nothing is saved until you press Save.,Rien n'est enregistré avant d'appuyer sur Enregistrer.
+Cancel,Annuler
+Save workout,Enregistrer la séance
+"This file type can't be imported. Use a .zwo, .erg, .mrc or .fit file.","Ce type de fichier ne peut pas être importé. Utilisez un fichier .zwo, .erg, .mrc ou .fit."
+This file has no timed steps to ride.,Ce fichier n'a aucune étape chronométrée à rouler.
+This file is damaged and can't be read.,Ce fichier est endommagé et ne peut pas être lu.
+Some parts of the file were left out.,Certaines parties du fichier ont été ignorées.
+Watts were converted with your FTP of %d W.,Les watts ont été convertis avec votre FTP de %d W.
+Some steps had no time and were given a 5-minute length.,Certaines étapes n'avaient pas de durée et durent 5 minutes.
+Some steps had no power target and are ridden at 50 % FTP.,Certaines étapes n'avaient pas de cible de puissance et se roulent à 50 % FTP.
+Favourites,Favoris
+My imports,Mes imports
+Library,Bibliothèque
+Ironman,Ironman
+Any race,Toute course
+Imported,Importée
+First Sweet Spot,Premier Sweet Spot
+First Threshold,Premier seuil
+First VO2max,Premier VO2max
+First Climb,Première montée
+Ironman Race Pace,Allure de course Ironman
+Triathlon,Triathlon
+70.3 Race Pace,Allure de course 70.3
+TT Race Efforts,Efforts de course CLM
+Race Week Openers,Déblocage semaine de course
+Another app holds the trainer. You ride on its power; ERG comes back when it lets go.,Une autre application contrôle le home trainer. Vous roulez sur sa puissance ; l'ERG revient quand elle le libère.
+ERG is back: %s is yours again.,L'ERG est de retour : %s est à nouveau à vous.
+Speed up to %d–%d km/h,Accélérez jusqu'à %d–%d km/h
+Stop pedalling,Arrêtez de pédaler
+Calibration done,Étalonnage terminé
+Calibration failed. Try again.,L'étalonnage a échoué. Réessayez.
+This trainer can't be calibrated from the app. Use its maker's app.,Ce home trainer ne peut pas être étalonné depuis l'application. Utilisez l'application de son fabricant.
+Show all devices,Afficher tous les appareils
+Supported trainers,Home trainers compatibles
+Trainer details,Détails du home trainer
+Calibrate,Étalonner
+Runs a spin-down so your trainer reads power right.,Lance un spin-down pour que votre home trainer mesure bien la puissance.
+Trainer mass: Off,Masse du home trainer : désactivée
+Trainer mass: %d kg,Masse du home trainer : %d kg
+"The rider and bike weight your trainer assumes, so climbs feel right for your real weight.","Le poids cycliste et vélo que suppose votre home trainer, pour que les montées collent à votre vrai poids."
+Max grade: %d %%,Pente max : %d %%
+Steeper roads are capped at this grade.,Les routes plus raides sont plafonnées à cette pente.
+"Wake it by turning the pedals, then pick it from the list.","Réveillez-le en tournant les pédales, puis choisissez-le dans la liste."
+Search by brand or model,Rechercher par marque ou modèle
+"No trainer matches. If yours has Bluetooth FTMS, it should work.","Aucun home trainer ne correspond. Si le vôtre a le Bluetooth FTMS, il devrait fonctionner."
+Tested,Testé
+Should work,Devrait fonctionner
+Power only,Puissance seule
+Not supported,Non compatible
+"Bluetooth FTMS: ERG, level and simulation should all work.","Bluetooth FTMS : ERG, niveau et simulation devraient tous fonctionner."
+Bluetooth FTMS once its firmware is up to date in the maker's app.,Bluetooth FTMS une fois son firmware à jour dans l'application du fabricant.
+"Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting.","Bluetooth FTMS. Pour le Zwift Cog, activez les vitesses virtuelles."
+Reads power and cadence over Bluetooth; you set the resistance yourself.,Lit la puissance et la cadence en Bluetooth ; vous réglez la résistance vous-même.
+Sends power over Bluetooth but can't be controlled: you set the resistance yourself.,Envoie la puissance en Bluetooth mais ne peut pas être piloté : vous réglez la résistance vous-même.
+No electronics. Add a Bluetooth power meter to ride with power.,Aucune électronique. Ajoutez un capteur de puissance Bluetooth pour rouler avec la puissance.
+"Ramp test over. Cool down, then press Finish.","Test rampe terminé. Récupérez, puis appuyez sur Terminer."
+Estimated FTP %d W,FTP estimée %d W
+75 %% of your best minute (%d W),75 %% de votre meilleure minute (%d W)
+%+d W from your current FTP (%d W),%+d W par rapport à votre FTP actuelle (%d W)
+Use as FTP,Utiliser comme FTP
+FTP set to %d W,FTP réglée à %d W
+More numbers,Plus de chiffres
+Your FTP is still the default,Votre FTP est encore celle par défaut
+Ramp test (20 min),Test rampe (20 min)
+Later,Plus tard
+Summit,Sommet
+Camera,Caméra
+Time of day,Moment de la journée
+Morning,Matin
+Golden hour,Heure dorée
+Night,Nuit
+On feel,Au ressenti
+Ride by effort,Roulez à l'effort
+%s left,%s restants
+%s · new best!,%s · nouveau record !
+%s · best %s,%s · record %s
+HR %d–%d bpm,FC %d–%d bpm
+%s to the top · %d m to climb · %s,%s jusqu'au sommet · %d m à monter · %s
+"Time of day must be morning, golden hour or night.","Le moment de la journée doit être matin, heure dorée ou nuit."
+Far,Loin
+Close-up,Gros plan
+Side,Côté
+First person,Première personne
+Back view,Vue de face
+Helicopter,Hélicoptère
+Try the demo,Essayer la démo
+Install Cyckling as an app: open your browser menu and choose Install.,Installez Cyckling comme une app : ouvrez le menu du navigateur et choisissez Installer.
+"15 minutes on the simulated trainer, pedalling on its own.","15 minutes sur le home trainer simulé, qui pédale tout seul."
+Nothing is saved.,Rien n'est enregistré.
+Start demo,Lancer la démo
+Graphics & display,Graphismes et affichage
+Pick for this computer,Choisir pour cet ordinateur
+FPS counter,Compteur d'images/s
+Full screen,Plein écran
+Numbers (up to 4),Chiffres (4 au plus)
+Look,Style
+Save image,Enregistrer l'image
+Could not make the image.,Impossible de créer l'image.
+1 cookie earned,1 biscuit gagné
+%d cookies earned,%d biscuits gagnés
+Done,Terminé
+Share,Partager
+%d fps,%d im/s
+Keys,Touches
+Running at %d fps. Drop to %s graphics?,%d images/s. Passer en graphismes %s ?
+Keep,Garder
+Drop to %s,Passer en %s
++1 cookie · %d this ride,+1 biscuit · %d sur cette sortie
+Demo finished · %d fps on average at %s graphics,Démo terminée · %d images/s en moyenne en graphismes %s
+Low,Bas
+Medium,Moyen
+High,Élevé
+Normalized power,Puissance normalisée
+Average heart rate,Fréquence cardiaque moyenne
+Average cadence,Cadence moyenne
+Max power,Puissance max
+Cookies,Biscuits
+Dark,Sombre
+Light,Clair
+Chart,Graphique
+Hold to finish,Maintenez pour terminer
+Pause or resume the ride,Mettre en pause ou reprendre la sortie
+Start a new lap,Commencer un nouveau tour
+"Harder: gear up, more effort or +","Plus dur : vitesse supérieure, plus d'effort ou +"
+"Easier: gear down, less effort or −","Plus facile : vitesse inférieure, moins d'effort ou −"
+Next camera view,Vue de caméra suivante
+Show or hide this list,Afficher ou masquer cette liste
+You can have at most %d profiles.,Vous pouvez avoir au plus %d profils.
+A name must be 1 to %d characters.,Un nom doit faire de 1 à %d caractères.
+%s is already used by another profile.,%s est déjà utilisé par un autre profil.
+Switch,Changer
+Who's riding?,Qui roule ?
+Add profile,Ajouter un profil
+Name,Nom
+Add,Ajouter
+Delete profile,Supprimer le profil
+Delete %s? Their rides and settings are deleted too.,Supprimer %s ? Ses sorties et réglages seront aussi supprimés.
+Sprint,Sprint
+%d m sprint in %d m,Sprint de %d m dans %d m
+rival %d m ahead,rival %d m devant
+you lead by %d m,vous menez de %d m
+level with the rival,à hauteur du rival
+%d m sprint · %d m to go · %s · %s,Sprint de %d m · encore %d m · %s · %s
+You won by %.1f s,Vous gagnez de %.1f s
+Rival won by %.1f s,Le rival gagne de %.1f s
+Dead heat with the rival,Égalité avec le rival
+new best!,nouveau record !
+%s · %d W average · %d W peak,%s · %d W de moyenne · %d W au max
+Search,Rechercher
+Stop,Arrêter
+Smart trainer,Home trainer connecté
+Ride controller,Commande de guidon
+Unknown device,Appareil inconnu
+My devices,Mes appareils
+Nearby devices,Appareils à proximité
+Searching...,Recherche...
+Connecting...,Connexion...
+No devices found,Aucun appareil trouvé
+Search again,Rechercher à nouveau
+Press Search to find it.,Appuyez sur Rechercher pour le trouver.
+"Wake your devices by turning the pedals, then press Search and pick one.","Réveillez vos appareils en tournant les pédales, puis appuyez sur Rechercher et choisissez-en un."
+"For devices that don't show up, for example on a Chromebook.","Pour les appareils qui n'apparaissent pas, par exemple sur un Chromebook."
+Wake it: turn the pedals or put on the strap.,Réveillez-le : tournez les pédales ou mettez la ceinture.
+Close other apps that may be connected to it.,Fermez les autres applis qui y sont peut-être connectées.
+Try the Show all devices switch below.,Essayez l'option Afficher tous les appareils ci-dessous.
+"%s is not a trainer, heart rate strap or controller.","%s n'est ni un home trainer, ni une ceinture cardio, ni une commande."
+My rider,Mon cycliste
+Credits,Crédits
+Reduce motion,Réduire les animations
+Reduce motion must be on or off.,Réduire les animations doit être activé ou désactivé.
+Head,Tête
+Glasses,Lunettes
+Jersey,Maillot
+Pattern,Motif
+Shorts,Cuissard
+Shoes,Chaussures
+Skin,Peau
+Bike,Vélo
+Bike colour,Couleur du vélo
+Road helmet,Casque route
+Aero helmet,Casque aéro
+Urban helmet,Casque urbain
+Cycling cap,Casquette cycliste
+Beanie,Bonnet
+None,Aucun
+Sport glasses,Lunettes sport
+Round glasses,Lunettes rondes
+Blue,Bleu
+Red,Rouge
+Yellow,Jaune
+Green,Vert
+Black,Noir
+White,Blanc
+Pink,Rose
+Orange,Orange
+Plain,Uni
+Hoops,Cerclé
+Stripe,Bande
+Navy,Marine
+Grey,Gris
+Fair,Claire
+Tan,Hâlée
+Brown,Brune
+Deep,Foncée
+Generic bike,Vélo générique
+Bikes,Vélos
+Only the generic bike is bundled; it was made for Cyckling.,Seul le vélo générique est fourni ; il a été créé pour Cyckling.
+Rider and app,Cycliste et appli
+Rider skeleton (human template),Squelette du cycliste (modèle humain)
+Olive,Mate
+Select,Choisir
+Move,Se déplacer
+Esc,Échap
+Enter,Entrée
+Profile reset,Profil réinitialisé
+Unfinished ride,Sortie inachevée
+OK,OK
+Barlow fonts,Polices Barlow
+Quality,Qualité
+Best quality this computer runs smoothly,La meilleure qualité fluide sur cet ordinateur
+Delete this profile,Supprimer ce profil
+Settings,Réglages

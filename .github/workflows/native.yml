@@ -1,0 +1,49 @@
+# Builds the NativeBle GDExtension (native/ble) for each desktop platform.
+# Download the artifacts into bin/ before exporting the Windows or macOS presets.
+# Called by build.yml on every push; can still be run alone by hand.
+name: native-ble
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: libcyckling_ble.so
+          - os: windows-latest
+            artifact: cyckling_ble.dll
+          - os: macos-latest
+            artifact: libcyckling_ble.dylib
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: native/ble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - name: Install BlueZ headers
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - name: Build
+        if: matrix.os != 'macos-latest'
+        run: cargo build --release
+      - name: Build universal macOS library
+        if: matrix.os == 'macos-latest'
+        run: |
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          mkdir -p target/release
+          lipo -create -output target/release/libcyckling_ble.dylib \
+            target/aarch64-apple-darwin/release/libcyckling_ble.dylib \
+            target/x86_64-apple-darwin/release/libcyckling_ble.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: native/ble/target/release/${{ matrix.artifact }}
