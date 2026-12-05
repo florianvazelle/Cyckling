@@ -199,17 +199,7 @@ async fn worker(mut commands: mpsc::UnboundedReceiver<Command>, events: std_mpsc
                         continue;
                     }
                     let Ok(peripheral) = adapter.peripheral(&id).await else { continue };
-                    let Ok(Some(props)) = peripheral.properties().await else { continue };
-                    let listed = if scan_all { props.local_name.is_some() } else { props.services.iter().any(|s| wanted.contains(s)) };
-                    if listed {
-                        reported.insert(key.clone());
-                        let name = props.local_name.unwrap_or_else(|| "Bluetooth device".to_string());
-                        let services: Vec<String> = props.services.iter().map(short_hex).filter(|s| KNOWN.contains(&s.as_str())).collect();
-                        peripherals.insert(key.clone(), peripheral);
-                        // "<rssi>|<services>|<name>": the name last so it may contain "|"; rssi 0 is unknown.
-                        let text = format!("{}|{}|{}", props.rssi.unwrap_or(0), services.join(","), name);
-                        let _ = events.send(Event::new("found", &key, text));
-                    }
+                    report(peripheral, &wanted, scan_all, &mut peripherals, &mut reported, &events).await;
                 }
                 CentralEvent::DeviceDisconnected(id) => {
                     let key = id.to_string();
@@ -220,6 +210,28 @@ async fn worker(mut commands: mpsc::UnboundedReceiver<Command>, events: std_mpsc
                 _ => {}
             }
         }
+    }
+}
+
+/// Sends "found" for a peripheral that matches the scan, once per scan.
+async fn report(
+    peripheral: Peripheral,
+    wanted: &[Uuid],
+    scan_all: bool,
+    peripherals: &mut HashMap<String, Peripheral>,
+    reported: &mut HashSet<String>,
+    events: &std_mpsc::Sender<Event>,
+) {
+    let key = peripheral.id().to_string();
+    let Ok(Some(props)) = peripheral.properties().await else { return };
+    let listed = if scan_all { props.local_name.is_some() } else { props.services.iter().any(|s| wanted.contains(s)) };
+    if listed && reported.insert(key.clone()) {
+        let name = props.local_name.unwrap_or_else(|| "Bluetooth device".to_string());
+        let services: Vec<String> = props.services.iter().map(short_hex).filter(|s| KNOWN.contains(&s.as_str())).collect();
+        peripherals.insert(key.clone(), peripheral);
+        // "<rssi>|<services>|<name>": the name last so it may contain "|"; rssi 0 is unknown.
+        let text = format!("{}|{}|{}", props.rssi.unwrap_or(0), services.join(","), name);
+        let _ = events.send(Event::new("found", &key, text));
     }
 }
 
@@ -248,7 +260,13 @@ async fn handle(
             *scan_all = all;
             let filter = if all { ScanFilter::default() } else { ScanFilter { services } };
             if let Err(e) = adapter.start_scan(filter).await {
-                fail("", format!("Could not scan: {e}"));
+                return fail("", format!("Could not scan: {e}"));
+            }
+            // A device the system holds connected (often a paired one) no longer advertises, so list it now.
+            for peripheral in adapter.peripherals().await.unwrap_or_default() {
+                if peripheral.is_connected().await.unwrap_or(false) {
+                    report(peripheral, wanted, *scan_all, peripherals, reported, events).await;
+                }
             }
         }
         Command::StopScan => {
@@ -257,6 +275,13 @@ async fn handle(
             let _ = adapter.stop_scan().await;
         }
         Command::Connect(id) => {
+            // Not seen in this session: a remembered device the system already knows (paired, connected or cached).
+            if !peripherals.contains_key(&id) {
+                let known = adapter.peripherals().await.unwrap_or_default();
+                if let Some(peripheral) = known.into_iter().find(|p| p.id().to_string() == id) {
+                    peripherals.insert(id.clone(), peripheral);
+                }
+            }
             let Some(peripheral) = peripherals.get(&id).cloned() else {
                 return fail(&id, "That device is no longer in range.".to_string());
             };

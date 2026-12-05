@@ -71,6 +71,27 @@ func _ready() -> void:
 		attach_backend(backend)
 	recorder = get_node_or_null("/root/Recorder")
 	load_settings()
+	_start_connecting.call_deferred()
+
+
+## Only a real app start: -s test and capture scripts run no main scene and must not touch the rider's devices.
+func _start_connecting() -> void:
+	if get_tree().current_scene != null:
+		connect_remembered()
+
+
+## Tries every remembered device through the calm reconnection loop, paired in the system or not, with one
+## search so the system learns those it hasn't seen yet. The web's chooser needs a click, so it waits for one.
+func connect_remembered() -> void:
+	if backend == null or backend.picks_device:
+		return
+	for kind in remembered:
+		var id = remembered[kind].get("id")
+		if id is String and id != "" and not _devices.has(id):
+			_reconnect[id] = {"kind": kind, "name": remembered[kind].get("name", "Bluetooth device"), "attempt": 0,
+				"next_at": clock.call(), "startup": true}
+	if not _reconnect.is_empty():
+		search()
 
 
 ## The Bluetooth backend for this platform, or null when there is none yet.
@@ -181,6 +202,7 @@ static func gear_watts(g: int, cadence: float, mass_kg: float, grade_pct: float)
 
 func use_simulated() -> void:
 	_drop(trainer)
+	_cancel_retries("trainer")
 	var sim := SimulatedTrainer.new()
 	add_child(sim)
 	trainer = sim
@@ -245,6 +267,7 @@ func found_ids() -> Array:
 func disconnect_kind(kind: String) -> void:
 	scanning = false
 	found_changed.emit()
+	_cancel_retries(kind)
 	if kind == "hr":
 		_drop(heart_rate)
 		heart_rate = null
@@ -382,10 +405,11 @@ func _on_connected(id: String, services: PackedStringArray) -> void:
 			_drop(trainer)
 			trainer = device
 	_devices[id] = device
+	_cancel_retries(kind)  # a late start-up attempt must not replace the device now in the slot
 	remembered[kind] = {"id": id, "name": device_name}
 	JsonFile.write(devices_path, remembered)
 	_apply_mode(true)
-	if again:
+	if again and not again.get("startup", false):
 		message.emit(tr("%s reconnected.") % tr(device_name))
 	devices_changed.emit()
 
@@ -407,6 +431,12 @@ func _on_disconnected(id: String) -> void:
 	_reconnect[id] = {"kind": kind, "name": device.display_name, "attempt": 0, "next_at": clock.call() + RECONNECT_DELAYS[0]}
 	message.emit(tr("%s disconnected.") % tr(device.display_name))
 	devices_changed.emit()
+
+
+func _cancel_retries(kind: String) -> void:
+	for id in _reconnect.keys():
+		if _reconnect[id].kind == kind:
+			_reconnect.erase(id)
 
 
 func _drop(device) -> void:

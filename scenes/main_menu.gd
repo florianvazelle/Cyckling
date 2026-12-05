@@ -1,5 +1,5 @@
 extends Control
-## Entry screen. On launch it asks who is riding when there are 2+ profiles, reports a reset profile and offers
+## Entry screen. On launch it starts the first-run tour (FirstRunTour) or asks who is riding when there are 2+ profiles, reports a reset profile and offers
 ## to recover the active profile's unfinished ride.
 
 static var _asked := false
@@ -16,10 +16,13 @@ var _pill_text := ""
 
 
 func _ready() -> void:
-	if not _asked and Profile.profiles.size() > 1 and not Bench.requested():  # the bench opens the ride itself
+	if not _asked and not Bench.requested():  # the bench opens the ride itself
 		_asked = true
-		UI.go.call_deferred(get_tree(), "profile_picker")  # the root is still adding us, so it cannot take the cover yet
-		return
+		if not Profile.toured:
+			FirstRunTour.step = "account"
+		if FirstRunTour.step or Profile.profiles.size() > 1:
+			UI.go.call_deferred(get_tree(), "profile_picker")  # the root is still adding us, so it cannot take the cover yet
+			return
 	_asked = true
 	Audio.play_music("menu")
 	UI.screen(self, "", false)
@@ -54,7 +57,7 @@ func _ready() -> void:
 	_tagline = UI.label(_menu, "Indoor cycling, fully offline.", "MutedLabel")
 	_tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var saved := RideHistory.list().size()
-	if Profile.ftp_nudge_due(saved):
+	if Profile.ftp_nudge_due(saved) and FirstRunTour.step != "ftp":
 		_ftp_nudge(_menu, saved)
 	UI.menu_button(_menu, "Ride", UI.go.bind(get_tree(), "free_ride"), true)
 	UI.menu_button(_menu, "Workouts", UI.go.bind(get_tree(), "workouts_screen"), false, str(WorkoutLibrary.entries().size()))
@@ -94,6 +97,8 @@ func _ready() -> void:
 		Profile.reset_message = ""
 	if Recorder.has_unfinished():
 		_offer_recovery()
+	if FirstRunTour.step == "ftp":
+		_ftp_step(saved)
 
 
 ## Large windows: the menu in the centre, the device pill and rider top right, demo and credits bottom right,
@@ -140,6 +145,20 @@ func _ftp_nudge(parent: Control, saved: int) -> void:
 	UI.button(buttons, "Later", func():
 		Profile.ftp_nudge_answered(saved)
 		UI.fade_visible(card.get_parent(), false))
+
+
+## The tour's last step: the ramp test or Later. It ends the tour, and counts as an answer to the FTP card.
+func _ftp_step(saved: int) -> void:
+	FirstRunTour.step = ""
+	Profile.ftp_nudge_answered(saved)
+	var m := UI.modal(self, "Measure your FTP", "Your FTP sets your training zones. A 20-minute ramp test measures it; you can take it later from Workouts.")
+	var step := UI.label(m.body, "", "MutedLabel")
+	step.text = FirstRunTour.progress("ftp")
+	m.body.move_child(step, 0)
+	m.add_button("Later", "normal", Callable())
+	m.add_button("Ramp test (20 min)", "primary", func():
+		WorkoutLibrary.select_template("ramp-test")
+		UI.go(get_tree(), "free_ride"))
 
 
 ## Web only: how to install the app, on at most 3 launches; × hides it for good.

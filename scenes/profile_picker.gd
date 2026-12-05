@@ -1,5 +1,6 @@
 extends Control
-## "Who's riding?": picks the active profile, or adds one. Opened at launch with 2+ profiles and by the round rider button on Home.
+## "Who's riding?": picks the active profile, or adds one. Opened at launch with 2+ profiles or as the first-run tour's
+## first step (no Back then), and by the round rider button on Home.
 
 
 func _ready() -> void:
@@ -27,7 +28,7 @@ func _ready() -> void:
 		var tile := UI.rider_tile(tiles, p.name.left(1).to_upper(), UI.RIDER_COLOURS[Profile.colour_of(i) % UI.RIDER_COLOURS.size()],
 			p.name, tr("FTP %d") % Profile.value_of(p.id, "ftp_w"), func():
 				Profile.use_profile(p.id)
-				UI.go(get_tree(), "main_menu"))
+				_leave())
 		if p.id == Profile.active_id:
 			tile.name = "Main"  # focused first, so Enter keeps the current rider
 		made.append(tile)
@@ -38,9 +39,23 @@ func _ready() -> void:
 		if small:
 			tile.custom_minimum_size = Vector2(88, 88)
 			tile.add_theme_font_size_override("font_size", 52)
+	if FirstRunTour.step:  # the tour's first step: no way out but a rider, so no Back and no Esc
+		var step := UI.label(column, "", "MutedLabel")
+		step.text = FirstRunTour.progress("account")
+		step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.move_child(step, 0)
+		return
 	var manage := UI.button(column, "Manage profiles", UI.go.bind(get_tree(), "profile_screen"))
 	manage.size_flags_horizontal = SIZE_SHRINK_CENTER
 	UI.footer(box, UI.go.bind(get_tree(), "main_menu"))
+
+
+## Home, or the tour's next step.
+func _leave() -> void:
+	if FirstRunTour.step:
+		FirstRunTour.go_next(get_tree())
+	else:
+		UI.go(get_tree(), "main_menu")
 
 
 ## The "New rider" modal: a tile preview that follows the name and colour, the name, a colour, then FTP and
@@ -97,7 +112,7 @@ func _new_rider() -> void:
 		error.text = Profile.add_profile(name_input.text, pick.colour, given)
 		if error.text == "":
 			m.close()
-			UI.go(get_tree(), "main_menu")
+			_leave()
 	for input in [name_input, ftp, weight]:
 		input.text_submitted.connect(func(_text): save.call())
 	m.add_button("Cancel", "normal", Callable())

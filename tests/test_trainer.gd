@@ -687,6 +687,46 @@ func test_quiet_source(t) -> void:
 	service.free()
 
 
+func test_remembered_connect_at_start(t) -> void:
+	t.clean(DIR)
+	var service := TrainerService.new()
+	service.devices_path = DIR + "/devices.json"
+	service.settings_path = DIR + "/settings.json"
+	var now := _clocked(service)
+	var backend := FakeBackend.new()  # lists scan results like the desktop backend
+	service.attach_backend(backend)
+	service.remembered = {"trainer": {"id": "1", "name": "KICKR"}, "controller": {"id": "3", "name": "Zwift Click"}}
+	var messages := []
+	service.message.connect(func(text): messages.append(text))
+	service.connect_remembered()
+	service._process(0.0)
+	t.check(backend.connects == ["1", "3"], "both remembered devices tried at once, with no scan result, got %s" % [backend.connects])
+	t.check(backend.scans.back() == ["any", false], "one search so the system learns unpaired devices")
+	backend.failed.emit("1", "Bluetooth: That device is no longer in range.")
+	backend.failed.emit("3", "Bluetooth: That device is no longer in range.")
+	backend.connects.clear()
+	now[0] = 3.9
+	service._process(0.0)
+	t.check(backend.connects.is_empty(), "calm: no new attempt before 4 s")
+	now[0] = 4.0
+	service._process(0.0)
+	t.check(backend.connects == ["1", "3"], "second attempt after 4 s, got %s" % [backend.connects])
+	backend.connected.emit("1", PackedStringArray(["1826"]))
+	t.check(service.trainer is BleDevice and service.trainer.id == "1", "the paired trainer connects with no user action")
+	t.check(messages.is_empty(), "start-up failures and success stay quiet, got %s" % [messages])
+	service.use_simulated()
+	service.disconnect_kind("controller")
+	backend.connects.clear()
+	for second in 60:
+		now[0] = 5.0 + second
+		service._process(0.0)
+	t.check(backend.connects.is_empty(), "no attempt once the rider disconnects the slot, got %s" % [backend.connects])
+	backend.picks_device = true
+	service.connect_remembered()
+	t.check(service._reconnect.is_empty(), "the web waits for the rider's click")
+	service.free()
+
+
 func test_calm_reconnection(t) -> void:
 	var service := _service(t)
 	var now := _clocked(service)

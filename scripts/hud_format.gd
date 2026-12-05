@@ -157,3 +157,16 @@ static func block_text(s: Dictionary, ftp: int) -> String:
 	var watts := "%d W" % from if from == to else TranslationServer.translate("%d to %d W") % [from, to]
 	var on_feel := " (%s)" % TranslationServer.translate("on feel") if WorkoutPlayer.is_on_feel(s) else ""
 	return TranslationServer.translate("%d:%02d at %s%s") % [s.duration / 60, s.duration % 60, watts, on_feel]
+
+
+## Debug builds: the last command sent to the trainer ({"erg"|"level"|"sim": value}), the mode and the road grade.
+static func trainer_command(sent: Dictionary, mode: String, road_grade: float) -> String:
+	var line := "%s · road %.1f %%" % [mode, road_grade]
+	if sent.is_empty():
+		return line + "\nnothing sent yet"
+	var kind: String = sent.keys()[0]
+	var value = sent[kind]
+	match kind:
+		"erg": return line + "\nsent ERG %d W" % value
+		"level": return line + "\nsent level %d" % value
+		_: return line + "\nsent grade %.2f %%" % value

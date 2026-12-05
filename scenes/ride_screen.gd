@@ -96,6 +96,7 @@ var _idle_s := 0.0
 var _layout_compact := false
 var _page: VBoxContainer
 var _overlay: VBoxContainer
+var _debug_label: Label  # debug builds only: what the trainer was last told
 var _overlay_top: Control  # spacers that keep the floating controls below the top row and the message above the bottom
 var _overlay_bottom: Control
 var _controls_holder: Container
@@ -237,6 +238,8 @@ func _ready() -> void:
 		strip.add_child(_power_strip)
 	_build_floating()
 	_build_overlays()
+	if OS.is_debug_build():
+		_build_debug()
 	if restoring:
 		var done: Array = Recorder.ride.get("samples", {}).get("distance", [])
 		_cookies = RideRewards.count(done.back() if done and done.back() != null else 0.0)
@@ -530,7 +533,8 @@ func _relayout(compact: bool) -> void:
 	_update_buttons()
 
 
-## The floating layer for small windows: the controls below the top row, the message above the bottom row.
+## The floating layer: the time of day below the top row; in small windows also the controls below it and the
+## message above the bottom row.
 func _build_floating() -> void:
 	_overlay = VBoxContainer.new()
 	_overlay.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 16)
@@ -539,6 +543,7 @@ func _build_floating() -> void:
 	_overlay_top = Control.new()
 	_overlay_top.mouse_filter = MOUSE_FILTER_IGNORE
 	_overlay.add_child(_overlay_top)
+	_times_row.reparent(_overlay, false)  # floats under the top row: in the page it pushed the chart off short windows
 	var gap := Control.new()
 	gap.size_flags_vertical = SIZE_EXPAND_FILL
 	gap.mouse_filter = MOUSE_FILTER_IGNORE
@@ -596,6 +601,8 @@ func _set_controls_hidden(hidden: bool) -> void:
 
 func _process(_delta: float) -> void:
 	var v := Trainer.live_values()
+	if _debug_label:
+		_debug_label.text = HudFormat.trainer_command(Trainer._last_sent, Trainer.Mode.keys()[Trainer.mode], Trainer.road_grade)
 	if Recorder.state == RideRecorder.State.IDLE and RideRecorder.is_pedalling(v) and _settings == null:
 		_on_start()
 	var s: Dictionary = Recorder.ride.get("samples", {})
@@ -917,6 +924,19 @@ func _input(event: InputEvent) -> void:
 
 
 ## The key list and the low frame rate offer, centred over the HUD and hidden until needed.
+## Debug builds: a small card at the left edge with the last resistance command sent to the trainer.
+func _build_debug() -> void:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = "HudPanel"
+	panel.mouse_filter = MOUSE_FILTER_IGNORE
+	panel.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT, PRESET_MODE_MINSIZE, 16)
+	add_child(panel)
+	_debug_label = Label.new()
+	_debug_label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_debug_label.theme_type_variation = "MutedLabel"
+	panel.add_child(_debug_label)
+
+
 func _build_overlays() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(PRESET_FULL_RECT)

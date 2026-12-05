@@ -14,6 +14,7 @@ func check(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	await process_frame
 	await _esc_closes_the_modal_first()
+	await _modal_keeps_the_keys()
 	await _arrows_and_enter()
 	await _click_keeps_no_focus_look()
 	await _recovery_modal()
@@ -51,6 +52,30 @@ func _esc_closes_the_modal_first() -> void:
 	check(not is_instance_valid(m), "the modal is gone after closing")
 	await _press_esc()
 	check(counts.back == 1, "with the modal gone, Esc goes back: %s" % counts)
+	screen.free()
+
+
+## Arrows never leave a modal for the screen behind it, whose focused button would lift over the modal.
+func _modal_keeps_the_keys() -> void:
+	var screen := Control.new()
+	screen.size = Vector2(1280, 720)
+	root.add_child(screen)
+	var page := UI.screen(screen, "Check")
+	var behind := UI.button(page, "Behind", func(): pass)
+	behind.grab_focus()
+	await process_frame
+	var m := UI.modal(screen, "Delete", "Delete this ride?")
+	m.add_button("Cancel", "normal", Callable())
+	m.add_button("Delete", "danger", Callable())
+	await process_frame
+	for action in ["ui_up", "ui_left", "ui_down", "ui_right", "ui_up", "ui_down"]:
+		await _key(action)
+		var owner := screen.get_viewport().gui_get_focus_owner()
+		check(owner != null and m.is_ancestor_of(owner), "%s keeps the focus in the modal, got %s" % [action, owner])
+	check(behind.z_index == 0, "the button behind is not lifted over the modal")
+	m.close()
+	await create_timer(0.4).timeout
+	check(behind.has_focus(), "closing the modal gives the focus back")
 	screen.free()
 
 

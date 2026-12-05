@@ -58,6 +58,13 @@ func test_lap_times(t) -> void:
 	t.check(HudFormat.lap_times([0], 42).best == -1, "no completed lap yet")
 
 
+func test_trainer_command(t) -> void:
+	var got := HudFormat.trainer_command({"sim": 4.1}, "SIMULATION", 8.2)
+	t.check(got == "SIMULATION · road 8.2 %\nsent grade 4.10 %", "got " + got)
+	t.check(HudFormat.trainer_command({"erg": 185}, "ERG", 0.0).ends_with("sent ERG 185 W"), "erg watts")
+	t.check(HudFormat.trainer_command({}, "LEVEL", 0.0).ends_with("nothing sent yet"), "before any command")
+
+
 func test_power_subline(t) -> void:
 	t.check(HudFormat.power_subline(250, 200, 75.0) == "125 % FTP · 3.3 W/kg", "got " + HudFormat.power_subline(250, 200, 75.0))
 	t.check(HudFormat.power_subline(null, 200, 75.0) == "", "nothing without power")

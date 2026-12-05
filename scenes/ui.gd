@@ -1050,6 +1050,7 @@ static func modal(parent: Node, title: String, body_text := "") -> Modal:
 	m.mouse_filter = Control.MOUSE_FILTER_STOP
 	m.theme = theme()
 	parent.add_child(m)
+	m.trap_focus()
 	var shade := ColorRect.new()
 	shade.color = Color(C.bg, 0.78)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1096,6 +1097,28 @@ class Modal extends Control:
 	## Called by Esc instead of close() when set. Where closing without a choice means something, it lives here.
 	var on_cancel: Callable
 	var _focus: Button
+	var _blocked: Array[Control] = []
+	var _focus_before: Control  # gets the focus back on close
+
+	## Keys must not reach the screen behind: a focused button there would also lift over the modal (z_index).
+	func trap_focus() -> void:
+		_focus_before = get_viewport().gui_get_focus_owner()
+		var node: Node = self
+		while node.get_parent():
+			for other in node.get_parent().get_children():
+				if other != node and other is Control and other.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_INHERITED:
+					other.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+					_blocked.append(other)
+			node = node.get_parent()
+		tree_exiting.connect(_release_focus_trap)
+
+	func _release_focus_trap() -> void:
+		for other in _blocked:
+			if is_instance_valid(other):
+				other.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+		if not _blocked.is_empty() and is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
+			_focus_before.grab_focus.call_deferred()
+		_blocked.clear()
 
 	## kind: "primary" (yellow, focused), "danger" (red) or "normal". The button closes the modal, then calls
 	## on_press if it is valid; with closes false, on_press closes it itself (once a form is accepted).
@@ -1135,6 +1158,7 @@ class Modal extends Control:
 			return
 		set_meta("closing", true)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_release_focus_trap()  # the screen takes keys again while this fades out
 		var t := UI.tween(self).set_ease(Tween.EASE_IN)
 		t.tween_property(self, "modulate:a", 0.0, UI.BASE if UI.motion_ok(self) else UI.FAST / 2.0)
 		t.tween_callback(queue_free)

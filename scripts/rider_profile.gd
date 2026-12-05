@@ -22,6 +22,8 @@ const PROFILE_FILES := ["profile.json", "ftp_nudge.json", "climbs.json", "workou
 var root := "user://"
 var profiles: Array = []  # [{id, name}]
 var active_id := ""
+## False until the first-run tour's rider is picked. Kept in profiles.json; a file from before the tour reads true.
+var toured := true
 var path := "user://profile.json"
 var nudge_path := "user://ftp_nudge.json"  # {answers, next_at} of the default-FTP nudge on Home
 var data := DEFAULTS.duplicate()
@@ -44,9 +46,11 @@ func load_profiles() -> void:
 		profiles = stored.profiles
 		var ids := profiles.map(func(p): return p.id)
 		active_id = stored.active if stored.get("active") in ids else profiles[0].id
+		toured = stored.get("toured") != false
 	else:
 		profiles = [{"id": "", "name": "Rider"}]
 		active_id = ""
+		toured = false
 		_save_profiles()
 
 
@@ -156,8 +160,13 @@ func _name_error(profile_name: String, own_id: String) -> String:
 	return ""
 
 
+func finish_tour() -> void:
+	toured = true
+	_save_profiles()
+
+
 func _save_profiles() -> void:
-	var err := JsonFile.write(root.path_join("profiles.json"), {"active": active_id, "profiles": profiles})
+	var err := JsonFile.write(root.path_join("profiles.json"), {"active": active_id, "profiles": profiles, "toured": toured})
 	if err != OK:
 		push_error("Cannot save profiles: %s" % error_string(err))
 

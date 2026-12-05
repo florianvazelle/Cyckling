@@ -512,3 +512,7 @@ Each device shows in the tile it fits; pick it to connect. %d found nearby.,Chaq
 Last used,Dernier utilisé
 %d more,%d de plus
 trainer mass %s · max grade %d %%,masse du home trainer %s · pente max %d %%
+Next,Suivant
+Step %d of %d,Étape %d sur %d
+Measure your FTP,Mesurez votre FTP
+"Your FTP sets your training zones. A 20-minute ramp test measures it; you can take it later from Workouts.","Votre FTP fixe vos zones d'entraînement. Un test rampe de 20 minutes la mesure ; vous pourrez le faire plus tard depuis Séances."

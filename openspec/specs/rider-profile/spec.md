@@ -86,7 +86,7 @@ Each profile SHALL have its own rider fields (weight, FTP, bike weight, max hear
 - **THEN** no recovery is offered, and it is offered when Anna becomes active
 
 ### Requirement: Choosing the active profile
-When 2 or more profiles exist, the app SHALL open on a "Who's riding?" screen listing every profile by name; picking one makes it active and opens Home. With one profile the app SHALL open on Home. Home SHALL show a round button with the active profile's initials in every window size. Hovering it SHALL show the full name, and pressing it SHALL open the same screen.
+When 2 or more profiles exist, the app SHALL open on a "Who's riding?" screen listing every profile by name; picking one makes it active and opens Home. With one profile the app SHALL open on Home, except on the first launch, where the first-run tour opens "Who's riding?" whatever the number of profiles. Home SHALL show a round button with the active profile's initials in every window size. Hovering it SHALL show the full name, and pressing it SHALL open the same screen.
 
 #### Scenario: Launch with two profiles
 - **GIVEN** profiles "Anna" and "Ben" exist
@@ -94,7 +94,7 @@ When 2 or more profiles exist, the app SHALL open on a "Who's riding?" screen li
 - **THEN** the "Who's riding?" screen lists Anna and Ben, and picking Ben opens Home with a round "B" button
 
 #### Scenario: Launch with one profile
-- **GIVEN** only one profile exists
+- **GIVEN** only one profile exists and the first-run tour is done
 - **WHEN** the app starts
 - **THEN** Home opens directly without the "Who's riding?" screen
 

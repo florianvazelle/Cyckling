@@ -34,7 +34,17 @@ func _ready() -> void:
 	_rows = UI.scroll(box, 12)
 	_message = UI.error_label(box)
 	var leave := UI.go.bind(get_tree(), "main_menu")
-	UI.footer(box, leave, "Done", leave)  # every setting is saved as it changes, so Done only leaves
+	var back := leave
+	if FirstRunTour.step == "devices":  # the tour's second step: Next goes on, Back (Esc) returns to who's riding
+		leave = FirstRunTour.go_next.bind(get_tree())
+		back = func():
+			FirstRunTour.step = "account"
+			UI.go(get_tree(), "profile_picker")
+		var step := UI.label(box, "", "MutedLabel")
+		step.text = FirstRunTour.progress("devices")
+		step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.move_child(step, 1)
+	UI.footer(box, back, "Next" if FirstRunTour.step else "Done", leave)  # every setting is saved as it changes, so Done only leaves
 	Trainer.devices_changed.connect(_refresh)
 	Trainer.devices_changed.connect(_auto_search)  # the desktop adapter check may finish after the screen opens
 	Trainer.found_changed.connect(_refresh)
