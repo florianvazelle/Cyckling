@@ -1,5 +1,6 @@
 # Builds everything: the NativeBle libraries (native.yml), the CycklingBle Android plugin,
 # the headless tests, then an export of every preset in export_presets.cfg.
+# On main, the Web export is also deployed to GitHub Pages.
 name: build
 
 on:
@@ -87,3 +88,25 @@ jobs:
           name: cyckling-builds
           path: build/
           if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: build/web
+
+  # Pages serves no COOP/COEP headers, so this only works while the Web preset has thread_support=false.
+  pages:
+    needs: export
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
