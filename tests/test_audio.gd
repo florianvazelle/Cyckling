@@ -34,12 +34,6 @@ func test_mute(t) -> void:
 	audio.free()
 
 
-func test_wind_follows_speed(t) -> void:
-	t.check(AudioService.wind_amplitude(0.0) == 0.0, "silent when stopped")
-	t.check(AudioService.wind_amplitude(12.0) > AudioService.wind_amplitude(5.0), "louder when faster")
-	t.check(AudioService.wind_amplitude(30.0) == 1.0, "capped")
-
-
 func test_ducking(t) -> void:
 	var audio := _audio(t)
 	var normal := _music_db()

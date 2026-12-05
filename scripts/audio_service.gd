@@ -10,22 +10,14 @@ const CUES := {"countdown": "res://assets/audio/cue_countdown.ogg", "effort": "r
 	"complete": "res://assets/audio/cue_complete.ogg"}
 const AMBIENT_BED := "res://assets/audio/ambient_bed.ogg"
 const DUCK_DB := -10.0
-const WIND_FULL_SPEED := 14.0  # m/s where the wind reaches full level
-const WIND_MIX_RATE := 22050.0
 
 var settings_path := "user://audio.json"
 var settings := DEFAULTS.duplicate()
 var music_name := ""
 var ducked := false
-var wind_target := 0.0
 var _music: AudioStreamPlayer
 var _cue: AudioStreamPlayer
 var _ambient: AudioStreamPlayer
-var _wind: AudioStreamPlayer
-var _wind_playback: AudioStreamGeneratorPlayback
-var _wind_level := 0.0
-var _noise := 0.0
-var _rng := RandomNumberGenerator.new()
 var _duck_left := 0.0
 var _watched: WorkoutPlayer  # the workout whose countdown is played; freed when its ride screen closes
 
@@ -39,11 +31,6 @@ func _init() -> void:
 	_music = _player("Music")
 	_cue = _player("Cues")
 	_ambient = _player("Ambient")
-	_wind = _player("Ambient")
-	var generator := AudioStreamGenerator.new()
-	generator.mix_rate = WIND_MIX_RATE
-	generator.buffer_length = 0.25
-	_wind.stream = generator
 
 
 func _ready() -> void:
@@ -51,10 +38,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	for player in [_music, _cue, _ambient, _wind]:
+	for player in [_music, _cue, _ambient]:
 		player.stop()
 		player.stream = null  # release the streams before the engine shuts down
-	_wind_playback = null
 
 
 func _player(bus: String) -> AudioStreamPlayer:
@@ -117,29 +103,15 @@ func play_cue(name: String) -> void:
 	apply()
 
 
-## Free ride: countryside bed and wind noise on or off.
+## Free ride: countryside bed on or off.
 func set_ambient(on: bool) -> void:
 	if on:
 		var bed: AudioStreamOggVorbis = load(AMBIENT_BED)
 		bed.loop = true
 		_ambient.stream = bed
 		_ambient.play()
-		_wind.play()
-		_wind_playback = _wind.get_stream_playback()
 	else:
 		_ambient.stop()
-		_wind.stop()
-		_wind_playback = null
-		wind_target = 0.0
-
-
-func set_speed(speed_mps: float) -> void:
-	wind_target = wind_amplitude(speed_mps)
-
-
-## Wind level for a speed: silent when stopped, full at WIND_FULL_SPEED, rising faster at higher speed.
-static func wind_amplitude(speed_mps: float) -> float:
-	return pow(clampf(speed_mps / WIND_FULL_SPEED, 0.0, 1.0), 1.5)
 
 
 ## Countdown before each block change, effort cue for blocks above FTP (including a first block), completion cue.
@@ -169,9 +141,3 @@ func _process(delta: float) -> void:
 		if _duck_left <= 0.0:
 			ducked = false
 			apply()
-	if _wind_playback:
-		for i in _wind_playback.get_frames_available():
-			_noise = lerpf(_noise, _rng.randf_range(-1.0, 1.0), 0.08)  # one-pole low-pass: a soft rush, not hiss
-			_wind_level = move_toward(_wind_level, wind_target, 0.0002)
-			var v := _noise * _wind_level * 2.0
-			_wind_playback.push_frame(Vector2(v, v))

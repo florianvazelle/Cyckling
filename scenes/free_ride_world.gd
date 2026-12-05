@@ -145,7 +145,6 @@ func _process(delta: float) -> void:
 		distance = minf(distance + speed * delta, route.distance)
 	elif Recorder.state == RideRecorder.State.PAUSED:
 		speed = 0.0
-	Audio.set_speed(speed)
 	_place(false, delta)
 	_animate(delta)
 	_ease_ridges(delta)
