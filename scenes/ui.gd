@@ -39,6 +39,10 @@ static var _theme: Theme
 static var _fonts := {}
 static var _watching_resize := false
 static var _cover: ColorRect
+static var _loading: Control  # route name, stage and progress, shown on the cover while the ride world builds
+static var _loading_title: Label
+static var _loading_stage: Label
+static var _loading_bar: ProgressBar
 static var _going := false
 
 
@@ -1171,17 +1175,40 @@ static func go(tree: SceneTree, scene: String) -> void:
 	var cover := _cover_for(tree)
 	cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	cover.visible = true
+	var ride := scene == "free_ride"
+	_loading.visible = ride
+	if ride:
+		_loading_title.text = RouteLibrary.selected.name if RouteLibrary.selected else _loading_title.tr("Free ride")
+		_loading_stage.text = ""
+		_loading_bar.value = 0.0
 	var half := BASE if motion_ok() else FAST / 2.0
+	var reveal := FAST if motion_ok() else FAST / 2.0
 	var fade := tween(cover).set_ease(Tween.EASE_IN)
 	fade.tween_property(cover, "modulate:a", 1.0, half)
 	fade.tween_callback(func():
+		if ride:
+			await tree.process_frame  # draw the loading content before the scene change blocks
 		var err := tree.change_scene_to_file("res://scenes/%s.tscn" % scene)
 		if err != OK:
 			push_error("Cannot open %s: %s" % [scene, error_string(err)])
 			_uncover(cover, 0.0)
 		else:
-			# a quick reveal, so the new screen's own entrance (see _enter) is what the rider sees arriving
-			tree.scene_changed.connect(func(): _uncover(cover, FAST if motion_ok() else FAST / 2.0), CONNECT_ONE_SHOT))
+			tree.scene_changed.connect(func():
+				var world := tree.current_scene
+				if world and world.has_signal("loaded") and not world.is_loaded:  # the ride world builds over several frames
+					world.load_progress.connect(_show_progress)
+					world.loaded.connect(func(): _uncover(cover, reveal), CONNECT_ONE_SHOT)
+				else:
+					# a quick reveal, so the new screen's own entrance (see _enter) is what the rider sees arriving
+					_uncover(cover, reveal), CONNECT_ONE_SHOT))
+
+
+static func _show_progress(fraction: float, stage: String) -> void:
+	_loading_stage.text = stage
+	if motion_ok():
+		tween(_loading_bar).tween_property(_loading_bar, "value", fraction, FAST)
+	else:
+		_loading_bar.value = fraction
 
 
 static func _uncover(cover: ColorRect, duration: float) -> void:
@@ -1190,6 +1217,7 @@ static func _uncover(cover: ColorRect, duration: float) -> void:
 	fade.tween_callback(func():
 		cover.visible = false
 		cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_loading.visible = false
 		_going = false)
 
 
@@ -1206,6 +1234,27 @@ static func _cover_for(tree: SceneTree) -> ColorRect:
 	_cover.visible = false
 	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_cover)
+	_loading = CenterContainer.new()
+	_loading.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_loading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading.theme = theme()  # a CanvasLayer is out of the window theme's reach
+	_loading.visible = false
+	_cover.add_child(_loading)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	_loading.add_child(column)
+	_loading_title = label(column, "", "TitleLabel")
+	_loading_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_loading_bar = ProgressBar.new()
+	_loading_bar.max_value = 1.0
+	_loading_bar.step = 0.0
+	_loading_bar.show_percentage = false
+	_loading_bar.custom_minimum_size = Vector2(320, 8)
+	_loading_bar.add_theme_stylebox_override("background", box(C.raised, NONE, 4, 0))
+	_loading_bar.add_theme_stylebox_override("fill", box(C.accent, NONE, 4, 0))
+	column.add_child(_loading_bar)
+	_loading_stage = label(column, "", "MutedLabel")
+	_loading_stage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return _cover
 
 

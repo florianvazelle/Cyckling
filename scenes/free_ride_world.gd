@@ -15,8 +15,22 @@ const ROAD_COLOR := Color(0.3, 0.3, 0.3)
 const VIEWS := [["Far", 7.0, 3.0, 0.0, 25.0], ["Close-up", 3.5, 1.6, 0.0, 15.0], ["Side", 0.0, 1.4, 5.0, 0.0],
 	["First person", 0.0, 1.6, 0.0, 25.0], ["Back view", -6.0, 2.5, 0.0, 0.0], ["Helicopter", 25.0, 40.0, 0.0, 30.0]]
 const FIRST_PERSON := 3
+## Share of the loading bar reached at the end of each build stage; props and chunks fill in between.
+const LOAD_SETUP := 0.05
+const LOAD_PROPS := 0.55
+const LOAD_RIDERS := 0.65
+const LOAD_HUD := 0.75
+const LOAD_CHUNKS := 0.95
+const PROPS_PER_FRAME := 4
+## Frames drawn behind the loading cover before it lifts, so the first visible frames don't stall on shader compiles.
+const WARMUP_FRAMES := 3
+
+## The world builds over several frames so the loading cover (UI.go) can show progress; nothing rides until loaded.
+signal load_progress(fraction: float, label: String)
+signal loaded
 
 var route: Route
+var is_loaded := false
 var _areas: Array[String]  # one per chunk
 var generated := false
 var distance := 0.0
@@ -62,6 +76,8 @@ func _ready() -> void:
 	generated = route == null
 	if generated:  # selected stays null, so the HUD keeps its workout or indoor-ride controls
 		route = Route.generated(randi())
+	if not await _step(0.0, tr("Setting up")):
+		return
 	_areas = Areas.along(route)
 	_villages = Areas.villages(route)
 	_in_village.resize(route.pos.size())
@@ -84,13 +100,17 @@ func _ready() -> void:
 	_road.set_shader_parameter("asphalt", ROAD_COLOR)
 	_road.set_shader_parameter("grain", load("res://assets/textures/asphalt_grain.png"))
 	_road.set_shader_parameter("wear", load("res://assets/textures/road_wear.png"))
-	for name in Areas.prop_names() + Scenery.VILLAGE_KINDS:
+	var names: Array = Areas.prop_names() + Scenery.VILLAGE_KINDS + ["km_marker", "grass_tuft"]
+	for k in names.size():
+		if k % PROPS_PER_FRAME == 0 and not await _step(lerpf(LOAD_SETUP, LOAD_PROPS, float(k) / names.size()), tr("Loading scenery")):
+			return
+		var name: String = names[k]
 		_meshes[name] = Scenery.mesh_of(load("res://assets/models/%s.glb" % name))
 		if ResourceLoader.exists("res://assets/models/%s_far.glb" % name):
 			_far_meshes[name] = Scenery.mesh_of(load("res://assets/models/%s_far.glb" % name))
-	_meshes["km_marker"] = Scenery.mesh_of(load("res://assets/models/km_marker.glb"))
-	_meshes["grass_tuft"] = Scenery.mesh_of(load("res://assets/models/grass_tuft.glb"))
 	Scenery.material("grass").set_shader_parameter("grass_radius", Graphics.current().grass)
+	if not await _step(LOAD_PROPS, tr("Getting the riders ready")):
+		return
 	_rider = RiderRig.new()
 	RiderLook.apply(RiderLook.load_look(), _rider)
 	add_child(_rider)
@@ -110,7 +130,6 @@ func _ready() -> void:
 	_rival.visible = false
 	add_child(_rival)
 	apply_time_of_day()
-	Recorder.ticked.connect(_on_tick)
 	_camera = Camera3D.new()
 	_camera.far = Graphics.current().far
 	add_child(_camera)
@@ -120,14 +139,49 @@ func _ready() -> void:
 	_feel = RideFeel.new()
 	add_child(_feel)
 	_feel.setup(_camera, Graphics.settings.preset == "low")
+	if not await _step(LOAD_RIDERS, tr("Getting the riders ready")):
+		return
 	if not generated or WorkoutLibrary.selected.is_empty():  # workouts set ERG or level themselves
 		Trainer.set_mode(TrainerService.Mode.SIMULATION)
 	_build_hud()  # after the mode, so the HUD's ERG switch starts off
-	Audio.set_ambient(true)
+	Recorder.ticked.connect(_on_tick)
 	var recorded: Array = Recorder.ride.get("samples", {}).get("distance", [])
 	if Recorder.state != RideRecorder.State.IDLE and recorded:  # continuing an interrupted ride
 		distance = minf(recorded.back(), route.distance)
+	var wanted := _wanted_chunks()
+	for k in wanted.size():
+		if not await _step(lerpf(LOAD_HUD, LOAD_CHUNKS, float(k) / wanted.size()), tr("Building the road")):
+			return
+		_chunks[wanted[k]] = _build_chunk(wanted[k])
 	_place(true)
+	if not await _step(LOAD_CHUNKS, tr("Almost there")):
+		return
+	for i in WARMUP_FRAMES:  # drawn behind the cover
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	Audio.set_ambient(true)
+	is_loaded = true
+	_hud.process_mode = Node.PROCESS_MODE_INHERIT
+	load_progress.emit(1.0, tr("Almost there"))
+	loaded.emit()
+
+
+## Reports progress and gives the cover a frame to show it. False if the world left the tree meanwhile.
+func _step(fraction: float, label: String) -> bool:
+	load_progress.emit(fraction, label)
+	await get_tree().process_frame
+	return is_inside_tree()
+
+
+## Chunk indexes around the rider: KEEP_BEHIND behind, the preset's "ahead" in front.
+func _wanted_chunks() -> Array[int]:
+	var current := int(route.index_at(distance)) / CHUNK_SAMPLES
+	var wanted: Array[int] = []
+	for c in range(current - KEEP_BEHIND, current + Graphics.current().ahead + 1):  # read each time, so a preset change reaches the chunks still to build
+		if c >= 0 and c * CHUNK_SAMPLES < route.pos.size() - 1:
+			wanted.append(c)
+	return wanted
 
 
 func _exit_tree() -> void:
@@ -139,6 +193,8 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if not is_loaded:
+		return
 	if Recorder.state == RideRecorder.State.RECORDING and not _finished:
 		var power = Trainer.live_values().power
 		speed = RidePhysics.step(speed, power if power != null else 0.0, Trainer.rider_mass_kg, route.grade_at(distance), delta)
@@ -183,12 +239,12 @@ func _place(snap: bool, delta := 0.0) -> void:
 		if snap:
 			_ease_ridges(RIDGE_EASE)
 	var current := int(route.index_at(distance)) / CHUNK_SAMPLES
-	var ahead: int = Graphics.current().ahead  # read per frame, so a preset change reaches the chunks still to build
-	for c in range(current - KEEP_BEHIND, current + ahead + 1):
-		if c >= 0 and c * CHUNK_SAMPLES < route.pos.size() - 1 and not _chunks.has(c):
+	var wanted := _wanted_chunks()
+	for c in wanted:
+		if not _chunks.has(c):
 			_chunks[c] = _build_chunk(c)
 	for c in _chunks.keys():
-		if c < current - KEEP_BEHIND or c > current + ahead:
+		if c not in wanted:
 			_chunks[c].queue_free()
 			_chunks.erase(c)
 			_near.erase(c)
@@ -453,6 +509,7 @@ func _build_hud() -> void:
 	add_child(layer)
 	_hud = load("res://scenes/ride_screen.tscn").instantiate()  # its panels are translucent over the world
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.process_mode = Node.PROCESS_MODE_DISABLED  # no pedal-to-start or input until loaded
 	layer.add_child(_hud)
 	_hud.camera_pressed.connect(next_view)
 	_hud.time_of_day_changed.connect(apply_time_of_day)

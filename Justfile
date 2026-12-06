@@ -15,11 +15,12 @@ run:
 import:
     godot --headless --import
 
-# Unit tests, then the HUD fit check and the menu behaviour check
+# Unit tests, then the HUD fit check, the menu behaviour check and the staged world load
 test: import
     godot --headless -s tests/run_tests.gd
     godot --headless -s tests/hud_fit_check.gd
     godot --headless -s tests/ui_check.gd
+    godot --headless -s tests/world_load_check.gd
 
 # Desktop Bluetooth library, copied into bin/
 ble:

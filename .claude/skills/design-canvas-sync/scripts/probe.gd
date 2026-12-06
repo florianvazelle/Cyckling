@@ -70,7 +70,7 @@ func _ride() -> void:
 	Trainer.use_simulated()
 	var world: Node = load("res://scenes/free_ride.tscn").instantiate()
 	add_child(world)
-	await _frames(3)
+	await world.loaded
 	world.distance = 26000.0 if _what == "ride_flat" else 3000.0
 	var hud: Control = world.find_children("*", "Control", true, false).filter(func(c): return c.has_method("open_settings"))[0]
 	if _what == "ride_settings":

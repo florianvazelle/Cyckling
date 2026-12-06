@@ -61,7 +61,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var world = get_tree().current_scene  # untyped: FreeRideWorld names autoloads, which tests don't have
-	if world == null or not world.has_method("area_at") or world.route == null:
+	if world == null or not world.has_method("area_at") or not world.is_loaded:
 		return
 	Engine.max_fps = 0  # the not-started ride would otherwise idle at 10 fps
 	if not _shot.is_empty():
