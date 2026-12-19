@@ -178,8 +178,12 @@ When the app starts on a platform that does not need the rider to pick each devi
 - **THEN** no further attempt is made for the trainer
 
 ### Requirement: Paired devices found by a scan
-On desktop builds, a scan SHALL also list matching devices that the system already holds connected, even though they no longer advertise.
+On desktop builds, a scan SHALL also list matching devices that the system already holds connected, even though they no longer advertise. A scan SHALL NOT disturb a device the app has already connected: its commands, such as ERG targets, SHALL keep reaching it.
 
 #### Scenario: Reconnect a paired trainer
 - **WHEN** the rider presses Reconnect for a remembered trainer that the system holds connected
 - **THEN** it is found and connects without being removed from the system first
+
+#### Scenario: Search while the trainer is connected
+- **WHEN** the trainer is connected in ERG and the rider opens the devices screen or presses Reconnect, which starts a search
+- **THEN** the next ERG target still reaches the trainer and is acknowledged, with no "Characteristic not found" error

@@ -22,6 +22,10 @@ test: import
     godot --headless -s tests/ui_check.gd
     godot --headless -s tests/world_load_check.gd
 
+# ERG check on the real trainer (ride it: see tests/trainer_check.gd)
+trainer-check:
+    godot --headless -s tests/trainer_check.gd
+
 # Desktop Bluetooth library, copied into bin/
 ble:
     cd native/ble && cargo build --release

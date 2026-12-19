@@ -228,7 +228,8 @@ async fn report(
     if listed && reported.insert(key.clone()) {
         let name = props.local_name.unwrap_or_else(|| "Bluetooth device".to_string());
         let services: Vec<String> = props.services.iter().map(short_hex).filter(|s| KNOWN.contains(&s.as_str())).collect();
-        peripherals.insert(key.clone(), peripheral);
+        // Keep a connected device's object: a fresh one has no discovered characteristics, so writes would fail.
+        peripherals.entry(key.clone()).or_insert(peripheral);
         // "<rssi>|<services>|<name>": the name last so it may contain "|"; rssi 0 is unknown.
         let text = format!("{}|{}|{}", props.rssi.unwrap_or(0), services.join(","), name);
         let _ = events.send(Event::new("found", &key, text));
