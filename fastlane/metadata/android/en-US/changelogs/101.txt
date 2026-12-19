@@ -1,0 +1,5 @@
+- First-run tour, and auto-connect to the paired trainer
+- Loading screen when opening a ride
+- Reworked UI screens and ride HUD, new app icon
+- Removed wind audio
+- Fixed ERG commands failing after a Bluetooth search

@@ -42,8 +42,8 @@ export preset="Linux": import
     path=$(awk -v p='name="{{preset}}"' '$0==p{f=1} f&&/^export_path=/{gsub(/export_path=|"/,""); print; exit}' export_presets.cfg)
     [ -n "$path" ] || { echo "unknown preset: {{preset}}"; exit 1; }
     mkdir -p "$(dirname "$path")"
-    # shortcut: Android is debug-signed like CI, there is no release keystore yet; switch once one exists.
-    mode=release; [ "{{preset}}" = Android ] && mode=debug
+    # Android is release-signed only with the key from tools/make_release_keystore.sh in the environment.
+    mode=release; [ "{{preset}}" = Android ] && [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ] && mode=debug
     godot --headless --export-$mode "{{preset}}" "$path"
 
 # Export every preset

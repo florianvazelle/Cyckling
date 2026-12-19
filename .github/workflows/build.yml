@@ -69,21 +69,46 @@ jobs:
         run: godot --headless --import
       - name: Test
         run: godot --headless -s tests/run_tests.gd
-      - name: Generate Android debug keystore
-        run: keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-      # Godot takes the SDK and JDK from ANDROID_HOME and JAVA_HOME, the debug keystore from these variables.
+      # Signed with the release key from tools/make_release_keystore.sh when its secrets exist
+      # (forks and PRs have none: they get a throwaway debug key). Tags must be release-signed.
+      - name: Android keystore and version code
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "$version" ] || { echo "tag $GITHUB_REF_NAME != config/version $version"; exit 1; }
+            [ -n "$KEYSTORE_BASE64" ] || { echo "no ANDROID_KEYSTORE_BASE64 secret: run tools/make_release_keystore.sh"; exit 1; }
+          fi
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_MODE=release" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "ANDROID_MODE=debug" >> "$GITHUB_ENV"
+          fi
+          # versionCode from config/version, 0.1.1 -> 101; fastlane changelogs are named after it.
+          IFS=. read -r major minor patch <<< "$version"
+          code=$((major * 10000 + minor * 100 + patch))
+          awk -v code="$code" '{print} $0=="name=\"Android\""{f=1} f && /^\[preset\.[0-9]+\.options\]$/{print "version/code=" code; f=0}' export_presets.cfg > presets.tmp
+          mv presets.tmp export_presets.cfg
+          grep -q "^version/code=$code$" export_presets.cfg
+      # Godot takes the SDK and JDK from ANDROID_HOME and JAVA_HOME, the keystores from these variables.
       - name: Export
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           mkdir -p build/web build/linux build/windows build/macos build/android
           godot --headless --export-release Web build/web/index.html
           godot --headless --export-release Linux build/linux/cyckling.x86_64
           godot --headless --export-release Windows build/windows/cyckling.exe
           godot --headless --export-release macOS build/macos/cyckling.zip
-          godot --headless --install-android-build-template --export-debug Android build/android/cyckling.apk
+          godot --headless --install-android-build-template --export-$ANDROID_MODE Android build/android/cyckling.apk
       - uses: actions/upload-artifact@v4
         with:
           name: cyckling-builds

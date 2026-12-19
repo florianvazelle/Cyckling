@@ -1,0 +1,5 @@
+- Visite guidée au premier lancement, et connexion auto au trainer appairé
+- Écran de chargement à l'ouverture d'une sortie
+- Écrans et HUD refaits, nouvelle icône
+- Son du vent retiré
+- Correction des commandes ERG qui échouaient après une recherche Bluetooth

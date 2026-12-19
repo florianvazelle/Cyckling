@@ -17,11 +17,16 @@ Connect your smart trainer, pick a workout or a climb, and ride.
   <img alt="Web" src="https://img.shields.io/badge/Web-PWA-D9A184?style=flat" />
 </p>
 
+<a href="https://github.com/florianvazelle/Cyckling/releases/latest"><img alt="Get it on GitHub" src="docs/badges/get-it-on-github.png" height="60" /></a>
+&nbsp;
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/florianvazelle/Cyckling"><img alt="Get it on Obtainium" src="docs/badges/get-it-on-obtainium.png" height="60" /></a>
+
 <sub><b>English</b> · Français in the app</sub>
 
 <br/>
 
 <img src="docs/screenshots/ride.jpg" width="820" alt="Riding a climb on the Chianti route: power, speed and cadence at the top, the climb's profile, the lap card with the route map, and the trainer card with the gear" />
+
 
 </div>
 
@@ -100,6 +105,12 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 </table>
 
 <sub>Screenshots taken in the app at 1280×720.</sub>
+
+## Install
+
+Builds for every platform are on the [releases page](https://github.com/florianvazelle/Cyckling/releases/latest).
+On Android, the Obtainium badge above adds Cyckling to
+[Obtainium](https://obtainium.imranr.dev/), which then keeps it updated.
 
 ## Platforms
 

@@ -1,0 +1,32 @@
+<p>Home trainer, entièrement hors ligne. Connectez votre home trainer, choisissez une séance ou un col, et roulez.</p>
+
+<p><b>Rouler</b></p>
+<ul>
+<li>Sorties libres dans un monde 3D avec votre cycliste sur la route</li>
+<li>Vrais parcours : Alpe d'Huez, Mont Ventoux, Lac d'Annecy et Chianti</li>
+<li>Records en col et profil d'altitude avec la carte du parcours</li>
+<li>Pause et reprise automatiques, et reprise après un plantage là où vous en étiez</li>
+</ul>
+
+<p><b>Séances</b></p>
+<ul>
+<li>22 séances, de la zone 2 au seuil et au sweet spot</li>
+<li>Le mode ERG tient la puissance cible pour vous</li>
+<li>Import de séances .zwo, .erg, .mrc et .fit</li>
+</ul>
+
+<p><b>Appareils</b></p>
+<ul>
+<li>Home trainers connectés en Bluetooth FTMS, avec ERG et simulation</li>
+<li>Capteurs de puissance et ceintures cardio</li>
+<li>Étalonnage spin-down, et reconnexion douce quand un trainer décroche ou se met en veille</li>
+<li>Manettes type Zwift Click comme boutons + et −</li>
+<li>Un mode démo avec un trainer simulé</li>
+</ul>
+
+<p><b>Vos données</b></p>
+<ul>
+<li>Historique et bilan après chaque sortie</li>
+<li>Export en .fit (Strava, Garmin…) ou .gpx</li>
+<li>Pas de compte, pas de pub, pas de statistiques, pas de réseau</li>
+</ul>

@@ -1,0 +1,32 @@
+<p>Indoor cycling, fully offline. Connect your smart trainer, pick a workout or a climb, and ride.</p>
+
+<p><b>Riding</b></p>
+<ul>
+<li>Free rides through a 3D world with your rider on the road</li>
+<li>Real routes: Alpe d'Huez, Mont Ventoux, Lac d'Annecy and Chianti</li>
+<li>Climb bests and an elevation profile with the route map</li>
+<li>Auto-pause and auto-resume, and resume after a crash where you left off</li>
+</ul>
+
+<p><b>Workouts</b></p>
+<ul>
+<li>22 workouts, from Zone 2 to threshold and sweet spot</li>
+<li>ERG mode holds the target power for you</li>
+<li>Import .zwo, .erg, .mrc and .fit workouts</li>
+</ul>
+
+<p><b>Devices</b></p>
+<ul>
+<li>Smart trainers over Bluetooth FTMS, with ERG and simulation</li>
+<li>Power meters and heart rate straps</li>
+<li>Spin-down calibration, and calm reconnection when a trainer drops or sleeps</li>
+<li>Zwift Click style controllers as + and − buttons</li>
+<li>A demo mode with a simulated trainer</li>
+</ul>
+
+<p><b>Your data</b></p>
+<ul>
+<li>Ride history and a ride report after every ride</li>
+<li>Export as .fit (for Strava, Garmin and others) or .gpx</li>
+<li>No account, no ads, no analytics, no network</li>
+</ul>
