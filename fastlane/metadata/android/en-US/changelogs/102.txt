@@ -1,0 +1,2 @@
+- The APK is now signed with a permanent release key, so later versions install as updates. If you installed 0.1.0 or 0.1.1, uninstall it once first.
+- Install and update with Obtainium.

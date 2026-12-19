@@ -1,0 +1,2 @@
+- L'APK est désormais signé avec une clé définitive : les versions suivantes s'installent en mise à jour. Si vous aviez installé la 0.1.0 ou la 0.1.1, désinstallez-la une fois avant.
+- Installation et mises à jour avec Obtainium.
