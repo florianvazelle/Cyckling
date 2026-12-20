@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cyckling
+Comment=Indoor cycling, fully offline: smart trainers, workouts, climbs and a 3D world
+Exec=cyckling
+Icon=app.cyckling.trainer
+Terminal=false
+Categories=Game;SportsGame;
+Keywords=cycling;trainer;bike;workout;FTMS;

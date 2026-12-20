@@ -10,3 +10,11 @@ native/android-ble/local.properties
 # Android signing keys (tools/make_release_keystore.sh keeps them in ~/.android)
 *.keystore
 *.jks
+
+# snapcraft: staged export (packaging/snap/stage.sh), --destructive-mode work dirs, output
+/packaging/linux/
+/packaging/version
+/packaging/parts/
+/packaging/stage/
+/packaging/prime/
+*.snap

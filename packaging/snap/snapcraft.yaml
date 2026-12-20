@@ -1,0 +1,43 @@
+# Project dir is packaging/: snapcraft can't see outside it, so `just snap` (or CI) first copies
+# the Linux export to packaging/linux and the app version to packaging/version.
+name: cyckling
+title: Cyckling
+summary: Indoor cycling with smart trainers, fully offline
+description: |
+  Indoor cycling, fully offline. Connect your smart trainer, pick a workout
+  or a climb, and ride through a 3D world on real routes.
+
+  Bluetooth is not connected by default: run `snap connect cyckling:bluez`.
+license: GPL-3.0-only
+website: https://github.com/florianvazelle/Cyckling
+source-code: https://github.com/florianvazelle/Cyckling
+base: core24
+grade: stable
+confinement: strict
+adopt-info: cyckling
+platforms:
+  amd64:
+
+apps:
+  cyckling:
+    command: cyckling.x86_64
+    desktop: app.cyckling.trainer.desktop
+    common-id: app.cyckling.trainer
+    extensions: [gnome]
+    plugs: [bluez, opengl, wayland, x11, audio-playback, home, desktop]
+
+parts:
+  cyckling:
+    plugin: dump
+    source: linux
+    override-pull: |
+      craftctl default
+      craftctl set version="$(cat "$CRAFT_PROJECT_DIR/version")"
+    override-build: |
+      craftctl default
+      chmod +x "$CRAFT_PART_INSTALL/cyckling.x86_64"
+      cp "$CRAFT_PROJECT_DIR/cyckling.png" "$CRAFT_PART_INSTALL/cyckling.png"
+      sed -e 's|^Exec=.*|Exec=cyckling|' -e 's|^Icon=.*|Icon=${SNAP}/cyckling.png|' \
+        "$CRAFT_PROJECT_DIR/app.cyckling.trainer.desktop" > "$CRAFT_PART_INSTALL/app.cyckling.trainer.desktop"
+      install -Dm644 "$CRAFT_PROJECT_DIR/app.cyckling.trainer.metainfo.xml" \
+        "$CRAFT_PART_INSTALL/meta/gui/app.cyckling.trainer.metainfo.xml"

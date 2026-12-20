@@ -1,17 +1,34 @@
 {
-  description = "Cyckling: dev shell for Godot Android exports";
+  description = "Cyckling: the Linux package, and a dev shell for Godot Android exports";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
+    godot-overlay = {
+      url = "github:florianvazelle/godot-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
+    };
   };
 
   outputs = {
     nixpkgs,
     flake-utils,
+    godot-overlay,
     ...
-  }:
-    flake-utils.lib.eachDefaultSystem (system: let
+  }: let
+    # The Linux preset and the NativeBle library target x86_64 only.
+    system = "x86_64-linux";
+    pkgs = nixpkgs.legacyPackages.${system};
+    cyckling = pkgs.callPackage ./packaging/nix/package.nix {
+      inherit (godot-overlay.packages.${system}."4_7_2_stable") mkGodot;
+    };
+  in
+    {
+      packages.${system}.default = cyckling;
+      apps.${system}.default = flake-utils.lib.mkApp {drv = cyckling;};
+    }
+    // flake-utils.lib.eachDefaultSystem (system: let
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.cyckling.trainer</id>
+  <name>Cyckling</name>
+  <summary>Indoor cycling with smart trainers, fully offline</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <developer id="app.cyckling">
+    <name>Florian Vazelle</name>
+  </developer>
+  <description>
+    <p>Indoor cycling, fully offline. Connect your smart trainer, pick a workout or a climb, and ride.</p>
+    <ul>
+      <li>Free rides through a 3D world on real routes: Alpe d'Huez, Mont Ventoux, Lac d'Annecy and Chianti</li>
+      <li>22 workouts, with ERG mode holding the target power, and .zwo, .erg, .mrc and .fit import</li>
+      <li>Smart trainers over Bluetooth FTMS, power meters and heart rate straps</li>
+      <li>Ride history, ride reports, and .fit or .gpx export</li>
+      <li>No account, no ads, no analytics, no network</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">app.cyckling.trainer.desktop</launchable>
+  <url type="homepage">https://github.com/florianvazelle/Cyckling</url>
+  <url type="bugtracker">https://github.com/florianvazelle/Cyckling/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.2" date="2026-12-19"/>
+  </releases>
+</component>
