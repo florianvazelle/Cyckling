@@ -14,7 +14,7 @@ The ride report SHALL offer a secondary "Share" action that opens a card with a 
 - **THEN** a card shows the preview with the ride's title, date and its 4 big numbers selected
 
 ### Requirement: Chosen numbers
-The rider SHALL be able to choose up to 4 numbers among distance, moving time, average power, training load, normalized power, average heart rate, average cadence, max power and cookies. Choosing a 5th number SHALL be refused while 4 are chosen. Numbers the ride lacks SHALL not be offered.
+The rider SHALL be able to choose up to 4 numbers among distance, moving time, average power, training load, normalized power, average heart rate, average cadence and max power. Choosing a 5th number SHALL be refused while 4 are chosen. Numbers the ride lacks SHALL not be offered.
 
 #### Scenario: Fifth number
 - **WHEN** 4 numbers are chosen and the rider taps a fifth
@@ -23,6 +23,10 @@ The rider SHALL be able to choose up to 4 numbers among distance, moving time, a
 #### Scenario: No heart rate
 - **WHEN** a ride has no heart rate
 - **THEN** average heart rate is not offered
+
+#### Scenario: No cookies
+- **WHEN** the rider opens the card for a 30 km ride
+- **THEN** no "Cookies" number is offered
 
 ### Requirement: Card looks
 The card SHALL offer 3 looks: Dark (the app's warm dark panel with the accent colour), Light (light background, dark text) and Chart (dark with the ride's power chart behind the numbers). The preview SHALL show the chosen look.

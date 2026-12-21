@@ -353,8 +353,6 @@ Numbers (up to 4),Chiffres (4 au plus)
 Look,Style
 Save image,Enregistrer l'image
 Could not make the image.,Impossible de créer l'image.
-1 cookie earned,1 biscuit gagné
-%d cookies earned,%d biscuits gagnés
 Done,Terminé
 Share,Partager
 %d fps,%d im/s
@@ -362,7 +360,6 @@ Keys,Touches
 Running at %d fps. Drop to %s graphics?,%d images/s. Passer en graphismes %s ?
 Keep,Garder
 Drop to %s,Passer en %s
-+1 cookie · %d this ride,+1 biscuit · %d sur cette sortie
 Demo finished · %d fps on average at %s graphics,Démo terminée · %d images/s en moyenne en graphismes %s
 Low,Bas
 Medium,Moyen
@@ -371,7 +368,6 @@ Normalized power,Puissance normalisée
 Average heart rate,Fréquence cardiaque moyenne
 Average cadence,Cadence moyenne
 Max power,Puissance max
-Cookies,Biscuits
 Dark,Sombre
 Light,Clair
 Chart,Graphique

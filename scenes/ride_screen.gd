@@ -84,7 +84,6 @@ var _fps: Label
 var _help: Button
 var _keys_card: Control
 var _offer_card: Control
-var _cookies := 0  # cookies already announced this ride
 var _top: HBoxContainer
 var _workout_start := 0  # sample index where the workout began
 var _compact := false
@@ -238,10 +237,6 @@ func _ready() -> void:
 	_build_floating()
 	_build_overlays()
 	_build_debug()
-	if restoring:
-		var done: Array = Recorder.ride.get("samples", {}).get("distance", [])
-		_cookies = RideRewards.count(done.back() if done and done.back() != null else 0.0)
-	Recorder.ticked.connect(_on_tick)
 	Recorder.state_changed.connect(_update_buttons)
 	Trainer.message.connect(_say)
 	Trainer.control_pressed.connect(_on_control)
@@ -1001,14 +996,6 @@ func _offer_low_fps() -> void:
 		Graphics.set_preset(lower)
 		_offer_card.get_parent().hide())
 	_offer_card.get_parent().show()
-
-
-## A cookie per 5 km, announced once the effort is not hard.
-func _on_tick() -> void:
-	var due := RideRewards.due(Recorder.ride, _cookies)
-	if due:
-		_cookies = due
-		flash(tr("+1 cookie · %d this ride") % due, 4.0)
 
 
 func _update_buttons() -> void:
