@@ -121,7 +121,11 @@ static func entries() -> Array:
 			list.append(_entry(t, v.params, v.id, v.name, store, "variant"))
 	for i in store.imports:
 		# JSON gives durations back as floats; blocks need whole seconds
-		var blocks: Array = i.segments.map(func(s): return {"duration": int(s.duration), "from": float(s.from), "to": float(s.to)})
+		var blocks: Array = i.segments.map(func(s):
+			var block := {"duration": int(s.duration), "from": float(s.from), "to": float(s.to)}
+			if s.get("free", false) == true:
+				block.free = true  # a free ride block: ridden on gears
+			return block)
 		var entry := {"id": i.id, "name": i.name, "goal": "Imported", "template": "", "params": {}, "segments": blocks,
 			"favorite": i.id in store.favorites, "source": "import", "race": []}
 		entry.merge(metrics(blocks))

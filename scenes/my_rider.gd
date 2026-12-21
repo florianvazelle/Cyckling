@@ -54,7 +54,12 @@ func _process(delta: float) -> void:
 ## [id, name] pairs of one field.
 func _options(field: String) -> Array:
 	if field == "bike":
-		return BikeCatalog.list().map(func(b): return [b.id, ("%s %s" % [b.brand, b.model]).strip_edges()])
+		var bikes := BikeCatalog.list()
+		var kg := bikes.map(func(b): return BikeCatalog.weight(b.id))
+		var differ := kg.any(func(w): return w != kg[0])  # one weight for all says nothing
+		return range(bikes.size()).map(func(i):
+			var name := ("%s %s" % [bikes[i].brand, bikes[i].model]).strip_edges()
+			return [bikes[i].id, "%s · %s" % [tr(name), Profile.format_weight(kg[i])] if differ else name])
 	return RiderLook.items()[field].map(func(i): return [i.id, i.name])
 
 

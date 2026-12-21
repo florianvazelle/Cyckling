@@ -9,7 +9,7 @@ signal message(text: String)
 ## A ride controller button: shift_up, shift_down, plus or minus.
 signal control_pressed(action: String)
 
-enum Mode { LEVEL, ERG, SIMULATION }
+enum Mode { ERG, SIMULATION }
 
 const GEARS := 24
 const START_GEAR := 12
@@ -46,12 +46,14 @@ var scanning := false
 ## A search for every kind has run since the screen opened: an empty list then means nothing was found.
 var searched := false
 var rider_mass_kg := 84.0
-var mode := Mode.LEVEL
+## The chosen bike's weight (BikeCatalog.weight), set when a ride loads the rider's look.
+var bike_kg := 9.0
+var mode := Mode.SIMULATION
 var erg_watts := 150
-var level := 30
 var road_grade := 0.0
 var wind := 0.0
-var virtual_shifting := false
+## Gears drive the trainer whenever it takes commands and ERG is off; on by default, the Devices switch turns it off.
+var virtual_shifting := true
 var gear := START_GEAR
 var clock := func() -> float: return Time.get_ticks_msec() / 1000.0
 var _scan_kind := "trainer"
@@ -123,15 +125,16 @@ func bluetooth_available() -> bool:
 
 func load_settings() -> void:
 	grade_difficulty = 0.5  # defaults first: a profile switch reloads from a file that may not exist yet
-	virtual_shifting = false
+	virtual_shifting = true
 	trainer_mass_kg = 0.0
 	max_grade = BleProtocol.MAX_TRAINER_GRADE
 	show_all_devices = false
 	var settings = JsonFile.read(settings_path)
 	if settings is Dictionary and (settings.get("grade_difficulty") is float):
 		grade_difficulty = clampf(settings.grade_difficulty, 0.0, 1.0)
-	if settings is Dictionary and (settings.get("virtual_shifting") is bool):
-		virtual_shifting = settings.virtual_shifting
+	# "gears", not the old "virtual_shifting": older builds saved false there by default.
+	if settings is Dictionary and (settings.get("gears") is bool):
+		virtual_shifting = settings.gears
 	if settings is Dictionary and (settings.get("trainer_mass_kg") is float):
 		trainer_mass_kg = _trainer_mass(settings.trainer_mass_kg)
 	if settings is Dictionary and (settings.get("max_grade") is float):
@@ -173,15 +176,30 @@ func set_show_all_devices(on: bool) -> void:
 
 
 func _save_settings() -> void:
-	JsonFile.write(settings_path, {"grade_difficulty": grade_difficulty, "virtual_shifting": virtual_shifting,
+	JsonFile.write(settings_path, {"grade_difficulty": grade_difficulty, "gears": virtual_shifting,
 		"trainer_mass_kg": trainer_mass_kg, "max_grade": max_grade, "show_all_devices": show_all_devices})
 	_apply_mode(true)
 
 
-## Virtual gears drive the trainer: switched on, on a route (simulation) with a connected controllable trainer.
+## Virtual gears drive the trainer: switch on, ERG off (simulation) and a connected controllable trainer.
 func gears_active() -> bool:
-	return virtual_shifting and mode == Mode.SIMULATION and trainer != null and trainer.controllable \
-		and trainer.state == "connected"
+	return gears_off_reason() == ""
+
+
+## A trainer that takes commands is connected: the hardware virtual shifting needs (a Zwift Cog can't be detected).
+func controllable() -> bool:
+	return trainer != null and trainer.controllable and trainer.state == "connected"
+
+
+## Why gears are not in use, for the debug view; "" while they are.
+func gears_off_reason() -> String:
+	if not controllable():
+		return "no controllable trainer"
+	if mode == Mode.ERG:
+		return "ERG on"
+	if not virtual_shifting:
+		return "switch off"
+	return ""
 
 
 func shift(direction: int) -> void:
@@ -290,11 +308,6 @@ func set_erg(watts: int) -> void:
 	_apply_mode(true)
 
 
-func set_level(percent: int) -> void:
-	level = clampi(percent, 0, 100)
-	_apply_mode(true)
-
-
 func set_road_grade(grade_pct: float, wind_mps := 0.0) -> void:
 	road_grade = grade_pct
 	wind = wind_mps
@@ -321,7 +334,7 @@ func live_values() -> Dictionary:
 func _process(_delta: float) -> void:
 	var profile := get_node_or_null("/root/Profile") if is_inside_tree() else null
 	if profile:
-		rider_mass_kg = profile.data.weight_kg + profile.data.bike_kg
+		rider_mass_kg = profile.data.weight_kg + bike_kg
 	if trainer is BleDevice:
 		trainer.tick(clock.call())
 	_apply_mode(false)
@@ -463,8 +476,6 @@ func _apply_mode(force: bool) -> void:
 				_pedal_since = clock.call()
 			var factor := BleProtocol.erg_ramp_factor(clock.call() - _pedal_since) if _pedal_since >= 0.0 else 0.5
 			_send("erg", roundi(erg_watts * factor), force)
-		Mode.LEVEL:
-			_send("level", level, force)
 		Mode.SIMULATION:
 			var mass_ratio := rider_mass_kg / trainer_mass_kg if trainer_mass_kg > 0.0 else 1.0
 			var grade := snappedf(BleProtocol.trainer_grade(road_grade, grade_difficulty, max_grade, mass_ratio), 0.01)
@@ -484,5 +495,4 @@ func _send(kind: String, value: Variant, force: bool) -> void:
 	_last_send_time = now
 	match kind:
 		"erg": trainer.set_erg(value)
-		"level": trainer.set_level(value)
 		"sim": trainer.set_simulation(value, wind)

@@ -67,18 +67,14 @@ static func date_line(start: int) -> String:
 
 
 ## The caption, number and unit of the HUD's trainer-side − + pair for a RideKeys.target kind: ["Gear", "12", "/ 24"],
-## ["Intensity", "+5", "%"], ["ERG", "180", "W"] or ["Level", "30", "%"]. value is the gear, the intensity offset
-## (0.05 = +5 %), the watts or the level. The caption is left for its label to translate.
+## or ["Intensity", "+5", "%"]. value is the gear or the intensity offset (0.05 = +5 %).
+## The caption is left for its label to translate.
 static func adjust_parts(kind: String, value: float) -> Array:
 	match kind:
 		"gear":
 			return ["Gear", str(int(value)), "/ %d" % TrainerService.GEARS]
 		"intensity":
 			return ["Intensity", "%+d" % roundi(value * 100), "%"]
-		"erg":
-			return ["ERG", str(roundi(value)), "W"]
-		"level":
-			return ["Level", str(roundi(value)), "%"]
 	return ["", "", ""]
 
 
@@ -159,7 +155,14 @@ static func block_text(s: Dictionary, ftp: int) -> String:
 	return TranslationServer.translate("%d:%02d at %s%s") % [s.duration / 60, s.duration % 60, watts, on_feel]
 
 
-## Debug builds: the last command sent to the trainer ({"erg"|"level"|"sim": value}), the mode and the road grade.
+## Debug view: "Virtual shifting on · gear 12/24", or "Virtual shifting off: ERG on" with gears_off_reason().
+static func shifting_line(off_reason: String, gear: int) -> String:
+	if off_reason == "":
+		return TranslationServer.translate("Virtual shifting on") + " · %d/%d" % [gear, TrainerService.GEARS]
+	return TranslationServer.translate("Virtual shifting off: %s") % TranslationServer.translate(off_reason)
+
+
+## Debug view: the last command sent to the trainer ({"erg"|"sim": value}), the mode and the road grade.
 static func trainer_command(sent: Dictionary, mode: String, road_grade: float) -> String:
 	var line := "%s · road %.1f %%" % [mode, road_grade]
 	if sent.is_empty():
@@ -168,5 +171,4 @@ static func trainer_command(sent: Dictionary, mode: String, road_grade: float) -
 	var value = sent[kind]
 	match kind:
 		"erg": return line + "\nsent ERG %d W" % value
-		"level": return line + "\nsent level %d" % value
 		_: return line + "\nsent grade %.2f %%" % value

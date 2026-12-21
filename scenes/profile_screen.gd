@@ -3,7 +3,7 @@ extends Control
 ## language, Delete), sound, and graphics and display. Each field is checked and saved when the user leaves it or
 ## presses Enter, so Done only leaves.
 
-const FIELDS := ["weight_kg", "bike_kg", "ftp_w", "max_hr"]
+const FIELDS := ["weight_kg", "ftp_w", "max_hr"]
 const UNITS := {"ftp_w": "W", "max_hr": "bpm"}  # the weights take the rider's unit, see _refresh
 const LANGUAGES := ["auto", "en", "fr"]
 
@@ -63,7 +63,7 @@ func _rider_card(list: VBoxContainer) -> void:
 	name_input.max_length = RiderProfile.NAME_MAX
 	name_input.text_submitted.connect(func(_text): _rename(name_input))
 	name_input.focus_exited.connect(_rename.bind(name_input))
-	for pair in [["weight_kg", "bike_kg"], ["ftp_w", "max_hr"]]:
+	for pair in [["weight_kg", "ftp_w", "max_hr"]]:  # bike weight comes from the bike (BikeCatalog.weight)
 		var line := UI.row(list, 12)
 		for key in pair:
 			var input := UI.field(line, RiderProfile.LABELS[key], "optional" if key == "max_hr" else "", UNITS.get(key, "kg"))
@@ -189,7 +189,7 @@ func _rename(input: LineEdit) -> void:
 func _refresh() -> void:
 	for key in FIELDS:
 		_inputs[key].text = _display(key)
-		if key in ["weight_kg", "bike_kg"]:
+		if key == "weight_kg":
 			_inputs[key].get_child(0).text = Profile.weight_unit()
 
 
@@ -197,7 +197,7 @@ func _display(key: String) -> String:
 	var value = Profile.data[key]
 	if value == null:
 		return ""
-	if key in ["weight_kg", "bike_kg"]:
+	if key == "weight_kg":
 		return "%.1f" % Profile.weight_to_display(value)
 	return str(value)
 
@@ -209,7 +209,7 @@ func _apply(key: String) -> void:
 		error = Profile.set_value(key, null)
 	elif not text.is_valid_float():
 		error = tr("%s must be a number.") % tr(RiderProfile.LABELS[key])
-	elif key in ["weight_kg", "bike_kg"]:
+	elif key == "weight_kg":
 		error = Profile.set_value(key, Profile.weight_from_display(text.to_float()))
 	else:
 		error = Profile.set_value(key, text.to_float())

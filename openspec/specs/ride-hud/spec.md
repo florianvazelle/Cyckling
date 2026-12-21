@@ -6,6 +6,7 @@ Defines what the rider sees during a ride and where, so the key numbers are foun
 
 ## Requirements
 
+
 ### Requirement: Metrics card
 During a ride, a metrics card at the top SHALL show power as the largest number, then speed, cadence and heart rate (when present), with power as % FTP and W/kg as a smaller line and elapsed moving time and distance as a readable line in the text colour. Power SHALL keep its large size unless the window is narrow (under 900 px wide), whatever its height. During a workout block with a watt target, the target SHALL appear beside the power number. The heart rate tile SHALL stay hidden until a heart rate value arrives during the ride. Other absent values SHALL show as "–".
 
@@ -38,23 +39,31 @@ During a ride, a metrics card at the top SHALL show power as the largest number,
 - **THEN** the metrics card shows no heart rate tile, and the tile appears once a value arrives
 
 ### Requirement: Control and mode card
-The HUD SHALL show the ride controls (pause or resume, lap, finish) with Finish at the end of the row, set apart from Lap. Trainer-side adjustments SHALL be one − and + pair whose label always states what it changes now: the gear while virtual shifting is in use, else the workout intensity during a workout, else the ERG target or resistance level for a controllable trainer, with an ERG/level switch outside workouts and routes. With the simulated trainer, a separate pair labelled "Your effort" SHALL change the simulated rider's effort, with the Up and Down key hint on the same row (no key hint on touch screens). The card SHALL start with a muted line naming the trainer and its state ("Not connected" when there is none); no separate trainer card SHALL be shown.
+The HUD SHALL show the ride controls (pause or resume, lap, finish) with Finish at the end of the row, set apart from Lap. Trainer-side adjustments SHALL be one − and + pair whose label always states what it changes now: the gear while gears are in use, else the workout intensity during a workout. A workout SHALL add an ERG switch to the card; free rides and real road rides SHALL have none. With the simulated trainer, a separate pair labelled "Your effort" SHALL change the simulated rider's cadence in rpm, with the Up and Down key hint on the same row (no key hint on touch screens). The card SHALL start with a muted line naming the trainer and its state ("Not connected" when there is none); no separate trainer card SHALL be shown.
 
-#### Scenario: Changing ERG target
-- **WHEN** the rider taps + on the pair in ERG at 140 W
-- **THEN** the target rises by 10 W and the pair's label reads "ERG 150 W"
+#### Scenario: Gear on a free ride
+- **WHEN** a free ride runs on a controllable trainer
+- **THEN** the pair's label reads like "Gear 12/24", + shifts up one gear, and no ERG switch is shown
 
 #### Scenario: Virtual shifting wins
-- **WHEN** virtual shifting is in use during a workout
+- **WHEN** the rider turns the workout's ERG switch off, so gears are in use
 - **THEN** the pair's label reads like "Gear 12/24" and + shifts up one gear
 
+#### Scenario: Changing ERG target
+- **WHEN** the rider turns the workout's ERG switch back on
+- **THEN** the trainer receives the block's target and the pair's label reads like "Intensity +0 %"
+
 #### Scenario: Workout intensity
-- **WHEN** a workout is in progress on a controllable trainer without virtual shifting
+- **WHEN** a workout is in progress on a controllable trainer with ERG on
 - **THEN** the pair's label reads like "Intensity +5 %" and + raises the intensity by 5 %
 
 #### Scenario: Simulated trainer
 - **WHEN** a ride uses the simulated trainer
-- **THEN** a pair labelled "Your effort" changes the simulated power by 10 W, separate from the trainer-side pair, and the Up and Down keycaps sit on that row
+- **THEN** a pair labelled "Your effort" changes the simulated cadence by 5 rpm, separate from the trainer-side pair, and the Up and Down keycaps sit on that row
+
+#### Scenario: Power meter only
+- **WHEN** a free ride runs on a power-only source
+- **THEN** the trainer-side pair is not shown
 
 #### Scenario: Trainer status in the card
 - **WHEN** a ride starts with no trainer connected
@@ -129,10 +138,14 @@ The HUD banner SHALL say "Start pedalling to begin" before the ride starts, "Pau
 - **THEN** the banner shows the route progress again
 
 ### Requirement: On feel shown on the HUD
-During a workout block ridden on feel, the metrics card SHALL show a clear "On feel" badge in place of a watt target, so the rider knows the trainer has let go and to ride by effort. The badge SHALL go away when the block ends.
+During a workout block ridden on feel or a free ride block, the metrics card SHALL show a clear "On feel" badge in place of a watt target, so the rider knows the trainer has let go and to ride by effort on their gears. The badge SHALL go away when the block ends.
 
 #### Scenario: Short sprint
 - **WHEN** a 30 s block at 150 % FTP starts
+- **THEN** the metrics card shows "On feel" and no target watts until the next block starts, and the gear is shown
+
+#### Scenario: Free ride block
+- **WHEN** a free ride block starts in a workout
 - **THEN** the metrics card shows "On feel" and no target watts until the next block starts
 
 ### Requirement: Controls hide while riding

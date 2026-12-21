@@ -62,7 +62,7 @@ func test_trainer_command(t) -> void:
 	var got := HudFormat.trainer_command({"sim": 4.1}, "SIMULATION", 8.2)
 	t.check(got == "SIMULATION · road 8.2 %\nsent grade 4.10 %", "got " + got)
 	t.check(HudFormat.trainer_command({"erg": 185}, "ERG", 0.0).ends_with("sent ERG 185 W"), "erg watts")
-	t.check(HudFormat.trainer_command({}, "LEVEL", 0.0).ends_with("nothing sent yet"), "before any command")
+	t.check(HudFormat.trainer_command({}, "SIMULATION", 0.0).ends_with("nothing sent yet"), "before any command")
 
 
 func test_power_subline(t) -> void:
@@ -72,7 +72,7 @@ func test_power_subline(t) -> void:
 
 func test_adjust_parts(t) -> void:
 	for c in [["gear", 12, ["Gear", "12", "/ 24"]], ["intensity", 0.05, ["Intensity", "+5", "%"]],
-			["intensity", -0.1, ["Intensity", "-10", "%"]], ["erg", 180, ["ERG", "180", "W"]], ["level", 30, ["Level", "30", "%"]],
+			["intensity", -0.1, ["Intensity", "-10", "%"]], ["erg", 180, ["", "", ""]],
 			["", 0, ["", "", ""]]]:
 		t.check(HudFormat.adjust_parts(c[0], c[1]) == c[2], "%s: got %s" % [c[0], HudFormat.adjust_parts(c[0], c[1])])
 

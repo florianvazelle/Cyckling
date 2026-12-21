@@ -27,6 +27,11 @@ func test_zwo_intervals(t) -> void:
 	t.check(r.segments == expected, "ramp then 5 pairs: %s" % [r.segments])
 
 
+func test_zwo_free_ride(t) -> void:
+	var r := _parse("free.zwo", "<workout_file><workout><FreeRide Duration=\"600\"/></workout></workout_file>")
+	t.check(r.ok and r.segments == [{"duration": 600, "from": 50.0, "to": 50.0, "free": true}], "a free 600 s block: %s" % [r.segments])
+
+
 func test_erg_watts(t) -> void:
 	var erg := "[COURSE HEADER]\nFTP=200\nMINUTES WATTS\n[END COURSE HEADER]\n[COURSE DATA]\n0\t100\n10\t100\n10\t200\n15\t200\n[END COURSE DATA]\n"
 	var r := _parse("a.erg", erg)

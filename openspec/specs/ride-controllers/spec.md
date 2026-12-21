@@ -6,6 +6,7 @@ Lets the rider pair a Bluetooth ride controller (Zwift Click, Click v2, Ride or 
 
 ## Requirements
 
+
 ### Requirement: Pairing a controller
 The devices screen SHALL offer a ride controller slot beside the trainer and heart rate strap. Scanning for it SHALL find devices advertising the Zwift controller service, connect the one the user picks, remember it like the other devices, and show it as connected. A device without the Zwift controller service SHALL be refused with a message.
 
@@ -36,15 +37,19 @@ The system SHALL decode Zwift Click (+ and −), Zwift Ride (button bit map) and
 - **THEN** a shift-down press is reported
 
 ### Requirement: Button actions
-Shift-up and shift-down buttons SHALL shift virtual gears when virtual shifting is in use, and otherwise act as + and −. Up/Y buttons SHALL act as + and down/B buttons as −. + and − SHALL do what the HUD's own − and + do in that ride: the workout intensity in a workout, the ERG target or resistance level on the mode card, or the simulated trainer's effort.
+Shift-up and shift-down buttons SHALL shift virtual gears when gears are in use, and otherwise act as + and −. Up/Y buttons SHALL act as + and down/B buttons as −. + and − SHALL do what the HUD's own − and + do in that ride: the gear while gears are in use, the workout intensity in a workout with ERG on, or the simulated trainer's cadence.
 
 #### Scenario: Click in an ERG ride
-- **WHEN** the rider presses + on a Click during an indoor ride in ERG at 150 W without virtual shifting
-- **THEN** the ERG target becomes 160 W
+- **WHEN** the rider presses + on a Click during a free ride on a controllable trainer, which no longer has an ERG mode
+- **THEN** the gear goes up by one
 
 #### Scenario: Click in a workout
-- **WHEN** the rider presses − on a Click during a workout
+- **WHEN** the rider presses − on a Click during a workout with ERG on
 - **THEN** the workout intensity drops by 5 %
+
+#### Scenario: Click in a workout with ERG off
+- **WHEN** the rider presses − on a Click during a workout with ERG off
+- **THEN** the gear goes down by one
 
 ### Requirement: Controller drops
 A controller that disconnects SHALL be reported to the user and SHALL NOT stop or change the ride.

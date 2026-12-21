@@ -77,7 +77,6 @@ func test_heart_rate_formats(t) -> void:
 
 func test_control_encoding(t) -> void:
 	t.check(BleProtocol.target_power(225) == _bytes([0x05, 0xE1, 0x00]), "target power 225 W")
-	t.check(BleProtocol.resistance_level(40) == _bytes([0x04, 40]), "level 40 %")
 	t.check(BleProtocol.simulation(4.0) == _bytes([0x11, 0, 0, 0x90, 0x01, 40, 51]), "simulation 4 %")
 
 
@@ -116,13 +115,24 @@ func _key(keycode: Key) -> InputEventKey:
 func test_simulated_trainer(t) -> void:
 	var service := _service(t)
 	service.use_simulated()
-	for i in 20:
-		RideKeys.apply(1, service, func(_a): pass)
 	var sim: SimulatedTrainer = service.trainer
-	sim.set_level(30)
-	t.check(sim.values.power == 200 and sim.values.cadence == 90, "20 x harder = 200 W")
-	sim.set_erg(150)
-	t.check(sim.values.power == 150, "ERG reports the target")
+	t.check(service.gears_active(), "gears in use on the simulated trainer")
+	for i in 18:
+		RideKeys.apply(1, service, func(_a): pass)  # gears win: shifts, cadence unchanged
+	t.check(service.gear == 24 and sim.effort == 0, "harder shifts with gears in use")
+	service.gear = 12
+	for i in 18:
+		sim.add_effort(SimulatedTrainer.EFFORT_STEP)
+	service._apply_mode(true)
+	var flat := TrainerService.gear_watts(12, 90, service.rider_mass_kg, 0.0)
+	t.check(sim.values.cadence == 90 and sim.values.power == flat, "90 rpm in gear 12: the gear's power, got %s" % [sim.values])
+	service.shift(1)
+	t.check(sim.values.power > flat, "gear 13 gives more power")
+	sim.add_effort(1000)
+	t.check(sim.effort == 150, "cadence tops out at 150 rpm")
+	sim.effort = 70
+	sim.set_erg(200)  # direct: the service ramps ERG in over the first seconds
+	t.check(sim.values.power == 200 and sim.values.cadence == 70, "ERG reports the target at any cadence")
 	service.free()
 
 
@@ -130,11 +140,11 @@ func test_simulated_trainer(t) -> void:
 ## ERG or level), Camera, and "?". Read from the source, since the ride screen needs the autoloads.
 func test_ride_keys_have_buttons(t) -> void:
 	var source := FileAccess.get_file_as_string("res://scenes/ride_screen.gd")
-	for pair in [["effort", "_effort.bind(-10)", "_effort.bind(10)"], ["pair", "_trainer_side.bind(-1)", "_trainer_side.bind(1)"]]:
+	for pair in [["effort", "_effort.bind(-SimulatedTrainer.EFFORT_STEP)", "_effort.bind(SimulatedTrainer.EFFORT_STEP)"], ["pair", "_trainer_side.bind(-1)", "_trainer_side.bind(1)"]]:
 		t.check(source.contains('"−", %s' % pair[1]) and source.contains('"+", %s' % pair[2]), "%s has − and +" % pair[0])
 	t.check(source.contains('"Camera", camera_pressed.emit') and source.contains('"Keys", _toggle_keys'), "camera and ? buttons")
 	t.check(source.contains('"Pause", _toggle_pause') and source.contains('"Lap", Recorder.lap'), "pause and lap buttons")
-	t.check(RideKeys.KEYS.map(func(k): return k.action) == ["harder", "easier", "pause", "lap", "camera", "help"], "no key without a button here")
+	t.check(RideKeys.KEYS.map(func(k): return k.action) == ["harder", "easier", "pause", "lap", "camera", "help", "debug"], "no key without a button here (F3 debug view is key-only)")
 
 
 ## Up and Page Up are one "harder" key, Down and Page Down one "easier" key, whatever the trainer.
@@ -155,59 +165,53 @@ func test_harder_easier_keys(t) -> void:
 	t.check(RideKeys.action_for(held_space) == "", "holding Space doesn't toggle pause over and over")
 	for entry in RideKeys.KEYS:
 		t.check(entry.text != "" and not entry.keys.is_empty() and not RideKeys.key_names(entry).has(""), "%s is listed with text" % entry.action)
-	# A real trainer in an ERG ride: the keys act like the HUD's + and −, which change the ERG target.
+	# A real trainer in an ERG workout: the keys act like the HUD's + and −, which change the intensity.
 	var service := _service(t)
 	_granted(service)
-	service.erg_watts = 150
 	service.set_mode(TrainerService.Mode.ERG)
-	var hud_plus_minus := func(control: String): service.set_erg(service.erg_watts + (10 if control == "plus" else -10))
-	for keycode in [KEY_UP, KEY_PAGEUP]:
-		var before := service.erg_watts
-		RideKeys.apply(1 if RideKeys.action_for(_key(keycode)) == "harder" else -1, service, hud_plus_minus)
-		t.check(service.erg_watts == before + 10, "%s raises ERG by 10 W" % OS.get_keycode_string(keycode))
+	var intensity := [0.0]
+	var hud_plus_minus := func(control: String): intensity[0] += 0.05 if control == "plus" else -0.05
 	RideKeys.apply(-1, service, hud_plus_minus)
-	t.check(service.erg_watts == 160, "Page Down lowers it again")
-	# Simulated trainer: effort.
+	t.check(is_equal_approx(intensity[0], -0.05), "Page Down in an ERG workout lowers intensity by 5 %")
+	# Simulated trainer in ERG: cadence.
 	service.use_simulated()
 	var sim: SimulatedTrainer = service.trainer
 	for keycode in [KEY_UP, KEY_PAGEUP]:
 		var before := sim.effort
 		RideKeys.apply(1, service, hud_plus_minus)
-		t.check(sim.effort == before + 10, "%s adds 10 W of effort" % OS.get_keycode_string(keycode))
+		t.check(sim.effort == before + 5, "%s adds 5 rpm" % OS.get_keycode_string(keycode))
 	# Gears in use: both shift.
 	service.set_mode(TrainerService.Mode.SIMULATION)
-	service.set_virtual_shifting(true)
 	var gear := service.gear
 	RideKeys.apply(1, service, hud_plus_minus)
 	RideKeys.apply(1, service, hud_plus_minus)
-	t.check(service.gear == gear + 2 and sim.effort == 20, "Up and Page Up shift gears, effort unchanged")
+	t.check(service.gear == gear + 2 and sim.effort == 10, "Up and Page Up shift gears, cadence unchanged")
 	service.free()
 
 
-## Keys, controller and the HUD pair follow one order: gear, simulated effort, workout intensity, ERG or level.
+## Keys, controller and the HUD pair follow one order: gear, simulated cadence, workout intensity.
 func test_harder_easier_target(t) -> void:
 	var service := _service(t)
 	_granted(service)
-	service.set_mode(TrainerService.Mode.ERG)
-	t.check(RideKeys.target(service, false, true) == "erg", "indoor ERG ride")
-	service.set_mode(TrainerService.Mode.LEVEL)
-	t.check(RideKeys.target(service, false, true) == "level", "indoor level ride")
-	t.check(RideKeys.target(service, false, false) == "", "a route ride has no ERG/level pair")
 	service.set_mode(TrainerService.Mode.SIMULATION)
-	t.check(RideKeys.target(service, false, true) == "", "indoor ride on the road's hills has no − + target")
-	t.check(RideKeys.target(service, true, false) == "intensity", "workout")
+	t.check(RideKeys.target(service, false) == "gear", "free ride on a controllable trainer: gears")
+	service.set_virtual_shifting(false)
+	t.check(RideKeys.target(service, false) == "", "switch off: the road's hills, no − + target")
+	service.set_virtual_shifting(true)
+	service.set_mode(TrainerService.Mode.ERG)
+	t.check(RideKeys.target(service, false) == "", "ERG outside a workout has no pair")
+	t.check(RideKeys.target(service, true) == "intensity", "workout with ERG on")
 	service.use_simulated()
-	t.check(RideKeys.target(service, true, false) == "effort", "simulated rider's effort before intensity")
-	t.check(RideKeys.target(service, true, false, false) == "intensity", "the HUD pair skips effort")
+	t.check(RideKeys.target(service, true) == "effort", "simulated rider's cadence before intensity")
+	t.check(RideKeys.target(service, true, false) == "intensity", "the HUD pair skips effort")
 	# A controller + during a workout on the simulated trainer acts like Up: effort, not intensity.
 	var sim: SimulatedTrainer = service.trainer
 	var before := sim.effort
 	var hud := [""]
 	RideKeys.apply(1, service, func(control: String): hud[0] = control)
-	t.check(sim.effort == before + 10 and hud[0] == "", "controller + adds effort")
+	t.check(sim.effort == before + 5 and hud[0] == "", "controller + adds 5 rpm")
 	service.set_mode(TrainerService.Mode.SIMULATION)
-	service.set_virtual_shifting(true)
-	t.check(RideKeys.target(service, true, true) == "gear" and RideKeys.target(service, true, true, false) == "gear", "gears win")
+	t.check(RideKeys.target(service, true) == "gear" and RideKeys.target(service, true, false) == "gear", "gears win")
 	service.free()
 
 
@@ -217,7 +221,7 @@ func test_ftms_pairing_and_control(t) -> void:
 	var backend: FakeBackend = service.backend
 	t.check(service.trainer.controllable and service.trainer.kind_label() == "controllable trainer", "controllable")
 	t.check(backend.writes[0] == BleProtocol.request_control() and backend.writes[1] == BleProtocol.start(), "control requested then started")
-	t.check(backend.writes.back() == BleProtocol.resistance_level(30), "pending level sent once control granted")
+	t.check(backend.writes.back() == BleProtocol.simulation(0.0, 0.0), "pending flat grade sent once control granted (gears wait for cadence)")
 	t.check(service.remembered.trainer.name == "KICKR", "last trainer remembered")
 	backend.notified.emit("1", "2ad2", _bytes([0x44, 0x00, 0xA8, 0x0C, 0xB4, 0x00, 0xFA, 0x00]))
 	t.check(service.live_values().power == 250, "live power")
@@ -317,12 +321,12 @@ func test_calibration(t) -> void:
 	backend.writes.clear()
 	backend.notified.emit("1", "2ada", _bytes([0x14, 0x02]))
 	t.check(texts == ["", "Speed up to 32–36 km/h", "Stop pedalling", "Calibration done"], "prompts, got %s" % [texts])
-	t.check(backend.writes == [BleProtocol.resistance_level(30)], "mode resent after success, got %s" % [backend.writes])
+	t.check(backend.writes == [BleProtocol.simulation(0.0, 0.0)], "mode resent after success, got %s" % [backend.writes])
 	service.trainer.calibrate()
 	backend.writes.clear()
 	backend.notified.emit("1", "2ad9", _bytes([0x80, 0x13, 0x02]))
 	t.check(texts.back() == "This trainer can't be calibrated from the app. Use its maker's app.", "not supported, got %s" % texts.back())
-	t.check(backend.writes == [BleProtocol.resistance_level(30)], "mode resent after not supported")
+	t.check(backend.writes == [BleProtocol.simulation(0.0, 0.0)], "mode resent after not supported")
 	service.trainer.calibrate()
 	backend.notified.emit("1", "2ada", _bytes([0x14, 0x03]))
 	t.check(texts.back() == "Calibration failed. Try again." and not service.trainer.calibrating, "error")
@@ -334,6 +338,7 @@ func test_trainer_details_persist(t) -> void:
 	JsonFile.write(service.settings_path, {"grade_difficulty": 0.5, "virtual_shifting": false})
 	service.load_settings()
 	t.check(service.trainer_mass_kg == 0.0 and service.max_grade == 20.0 and not service.show_all_devices, "old settings file loads defaults")
+	t.check(service.virtual_shifting, "an older build's virtual_shifting false is ignored: on by default")
 	service.set_trainer_mass(75.0)
 	service.set_max_grade(12.0)
 	service.set_show_all_devices(true)
@@ -615,15 +620,31 @@ func test_gear_table(t) -> void:
 	t.check(flat == roundi(RidePhysics.resistance_power(90 / 60.0 * TrainerService.gear_ratio(12) * 2.105, 84, 0.0)), "road model at the virtual speed")
 
 
+func test_demo_rider_pedals_hands_off(t) -> void:
+	var service := _service(t)
+	service.use_simulated()
+	service.set_mode(TrainerService.Mode.SIMULATION)
+	Demo.start_rider(service, 250)
+	var power: int = service.trainer.values.power
+	t.check(service.trainer.values.cadence == 85, "pedals at 85 rpm")
+	t.check(absf(power - 175) <= 17.5, "about 70 %% of FTP on the flat: %d W" % power)
+	service.free()
+
+
+func test_heavier_rider_harder_gear(t) -> void:
+	t.check(TrainerService.gear_watts(12, 90, 90 + 9, 6.0) > TrainerService.gear_watts(12, 90, 60 + 9, 6.0), "90 kg rider needs more on 6 %")
+	var service := TrainerService.new()
+	t.check(service.bike_kg == 9.0, "bike weight defaults to the generic bike's 9 kg")
+	service.free()
+
+
 func test_virtual_shifting_drives_erg(t) -> void:
 	var service := _service(t)
 	_granted(service)
 	var backend: FakeBackend = service.backend
 	service.set_mode(TrainerService.Mode.SIMULATION)
-	t.check(not service.gears_active(), "off by default")
-	t.check(backend.writes.back()[0] == BleProtocol.OP_SIMULATION, "grade sent without virtual shifting")
-	service.set_virtual_shifting(true)
-	t.check(service.gears_active() and service.gear == 12, "active in simulation, starting in gear 12")
+	t.check(service.gears_active() and service.gear == 12, "on by default in simulation, starting in gear 12")
+	t.check(service.gears_off_reason() == "", "no off reason while in use")
 	t.check(backend.writes.back()[0] == BleProtocol.OP_SIMULATION, "no cadence yet: still the grade")
 	backend.notified.emit("1", "2ad2", _bytes([0x44, 0x00, 0xA8, 0x0C, 0xB4, 0x00, 0xFA, 0x00]))  # 90 rpm
 	service.shift(1)
@@ -631,14 +652,22 @@ func test_virtual_shifting_drives_erg(t) -> void:
 	for i in 30:
 		service.shift(1)
 	t.check(service.gear == 24, "top gear stays 24")
-	service.set_mode(TrainerService.Mode.ERG)
-	t.check(not service.gears_active(), "only on routes (simulation)")
-	service.free()
+	service.set_virtual_shifting(false)
+	t.check(not service.gears_active() and service.gears_off_reason() == "switch off", "switch off")
+	t.check(backend.writes.back()[0] == BleProtocol.OP_SIMULATION, "switch off: the scaled grade is sent")
 	var again := TrainerService.new()
 	again.settings_path = DIR + "/settings.json"
 	again.load_settings()
-	t.check(again.virtual_shifting and again.grade_difficulty == 0.5, "setting kept beside grade difficulty")
+	t.check(not again.virtual_shifting and again.grade_difficulty == 0.5, "switch kept beside grade difficulty")
+	t.check(JsonFile.read(DIR + "/settings.json").get("gears") == false, "stored under the new gears key")
 	again.free()
+	service.set_virtual_shifting(true)
+	service.set_mode(TrainerService.Mode.ERG)
+	t.check(not service.gears_active() and service.gears_off_reason() == "ERG on", "not while ERG is on")
+	service.free()
+	var none := TrainerService.new()
+	t.check(none.gears_off_reason() == "no controllable trainer", "no trainer, no gears")
+	none.free()
 
 
 func _clocked(service: TrainerService) -> Array:

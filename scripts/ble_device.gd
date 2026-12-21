@@ -96,10 +96,6 @@ func set_erg(watts: int) -> void:
 	_command(BleProtocol.target_power(watts))
 
 
-func set_level(percent: int) -> void:
-	_command(BleProtocol.resistance_level(percent))
-
-
 func set_simulation(grade_pct: float, wind_mps: float) -> void:
 	_command(BleProtocol.simulation(grade_pct, wind_mps))
 

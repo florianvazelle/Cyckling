@@ -6,15 +6,16 @@ Defines the keys that work during a ride, how the rider finds them, and how a pa
 
 ## Requirements
 
+
 ### Requirement: Harder and easier keys
-During a ride, Up and Page Up SHALL be the "harder" key and Down and Page Down the "easier" key, each doing the same thing: shift one gear while virtual shifting is in use; otherwise change the simulated rider's effort by 10 W with the simulated trainer; otherwise act as the HUD's trainer-side + and − (workout intensity, ERG target or resistance level). A handlebar controller's + and − SHALL follow the same rule. Holding a key SHALL repeat it.
+During a ride, Up and Page Up SHALL be the "harder" key and Down and Page Down the "easier" key, each doing the same thing: shift one gear while gears are in use; otherwise change the simulated rider's cadence by 5 rpm with the simulated trainer; otherwise act as the HUD's trainer-side + and − (the workout intensity). A handlebar controller's + and − SHALL follow the same rule. Holding a key SHALL repeat it.
 
 #### Scenario: Page-turner in an ERG ride
-- **WHEN** the rider presses Page Down on a remote during an indoor ERG ride at 150 W without virtual shifting
-- **THEN** the ERG target becomes 140 W, exactly as pressing Down does
+- **WHEN** the rider presses Page Down on a remote during a workout with ERG on, at intensity 0 %
+- **THEN** the intensity becomes -5 %, exactly as pressing Down does
 
 #### Scenario: Route ride with virtual shifting
-- **WHEN** virtual shifting is in use and the rider presses Up
+- **WHEN** a real road ride runs on a controllable trainer, so gears are in use, and the rider presses Up
 - **THEN** the gear goes up by one, exactly as pressing Page Up does
 
 #### Scenario: Keys work with a button focused
@@ -22,8 +23,8 @@ During a ride, Up and Page Up SHALL be the "harder" key and Down and Page Down t
 - **THEN** the ride action runs and focus does not move between buttons
 
 #### Scenario: Controller matches the keys
-- **WHEN** a workout runs on the simulated trainer without virtual shifting and the rider presses + on a controller
-- **THEN** the simulated effort rises by 10 W, exactly as pressing Up does
+- **WHEN** a workout runs on the simulated trainer with ERG on and the rider presses + on a controller
+- **THEN** the simulated cadence rises by 5 rpm, exactly as pressing Up does
 
 ### Requirement: Key list
 During a ride, pressing "?" or the HUD's "?" button SHALL open a card listing every ride key with what it does in plain words, closed by Esc, "?" again or its Close button. The list SHALL be built from the same table the key handling uses, so a key cannot be handled without being listed.

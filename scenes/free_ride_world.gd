@@ -112,7 +112,9 @@ func _ready() -> void:
 	if not await _step(LOAD_PROPS, tr("Getting the riders ready")):
 		return
 	_rider = RiderRig.new()
-	RiderLook.apply(RiderLook.load_look(), _rider)
+	var look := RiderLook.load_look()
+	RiderLook.apply(look, _rider)
+	Trainer.bike_kg = BikeCatalog.weight(look.bike)  # read once: the record lives on disk
 	add_child(_rider)
 	if Graphics.current().shadows == "":  # no sun shadows: a soft contact patch grounds the rider
 		_rider.add_child(_blob_shadow())
@@ -141,9 +143,9 @@ func _ready() -> void:
 	_feel.setup(_camera, Graphics.settings.preset == "low")
 	if not await _step(LOAD_RIDERS, tr("Getting the riders ready")):
 		return
-	if not generated or WorkoutLibrary.selected.is_empty():  # workouts set ERG or level themselves
+	if not generated or WorkoutLibrary.selected.is_empty():  # a workout's player sets ERG or simulation itself
 		Trainer.set_mode(TrainerService.Mode.SIMULATION)
-	_build_hud()  # after the mode, so the HUD's ERG switch starts off
+	_build_hud()  # after the mode
 	Recorder.ticked.connect(_on_tick)
 	var recorded: Array = Recorder.ride.get("samples", {}).get("distance", [])
 	if Recorder.state != RideRecorder.State.IDLE and recorded:  # continuing an interrupted ride

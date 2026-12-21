@@ -13,6 +13,8 @@ var _hints: HBoxContainer
 var _who: BoxContainer
 var _pill: Button
 var _pill_text := ""
+var _pill_gear: TextureRect  # the cassette marker: virtual shifting is on
+const GEAR_ROOM := 36  # the cassette and the › after the name
 
 
 func _ready() -> void:
@@ -114,7 +116,7 @@ func _fit() -> void:
 			b.custom_minimum_size.y = UI.MIN_TOUCH if compact else 58.0
 			b.add_theme_font_size_override("font_size", 22 if compact else 28)
 	_who.vertical = compact
-	_pill.text = "›" if compact else _pill_text  # the icon, green or grey, still says whether a trainer is on
+	_pill.text = ("" if _pill_gear else "›") if compact else _pill_text  # the icon, green or grey, still says whether a trainer is on
 	var width := 240.0 if compact else 400.0
 	if compact:
 		_menu.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT, PRESET_MODE_MINSIZE, gutter)
@@ -193,16 +195,18 @@ func _demo_card() -> void:
 
 
 ## A pill: "KICKR CORE, heart rate ›" in green when connected, otherwise a nudge to the devices screen.
+## With virtual shifting on, a cassette icon sits before the ›, in small windows too.
 func _device_row(parent: Control) -> void:
 	var names := []
 	for device in [Trainer.trainer, Trainer.heart_rate]:
 		if device and device.state == "connected":
 			names.append(tr(device.display_name))
+	var shifting := names.size() > 0 and Trainer.virtual_shifting and Trainer.controllable()
 	var text := "%s  ›" % ", ".join(names) if names else tr("No trainer connected") + "  ›"
-	var button := UI.button(parent, text, UI.go.bind(get_tree(), "devices_screen"))
+	var button := UI.button(parent, text.trim_suffix("  ›") if shifting else text, UI.go.bind(get_tree(), "devices_screen"))
 	_pill = button
 	_pill_text = button.text
-	button.tooltip_text = text
+	button.tooltip_text = text + ("\n" + tr("Virtual shifting") if shifting else "")
 	button.size_flags_horizontal = SIZE_SHRINK_END
 	button.icon = load("res://assets/ui/icons/trainer.svg")
 	button.expand_icon = false
@@ -212,7 +216,25 @@ func _device_row(parent: Control) -> void:
 		button.add_theme_color_override(state.replace("font", "icon"), tint)
 	button.add_theme_constant_override("icon_max_width", 20)
 	for state in ["normal", "hover", "pressed"]:
-		button.add_theme_stylebox_override(state, UI.box(Color(UI.C.panel, 0.85), UI.NONE, 22))
+		var box := UI.box(Color(UI.C.panel, 0.85), UI.NONE, 22)
+		if shifting:
+			box.content_margin_right += GEAR_ROOM  # the text's › moves left of the cassette
+		button.add_theme_stylebox_override(state, box)
+	_pill_gear = null
+	if shifting:  # the cassette, then the ›, in the room kept at the right
+		var tail := HBoxContainer.new()
+		tail.add_theme_constant_override("separation", 6)
+		tail.mouse_filter = MOUSE_FILTER_IGNORE
+		button.add_child(tail)
+		_pill_gear = UI.icon(tail, "gears", tint, 18)
+		var chevron := Label.new()
+		chevron.text = "›"
+		chevron.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		chevron.add_theme_font_override("font", button.get_theme_font("font"))
+		chevron.add_theme_font_size_override("font_size", button.get_theme_font_size("font_size"))
+		chevron.add_theme_color_override("font_color", tint)
+		tail.add_child(chevron)
+		tail.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE, 14)
 
 
 func _offer_recovery() -> void:

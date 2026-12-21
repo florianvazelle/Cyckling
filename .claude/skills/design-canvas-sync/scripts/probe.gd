@@ -81,7 +81,7 @@ func _ride() -> void:
 		return
 	if _what == "ride_before":
 		return
-	Trainer.trainer.effort = 185
+	Trainer.trainer.effort = 90  # cadence in rpm; the gear (or ERG) sets the power
 	Trainer.trainer._update()
 	if _what == "world_bg":  # the world alone, the rider pedalling: the menus' background picture
 		for layer in world.find_children("*", "CanvasLayer", false, false):

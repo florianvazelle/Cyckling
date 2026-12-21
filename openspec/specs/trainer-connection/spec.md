@@ -6,6 +6,7 @@ Discovers, pairs and keeps connections to smart trainers, power meters and heart
 
 ## Requirements
 
+
 ### Requirement: Supported device profiles
 The system SHALL connect to devices exposing Fitness Machine (FTMS), Cycling Power or Heart Rate Bluetooth services. A device with FTMS SHALL be used as a controllable trainer, a device with only Cycling Power as a power-only source, and a Heart Rate device as the heart rate source.
 
@@ -15,7 +16,7 @@ The system SHALL connect to devices exposing Fitness Machine (FTMS), Cycling Pow
 
 #### Scenario: Power meter only
 - **WHEN** the user pairs a device that exposes only Cycling Power
-- **THEN** it is shown as power only, and ERG, level and simulation controls are unavailable
+- **THEN** it is shown as power only, and ERG, simulation and gears are unavailable
 
 ### Requirement: Live data decoding
 The system SHALL decode FTMS Indoor Bike Data (speed, cadence, power, heart rate when present), Cycling Power Measurement (power, cadence from crank revolutions) and Heart Rate Measurement (8- and 16-bit formats), and SHALL push the latest values to the ride recorder.
@@ -33,15 +34,23 @@ The system SHALL decode FTMS Indoor Bike Data (speed, cadence, power, heart rate
 - **THEN** speed is computed from power and the rider plus bike weight on a flat road
 
 ### Requirement: Simulated trainer
-The system SHALL offer a simulated trainer with the same capabilities as a controllable trainer, driven by the keyboard (the harder and easier keys, Up/Page Up and Down/Page Down, change rider effort by 10 W, except that they shift gears while virtual shifting is in use) and by the HUD's effort − and + buttons. In ERG mode it SHALL report the target power.
+The system SHALL offer a simulated trainer with the same capabilities as a controllable trainer. Its effort SHALL be the pretend rider's cadence (0–150 rpm, 0 meaning not pedalling), changed in 5 rpm steps by the HUD's effort − and + buttons and by the harder and easier keys when gears are not in use. While pedalling it SHALL report the power target it receives: the gear's target from that cadence while gears are in use, the ERG target in ERG.
 
 #### Scenario: Riding without hardware
-- **WHEN** the user selects the simulated trainer and presses Up 20 times
-- **THEN** live power is 200 W and a ride can be recorded
+- **WHEN** the user selects the simulated trainer, starts a free ride and presses effort + 18 times
+- **THEN** live cadence is 90 rpm, live power is the gear's target at 90 rpm, and a ride can be recorded
+
+#### Scenario: Harder gear on the simulated trainer
+- **WHEN** the simulated rider pedals at 90 rpm on the flat and shifts from gear 12 to gear 13
+- **THEN** live power rises and cadence stays 90 rpm
 
 #### Scenario: Page-turner on the simulated trainer
-- **WHEN** the user rides the simulated trainer without virtual shifting and presses Page Up 5 times
-- **THEN** the rider's effort rises by 50 W
+- **WHEN** a workout runs on the simulated trainer with ERG on and the user presses Page Up 5 times
+- **THEN** the simulated cadence rises by 25 rpm
+
+#### Scenario: ERG on the simulated trainer
+- **WHEN** a workout runs with ERG on at 200 W and the simulated rider pedals at 70 rpm
+- **THEN** live power is 200 W and cadence 70 rpm
 
 ### Requirement: Bluetooth availability
 The system SHALL detect when the platform has no Bluetooth access (for example Firefox or Safari on the web) and SHALL say so and offer the simulated trainer instead of failing silently.
