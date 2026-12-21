@@ -61,7 +61,9 @@ static func _expand_blocks(blocks: Array, p: Dictionary, out: Array, id: String)
 				_expand_blocks(b.blocks, inner, out, id)
 			continue
 		var duration := roundi(_eval(b.duration, p, id))
-		if duration > 0:
+		if duration > 0 and b.get("free", false) == true:
+			out.append({"duration": duration, "from": 50.0, "to": 50.0, "free": true})  # no target; 50 % like imports
+		elif duration > 0:
 			out.append({"duration": duration, "from": _eval(b.get("power", b.get("from")), p, id),
 				"to": _eval(b.get("power", b.get("to")), p, id)})
 

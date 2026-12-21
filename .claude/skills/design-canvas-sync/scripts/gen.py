@@ -334,6 +334,7 @@ sq = lambda label, fn, aria: f'<button aria-label="{aria}" onClick="{{{{{fn}}}}}
 hr = f'<div style="height: 1px; background: rgba(244, 246, 251, 0.25)"></div>'
 write("UiTrainerCard.dc.html", page("HUD trainer card", hud_card(f'''<section aria-label="Trainer" style="width: 288px; box-sizing: border-box; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-family: 'Barlow', sans-serif; color: {TEXT}">
 {muted("Simulated trainer")}{hr}
+<sc-if value="{{{{hasErg}}}}" hint-placeholder-val="{{{{false}}}}"><div role="switch" aria-checked="{{{{ergOn}}}}" aria-disabled="{{{{ergLocked}}}}" aria-label="ERG" style="{{{{ergStyle}}}}"><span style="{D}; font-size: 19px">ERG</span><span style="{{{{ergTrack}}}}"><span style="{{{{ergKnob}}}}"></span></span></div>{hr}</sc-if>
 <span style="font-size: 16px">{{{{caption}}}}</span>
 <div style="display: flex; align-items: center; gap: 8px">
 <span style="{D}; font-size: 64px; line-height: 64px">{{{{value}}}}</span><span style="flex: 1; align-self: flex-end; padding-bottom: 8px; {D}; font-size: 20px; color: {MUTED}">{{{{unit}}}}</span>
@@ -350,14 +351,19 @@ write("UiTrainerCard.dc.html", page("HUD trainer card", hud_card(f'''<section ar
   renderVals() {{
     const p = this.props;
     const intensity = p.mode === 'intensity';
+    const free = p.mode === 'free';  // a workout's free ride block: gears, ERG off and locked
     const effort = this.state.effort ?? Number(p.effort ?? 0);
     const g = this.state.gear;
     const bars = Array.from({{ length: 24 }}, (_, i) => ({{ style: 'flex: 1; height: ' + Math.round(10 + i * 0.5) + 'px; background: ' + (i + 1 === g ? '{TEXT}' : i + 1 < g ? '#5A6E94' : '{BORDER}') }}));
     const step = (d) => intensity ? this.setState({{ offset: this.state.offset + 5 * d }}) : this.setState({{ gear: Math.max(1, Math.min(24, g + d)) }});
     return {{ caption: intensity ? 'Intensity' : 'Gear', value: intensity ? (this.state.offset >= 0 ? '+' : '') + this.state.offset : g, unit: intensity ? '%' : '/ 24',
-      gear: !intensity, workout: intensity, bars, effort, up: () => step(1), down: () => step(-1),
+      gear: !intensity, workout: intensity || free, bars, effort,
+      hasErg: intensity || free, ergOn: String(intensity), ergLocked: String(free),
+      ergStyle: 'display: flex; align-items: center; gap: 10px; align-self: flex-start; padding: 4px 8px; border-radius: 8px' + (free ? '; opacity: 0.45; background: rgba(42, 65, 112, 0.6)' : ''),
+      ergTrack: 'position: relative; width: 44px; height: 24px; border-radius: 12px; background: ' + (intensity ? '{BRAND}' : '{BORDER}'),
+      ergKnob: 'position: absolute; top: 3px; left: ' + (intensity ? '23px' : '3px') + '; width: 18px; height: 18px; border-radius: 9px; background: {TEXT}', up: () => step(1), down: () => step(-1),
       effortUp: () => this.setState({{ effort: effort + 10 }}), effortDown: () => this.setState({{ effort: Math.max(0, effort - 10) }}) }};
-  }}''', props={"mode": {"editor": "enum", "options": ["gear", "intensity"], "default": "gear"}, "effort": {"editor": "int", "default": 0}}, w=288, h=258))
+  }}''', props={"mode": {"editor": "enum", "options": ["gear", "intensity", "free"], "default": "gear"}, "effort": {"editor": "int", "default": 0}}, w=288, h=258))
 
 write("UiPowerStrip.dc.html", page("HUD chart strip", hud_card(f'''<section aria-label="Power chart" style="position: relative; width: 1248px; height: {{{{height}}}}px; box-sizing: border-box; padding: 14px 18px; font-family: 'Barlow', sans-serif">
 {muted("FTP 200 W")}<div aria-hidden="true" style="margin-top: 2px; border-top: 1px dashed rgba(152, 166, 192, 0.6)"></div>
@@ -369,10 +375,16 @@ write("UiPowerStrip.dc.html", page("HUD chart strip", hud_card(f'''<section aria
 <path d="M1046 66 L1046 40 L1124 40 L1212 50 L1212 66 Z" fill="#8A8F98"></path><rect x="0" y="0" width="2" height="66" fill="{TEXT}"></rect></svg>
 <div style="display: flex; justify-content: space-between">{"".join(muted(t, 12) for t in ["0h00", "0h15", "0h31", "0h47", "1h03"])}</div>
 </sc-if>
+<sc-if value="{{{{freeBlock}}}}" hint-placeholder-val="{{{{false}}}}">
+<svg role="img" aria-label="Workout blocks, the free ride block drawn as a wave" width="1212" height="66" viewBox="0 0 1212 66" preserveAspectRatio="none" style="display: block; margin-top: 6px">
+<path d="M0 66 L0 44 L186 33 L186 66 Z" fill="#3D8FD6"></path><path d="M186 66 L186 47.6 L190 48.4 L194 47.6 L198 45.4 L202 42.6 L206 40.4 L210 39.6 L214 40.4 L218 42.6 L222 45.4 L226 47.6 L230 48.4 L234 47.6 L238 45.4 L242 42.6 L246 40.4 L250 39.6 L254 40.4 L258 42.6 L262 45.4 L266 47.6 L270 48.4 L274 47.6 L278 45.4 L282 42.6 L286 40.4 L290 39.6 L294 40.4 L298 42.6 L302 45.4 L306 47.6 L310 48.4 L314 47.6 L318 45.4 L322 42.6 L326 40.4 L330 39.6 L334 40.4 L338 42.6 L342 45.4 L346 47.6 L350 48.4 L354 47.6 L358 45.4 L362 42.6 L366 40.4 L370 39.6 L374 40.4 L378 42.6 L382 45.4 L386 47.6 L390 48.4 L394 47.6 L398 45.4 L402 42.6 L406 40.4 L410 39.6 L414 40.4 L418 42.6 L422 45.4 L426 47.6 L430 48.4 L434 47.6 L438 45.4 L442 42.6 L446 40.4 L450 39.6 L454 40.4 L458 42.6 L462 45.4 L466 47.6 L470 48.4 L474 47.6 L478 45.4 L482 42.6 L486 40.4 L490 39.6 L494 40.4 L498 42.6 L502 45.4 L506 47.6 L510 48.4 L514 47.6 L518 45.4 L522 42.6 L526 40.4 L530 39.6 L534 40.4 L538 42.6 L542 45.4 L546 47.6 L550 48.4 L554 47.6 L558 45.4 L559 66 Z" fill="#5D6B85"></path><rect x="559" y="26" width="186" height="40" fill="#3FB36B"></rect><rect x="746" y="42" width="93" height="24" fill="#8A8F98"></rect><rect x="839" y="26" width="186" height="40" fill="#3FB36B"></rect><rect x="1026" y="42" width="93" height="24" fill="#8A8F98"></rect><path d="M1119 66 L1119 33 L1212 44 L1212 66 Z" fill="#3D8FD6"></path><rect x="187" y="0" width="2" height="66" fill="{TEXT}"></rect></svg>
+<div style="display: flex; justify-content: space-between">{"".join(muted(t, 12) for t in ["0h00", "0h16", "0h32", "0h48", "1h05"])}</div>
+</sc-if>
 </section>'''), logic='''  renderVals() {
-    const w = this.props.mode === 'workout';
-    return { free: !w, workout: w, height: w ? 133 : 100 };
-  }''', props={"mode": {"editor": "enum", "options": ["free", "workout"], "default": "free"}}, w=1248, h=100))
+    const m = this.props.mode;
+    const w = m === 'workout' || m === 'workout_free';
+    return { free: !w, workout: m === 'workout', freeBlock: m === 'workout_free', height: w ? 133 : 100 };
+  }''', props={"mode": {"editor": "enum", "options": ["free", "workout", "workout_free"], "default": "free"}}, w=1248, h=100))
 
 write("UiTimeOfDay.dc.html", page("HUD time of day", hud_card(f'''<section aria-label="Time of day" style="width: 380px; box-sizing: border-box; padding: 11px 14px; display: flex; flex-direction: column; gap: 8px; font-family: 'Barlow', sans-serif; color: {TEXT}">
 <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px">Time of day</span>{muted("Pick before you start · hides when you pedal")}</div>
@@ -600,8 +612,8 @@ def ride(title, mode="riding", metrics=None, workout=False, extra="", grade=None
 {place(1092, 16, imp("UiHudView", 172, 44))}
 {tod}
 {place(16, 447 if workout else 430, imp("UiLapCard", 250, 122 if workout else 172, time="0:02" if mode != "before" else "0:00", **g))}
-{place(976, 288 if workout else 346, imp("UiTrainerCard", 288, 282 if workout else 258, mode="intensity" if workout else "gear", effort=185 if mode != "before" else 0))}
-{place(16, 572 if workout else 605, imp("UiPowerStrip", 1248, 133 if workout else 100, mode="workout" if workout else "free"))}
+{place(976, (232 if workout == "free" else 258) if workout else 346, imp("UiTrainerCard", 288, (340 if workout == "free" else 314) if workout else 258, mode=("free" if workout == "free" else "intensity") if workout else "gear", effort=185 if mode != "before" else 0))}
+{place(16, 572 if workout else 605, imp("UiPowerStrip", 1248, 133 if workout else 100, mode=("workout_free" if workout == "free" else "workout") if workout else "free"))}
 {extra}
 </div>''')
 climb = dict(power="152", zone="#3FB36B", sub="76 % FTP · 2.4 W/kg", marker=52, speed="9.1", cadence="90", time="0:00:02", distance="0.00",
@@ -611,6 +623,8 @@ write("InRide.dc.html", ride("Ride — riding", "riding", climb, grade=dict(grad
 write("RidePaused.dc.html", ride("Ride — paused", "paused", dict(climb, speed="0.0", banner="Paused · Start pedalling to resume"), grade=dict(grade="-0.1", ele="718 m", climbed="0 m")))
 write("RideWorkout.dc.html", ride("Ride — workout", "riding", dict(power="71", unit="/ 100 W", sub="36 % FTP · 1.1 W/kg", marker=18, speed="4.1", cadence="90",
     time="0:00:02", distance="0.00", banner="Sweet Spot 3x12 · easy · 9:58 left · target 100 W", next="Next: 12:00 tempo at 180 W"), workout=True))
+write("RideWorkoutFree.dc.html", ride("Ride — workout, free ride block", "riding", dict(power="153", zone="#3FB36B", unit="", sub="Ride by effort", marker=52, speed="8.2",
+    cadence="90", time="0:00:03", distance="0.00", banner="Free Ride + Sweet Spot · free ride · 19:58 left", next="Next: 10:00 tempo at 180 W"), workout="free"))
 settings_body = f'''<div style="height: 400px; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding-right: 8px">{sound_tab}{section("Graphics &amp; display")}{muted("Quality")}
 <div style="display: flex; gap: 4px; padding: 4px; border-radius: 22px; background: rgba(14, 23, 41, 0.8)">{chip("Low", False, "flex: 1")}{chip("Medium", True, "flex: 1")}{chip("High", False, "flex: 1")}</div>{list_row("Pick for this computer")}</div>'''
 write("RideSettings.dc.html", overlay("Main", modal_frame("Settings", settings_body, btn("Close", "Main.dc.html", "primary")), "Ride settings"))

@@ -151,6 +151,9 @@ Route complete.,Parcours terminé.
  %d of %d, %d sur %d
 Next: %s %s at %d W,Suivant : %s %s à %d W
 Last block,Dernier bloc
+free ride,sortie libre
+Next: %s free ride,Suivant : %s sortie libre
+%d:%02d free ride,"%d:%02d, sortie libre"
 recovery,récupération
 easy,facile
 tempo,tempo
@@ -221,6 +224,8 @@ Sets,Séries
 Set length (min),Durée d'une série (min)
 Rest (min),Récupération (min)
 Sweet Spot 3x12,Sweet Spot 3x12
+Free Ride + Sweet Spot,Sortie libre + Sweet Spot
+Free ride (min),Sortie libre (min)
 Sweet Spot,Sweet Spot
 Threshold 2x20,Seuil 2x20
 Over-Unders,Sur-sous seuil
