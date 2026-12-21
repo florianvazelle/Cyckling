@@ -153,13 +153,14 @@ static func theme() -> Theme:
 	t.set_color("font_color", "Label", C.text)
 	for v in [["MutedLabel", C.muted, 13], ["TitleLabel", C.text, 40], ["SectionLabel", C.text, 22],
 			["MetricLabel", C.text, 32], ["FocalLabel", C.text, 64], ["HudLineLabel", C.text, 20], ["OkLabel", C.ok, 16],
-			["WarnLabel", C.warn, 16], ["ErrorLabel", C.error, 16]]:
+			["WarnLabel", C.warn, 16], ["ErrorLabel", C.error, 16], ["SmallLabel", C.text, 13]]:
 		t.set_type_variation(v[0], "Label")
 		t.set_color("font_color", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
 		if v[0] in DISPLAY_LABELS:
 			t.set_font("font", v[0], font(DISPLAY_FONT))
 	t.set_font("font", "MutedLabel", font(TEXT_BOLD_FONT))
+	t.set_font("font", "SmallLabel", font(TEXT_BOLD_FONT))  # MutedLabel's size and weight in the text colour
 	for type in ["Button", "OptionButton", "CheckButton"]:
 		t.set_font("font", type, font(DISPLAY_FONT))
 		t.set_font_size("font_size", type, 19)

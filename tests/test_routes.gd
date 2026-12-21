@@ -24,6 +24,12 @@ func test_steady_climb(t) -> void:
 	t.check(absf(r.distance - 1000.0) < 1.0, "1 km, got %.1f" % r.distance)
 	t.check(absf(r.ascent - 100.0) < 0.5, "100 m climbing, got %.2f" % r.ascent)
 	t.check(absf(r.grade_at(500.0) - 10.0) < 0.1, "10 %%, got %.2f" % r.grade_at(500.0))
+	t.check(r.climbed_at(0.0) == 0.0 and absf(r.climbed_at(500.0) - 50.0) < 2.0, "half the climbing halfway, got %.1f" % r.climbed_at(500.0))
+	t.check(absf(r.climbed_at(r.distance) - r.ascent) < 0.01, "all of it at the end")
+	var rising := true
+	for i in range(1, r.ascent_to.size()):
+		rising = rising and r.ascent_to[i] >= r.ascent_to[i - 1]
+	t.check(rising, "climbed never goes down")
 	t.check(r.position_at(1000.0).z < -999.0 and absf(r.position_at(1000.0).y - 100.0) < 0.5, "north and up, got %s" % r.position_at(1000.0))
 
 
@@ -57,6 +63,8 @@ func test_generated_road(t) -> void:
 	t.check(r.pos != Route.generated(8).pos and r.ele != Route.generated(8).ele, "other seed, other road")
 	t.check(r.distance >= 150000.0, "long enough, got %.0f m" % r.distance)
 	t.check(r.has_elevation and r.ascent > 1000.0, "rolling, ascent %.0f m" % r.ascent)
+	t.check(Array(r.ele).min() > 0.0, "never below sea level, lowest %.0f m" % Array(r.ele).min())
+	t.check(absf(r.climbed_at(r.distance) - r.ascent) < 0.5 and r.ascent_to.size() == r.pos.size(), "climbed ends at the ascent, %.2f vs %.2f" % [r.climbed_at(r.distance), r.ascent])
 	var forward := true
 	var steepest := 0.0
 	var jump := 0.0
@@ -299,3 +307,26 @@ func test_area_blend(t) -> void:
 		bands[Areas.ground(areas, "r", i, 1.0, true)] = true
 	t.check(bands.size() >= 2, "fields show more than one band colour")
 	t.check(Areas.ground(areas, "r", 3 * n, 1.0, false) == Areas.DEFS.fields.ground, "no bands next to the road")
+
+
+func test_grade_readout_modes(t) -> void:
+	var modes := [8.9, 0.04, -0.04, -0.1, -6.0].map(func(g): return HudFormat.grade_mode(g))
+	t.check(modes == ["up", "flat", "flat", "down", "down"], "up, flat, flat, down, down, got %s" % [modes])
+
+
+func test_grade_colours_readable(t) -> void:
+	var colours := [-6.0, -0.1, 4.0, 8.9, 12.0].map(func(g): return HudFormat.grade_text_colour(g))
+	t.check(colours[0] == WorkoutGraph.ZONES[1][1] and colours[1] == WorkoutGraph.ZONES[2][1], "blue downhill, green on a gentle descent")
+	t.check(colours[2] == WorkoutGraph.ZONES[3][1] and colours[3] == WorkoutGraph.ZONES[4][1] and colours[4] == UI.C.error, "yellow, orange, red")
+	for c in colours:
+		t.check(_contrast(c, UI.C.panel) >= 4.5, "%s on the HUD panel is %.2f:1" % [c.to_html(false), _contrast(c, UI.C.panel)])
+
+
+## WCAG contrast ratio between two opaque colours.
+func _contrast(a: Color, b: Color) -> float:
+	var lum := func(c: Color) -> float:
+		var l := c.srgb_to_linear()
+		return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+	var la: float = lum.call(a)
+	var lb: float = lum.call(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)

@@ -46,6 +46,10 @@ func _check(choice: String, size: Vector2i) -> void:
 	for i in 10:
 		await process_frame
 	_measure(hud, "%s at %dx%d, riding" % [choice, size.x, size.y], size)
+	hud.update_grade(-12.5, 2112.0, 1126.0)  # the widest readout: two digits, four-digit altitude and climbed
+	for i in 3:
+		await process_frame
+	_check_grade(hud, choice, "%s at %dx%d, grade" % [choice, size.x, size.y], size)
 	if not UI.is_compact(size):
 		_check_large(hud, "%s at %dx%d, riding" % [choice, size.x, size.y], size)
 	for i in 10:  # a heart rate strap adds a cell to the metrics bar
@@ -147,7 +151,7 @@ func _check_climb(hud: Control, size: Vector2i) -> void:
 	var climb: Dictionary = RouteLibrary.selected.climbs()[0]
 	var at: float = climb.start + 100.0
 	hud.show_climb(climb, at, 60)
-	hud.update_route("Route progress", at, 6.0)  # the world calls both every frame, in this order or the other
+	hud.update_route("Route progress", at)  # the world calls both every frame, in this order or the other
 	for i in 10:
 		await process_frame
 	_measure(hud, name, size)
@@ -164,9 +168,25 @@ func _check_climb(hud: Control, size: Vector2i) -> void:
 	if cards != want:
 		_fail("%s: %d cards in the middle, want %d" % [name, cards, want])
 	hud.show_climb({}, climb.end + 10.0, 0)
-	hud.update_route("Route progress", climb.end + 10.0, 1.0)
+	hud.update_route("Route progress", climb.end + 10.0)
 	if hud._banner.text != "Route progress" or hud._climb_profile.visible or not hud._route_profile.visible:
 		_fail("%s: over the top the banner shows the route again, got \"%s\"" % [name, hud._banner.text])
+
+
+## The grade readout sits in the lap card on free and route rides, never in the banner, and workouts have none.
+func _check_grade(hud: Control, choice: String, name: String, size: Vector2i) -> void:
+	if choice == "workout":
+		if hud._grade != null:
+			_fail("%s: a workout shows no grade readout" % name)
+		return
+	if hud._grade == null or not hud._grade.is_visible_in_tree():
+		_fail("%s: the lap card shows the grade readout" % name)
+		return
+	if hud._grade.get_parent() != hud._lap_label.get_parent() or hud._banner_panel.is_ancestor_of(hud._grade):
+		_fail("%s: the readout is in the lap card, not the banner" % name)
+	if not Rect2(Vector2.ZERO, size).encloses(hud._grade.get_global_rect()):
+		_fail("%s: the readout lies inside the window, got %s" % [name, hud._grade.get_global_rect()])
+	_measure(hud, name, size)
 
 
 func _measure(hud: Control, name: String, size: Vector2i) -> void:

@@ -6,6 +6,7 @@ const STEP := 10.0
 const SMOOTH_HALF_WINDOW := 4  # 9 samples, about 90 m
 const MAX_GRADE := 25.0
 const EARTH_RADIUS := 6371000.0
+const GENERATED_BASE := 200.0  # generated hills swing about ±60 m around this, so the altitude shown is never negative
 
 var name := ""
 var lat := PackedFloat64Array()
@@ -16,6 +17,7 @@ var pos := PackedVector3Array()  # x east, y up (relative to start), -z north
 var step := STEP
 var distance := 0.0
 var ascent := 0.0
+var ascent_to := PackedFloat32Array()  # metres climbed from the start to each sample
 var has_elevation := true
 var _climbs = null  # cached by climbs()
 
@@ -90,6 +92,7 @@ static func from_points(points: Array, route_name: String) -> Route:
 		r.grade.append(clampf((r.ele[a + 1] - r.ele[a]) / r.step * 100.0, -MAX_GRADE, MAX_GRADE))
 		if i > 0:
 			r.ascent += maxf(r.ele[i] - r.ele[i - 1], 0.0)
+		r.ascent_to.append(r.ascent)
 	var metres_per_degree := EARTH_RADIUS * PI / 180.0
 	var cos_lat := cos(deg_to_rad(r.lat[0]))
 	for i in count:
@@ -115,7 +118,7 @@ static func generated(seed: int) -> Route:
 	var hills := [[rng.randf_range(35.0, 50.0), rng.randf_range(1000.0, 1400.0), rng.randf() * TAU],
 		[rng.randf_range(6.0, 10.0), rng.randf_range(300.0, 400.0), rng.randf() * TAU]]
 	for i in count:
-		var e := 0.0
+		var e := GENERATED_BASE
 		for h in hills:
 			e += h[0] * sin(i * STEP / h[1] + h[2])
 		r.ele.append(e)
@@ -127,6 +130,7 @@ static func generated(seed: int) -> Route:
 		r.grade.append((r.ele[a + 1] - r.ele[a]) / STEP * 100.0)
 		if i > 0:
 			r.ascent += maxf(r.ele[i] - r.ele[i - 1], 0.0)
+		r.ascent_to.append(r.ascent)
 		var heading := 0.0
 		for w in waves:
 			heading += w[0] * sin(i * STEP / w[1] + w[2])
@@ -218,6 +222,11 @@ func index_at(d: float) -> float:
 
 func grade_at(d: float) -> float:
 	return grade[int(index_at(d))]
+
+
+## Metres climbed from the start to distance d; never goes down.
+func climbed_at(d: float) -> float:
+	return ascent_to[int(index_at(d))]
 
 
 func ele_at(d: float) -> float:

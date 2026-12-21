@@ -207,6 +207,7 @@ func _process(delta: float) -> void:
 	_animate(delta)
 	_ease_ridges(delta)
 	Trainer.set_road_grade(route.grade_at(distance))  # only sent to the trainer in simulation mode
+	_hud.update_grade(route.grade_at(distance), route.ele_at(distance), route.climbed_at(distance))  # generated roads too
 	# Runs after the trainer service in the tree, so this speed replaces its flat-road estimate.
 	if generated:
 		Recorder.set_values({"speed": speed})
@@ -436,8 +437,7 @@ func _on_tick() -> void:
 
 
 func _update_route_panel() -> void:
-	_hud.update_route(tr("%s · %s done · %d m") % [route.name, Profile.format_distance(distance), roundi(route.ele_at(distance))],
-		distance, route.grade_at(distance))
+	_hud.update_route(tr("%s · %s done") % [route.name, Profile.format_distance(distance)], distance)
 
 
 func _build_environment() -> void:

@@ -23,8 +23,8 @@ SHOTS = {"main": "049cb2a7414b5db3fb88d4dfc47351b3", "main_demo": "cb62e64a8a274
   "profile_delete": "3d30da3f7fa461038cbd14f169f088c3", "devices_screen": "af6d18a94a44520316c9f4b615e079f4", "devices_picker": "ca5101bb9838d67dde5ced815708ef63",
   "workouts_screen": "7ac532a396732922414842f576b9e906", "supported_trainers": "c275f8ec2d5fdaa21e8739c362f4055f", "routes_screen": "9295b11c3cf29ec1420a118cbb260046",
   "history_screen": "a033dfd52fc9d5915934b26ab4424ca3", "history_delete": "42bd4104c87fbe07c2d9e9a1928c9b39", "report": "982316525898bd3a5dfb3b6f88b022ab",
-  "report_discard": "cfd90f19e28d7aefd7c799cf6e975fdc", "ride_before": "53270d66a887ff7fabfcfc4bc05306a3", "ride_climb": "27ca9cc47054cb6ff5d3facd6b9c5add",
-  "ride_flat": "fc805e271421c059b71ca338564c658a", "ride_workout": "690a684061d985237732a69345ca0ab6", "ride_paused": "b0165c123b16165a4fabafbc9b895227",
+  "report_discard": "cfd90f19e28d7aefd7c799cf6e975fdc", "ride_before": "53270d66a887ff7fabfcfc4bc05306a3", "ride_climb": "6209c196a9b5c31ab38fc2c0c718103d",
+  "ride_flat": "75acc3806acff75d5a79ff919ca10acb", "ride_workout": "690a684061d985237732a69345ca0ab6", "ride_paused": "b0165c123b16165a4fabafbc9b895227",
   "ride_settings": "085438561bf82b820353b555685ef290", "ride_keys": "b73cc0efb5a2cdae9fdee3a9b778ff2c", "devices_riding": "15b0877e5a0eff70725b9f87c0f29150"}
 
 def icon(n, size=24):
@@ -267,7 +267,6 @@ write("UiHudMetrics.dc.html", page("HUD metrics card", hud_card(f'''<section ari
 <span style="font-size: 16px">{{{{banner}}}}</span>
 <sc-if value="{{{{hasNext}}}}" hint-placeholder-val="{{{{false}}}}">{muted("{{next}}")}<div aria-hidden="true" style="height: 8px; border-radius: 4px; background: {RAISED}"><div style="width: 6%; height: 8px; border-radius: 4px; background: #3D8FD6"></div></div></sc-if>
 <div style="display: flex; align-items: center; gap: 12px">
-<span style="width: 110px; text-align: right; {D}; font-size: 32px">{{{{grade}}}}</span>
 <svg role="img" aria-label="Elevation profile, the white line is you" width="220" height="40" viewBox="0 0 220 40" preserveAspectRatio="none" style="flex: 1">
 <path d="M0 40 L20 38 L40 36 L60 33 L80 29 L100 25 L130 20 L160 15 L190 10 L220 6 L220 40 Z" fill="#E8C547"></path>
 <path d="M0 40 L20 38 L40 36 L40 40 Z" fill="#3FB36B"></path><rect x="134" y="18" width="8" height="22" fill="#3FB36B"></rect>
@@ -282,23 +281,54 @@ write("UiHudMetrics.dc.html", page("HUD metrics card", hud_card(f'''<section ari
     const dark = ['#8A8F98', '#3FB36B', '#E8C547', '#EF8A3A'].includes(zone);
     return {{ zone, ink: dark ? '{BG}' : '{TEXT}', power: p.power ?? '0', unit: p.unit ?? 'W', unitOpacity: p.unit && p.unit !== 'W' ? 0.7 : 1,
       sub: p.sub ?? '0 % FTP · 0.0 W/kg', marker: p.marker ?? 0, speed: p.speed ?? '0.0', cadence: p.cadence ?? '0', time: p.time ?? '0:00:00',
-      distance: p.distance ?? '0.00', banner: p.banner ?? 'Start pedalling to begin', next: p.next ?? '', hasNext: !!p.next, grade: p.grade ?? '4.1 %' }};
+      distance: p.distance ?? '0.00', banner: p.banner ?? 'Start pedalling to begin', next: p.next ?? '', hasNext: !!p.next,
+      }};
   }}''', props={"power": {"editor": "text", "default": "0"}, "zone": {"editor": "color", "options": ["#8A8F98", "#3D8FD6", "#3FB36B", "#E8C547", "#EF8A3A", "#E0503F", "#9B6BD6"], "default": "#8A8F98"},
   "unit": {"editor": "text", "default": "W"}, "sub": {"editor": "text", "default": "0 % FTP · 0.0 W/kg"}, "marker": {"editor": "int", "default": 0},
   "speed": {"editor": "text", "default": "0.0"}, "cadence": {"editor": "text", "default": "0"}, "time": {"editor": "text", "default": "0:00:00"},
-  "distance": {"editor": "text", "default": "0.00"}, "banner": {"editor": "text", "default": "Start pedalling to begin"}, "next": {"editor": "text", "default": ""},
-  "grade": {"editor": "text", "default": "4.1 %"}}, w=540, h=176))
+  "distance": {"editor": "text", "default": "0.00"}, "banner": {"editor": "text", "default": "Start pedalling to begin"}, "next": {"editor": "text", "default": ""}}, w=540, h=176))
+
+# Grade readout: one component for every mode (uphill, downhill, flat), so the HUD and the modes board never drift.
+GRADE_BANDS = [(-1, "#3D8FD6", "descent"), (3, "#3FB36B", "under 3 %"), (6, "#E8C547", "3–6 %"), (9, "#EF8A3A", "6–9 %"), (None, "#EF5B4C", "9 % and up")]
+grade_js = "g < -1 ? '#3D8FD6' : g < 3 ? '#3FB36B' : g < 6 ? '#E8C547' : g < 9 ? '#EF8A3A' : '#EF5B4C'"
+write("UiGrade.dc.html", page("HUD grade readout", f'''<div role="group" aria-label="Grade {{{{gradeSpoken}}}}" style="box-sizing: border-box; min-width: 110px; display: inline-flex; flex-direction: column; align-items: flex-start; font-family: 'Barlow', sans-serif; color: {{{{gradeColour}}}}">
+<span style="display: flex; align-items: center; gap: 4px"><sc-if value="{{{{hasArrow}}}}" hint-placeholder-val="{{{{true}}}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="transform: rotate({{{{arrowTurn}}}}deg)"><path d="M12 4 L22 20 L2 20 Z" fill="currentColor"></path></svg></sc-if><span style="{D}; font-size: 32px; line-height: 32px">{{{{gradeText}}}}</span></span>
+<span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: {TEXT}">{{{{ele}}}} · {icon("mountain", 14)} {{{{climbed}}}}</span>
+</div>''', logic=f'''  renderVals() {{
+    const p = this.props;
+    const g = Math.round(parseFloat(p.grade ?? '4.1') * 10) / 10 || 0;
+    const gradeText = Math.abs(g).toFixed(1) + ' %';
+    return {{ gradeText, gradeColour: {grade_js}, hasArrow: g !== 0, arrowTurn: g < 0 ? 180 : 0,
+      gradeSpoken: (g > 0 ? 'up ' : g < 0 ? 'down ' : 'flat ') + gradeText, ele: p.ele ?? '812 m', climbed: p.climbed ?? '96 m' }};
+  }}''', props={"grade": {"editor": "text", "default": "4.1"}, "ele": {"editor": "text", "default": "812 m"}, "climbed": {"editor": "text", "default": "96 m"}}, w=130, h=52))
+mode = lambda name, note, **a: f'''<div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start"><span style="{D}; font-size: 20px; text-transform: uppercase">{name}</span>
+<div style="box-sizing: border-box; width: 250px; padding: 12px 16px; border-radius: 6px; background: rgba(14, 23, 41, 0.75); display: flex; justify-content: flex-start">{imp("UiGrade", 130, 52, **a)}</div>{muted(note)}</div>'''
+band = lambda g, c, label: f'''<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><div style="box-sizing: border-box; width: 150px; padding: 10px 12px; border-radius: 6px; background: rgba(14, 23, 41, 0.75); border-top: 4px solid {c}; display: flex; justify-content: flex-start">{imp("UiGrade", 130, 52, grade=g, ele="512 m", climbed="240 m")}</div>{muted(label)}</div>'''
+write("UiGradeModes.dc.html", page("Grade readout: 3 modes", hud_card(f'''<section aria-label="Grade readout modes" style="box-sizing: border-box; width: 900px; padding: 24px 28px; display: flex; flex-direction: column; gap: 22px; font-family: 'Barlow', sans-serif; color: {TEXT}">
+<div style="display: flex; gap: 32px">
+{mode("Uphill", "Grade above 0.0 %: ▲, colour by steepness", grade="8.9", ele="159 m", climbed="5 m")}
+{mode("Downhill", "Grade below 0.0 %: ▼, no minus sign", grade="-0.1", ele="718 m", climbed="0 m")}
+{mode("Flat", "Grade rounds to 0.0 %: no arrow, green", grade="0", ele="744 m", climbed="0 m")}
+</div>
+<div style="height: 1px; background: rgba(244, 246, 251, 0.25)"></div>
+<span style="{D}; font-size: 20px; text-transform: uppercase">Steepness colours</span>
+<div style="display: flex; gap: 22px">{"".join(band(g, c, l) for g, (_, c, l) in zip(["-6", "1.5", "4.1", "7.5", "11.2"], GRADE_BANDS))}</div>
+{muted("Same component in the lap card and here: arrow and number share the colour; the altitude line stays in the text colour. Every colour keeps 4.5:1 on the panel.")}
+</section>'''), w=900, h=380))
 
 write("UiLapCard.dc.html", page("HUD lap card", hud_card(f'''<section aria-label="Lap" style="width: 250px; box-sizing: border-box; padding: 11px 14px; display: flex; justify-content: space-between; font-family: 'Barlow', sans-serif; color: {TEXT}">
 <div style="display: flex; flex-direction: column">
 <span style="{D}; font-size: 22px">LAP {{{{lap}}}}</span><span style="{D}; font-size: 20px">{{{{time}}}}</span>{muted("best {{best}}")}<span style="font-size: 16px">{{{{left}}}}</span>
+<sc-if value="{{{{hasGrade}}}}" hint-placeholder-val="{{{{true}}}}"><div style="margin-top: 6px">{imp("UiGrade", 130, 52, grade="{{grade}}", ele="{{ele}}", climbed="{{climbed}}")}</div></sc-if>
 </div>
-<svg role="img" aria-label="Route map, the yellow dot is you" width="90" height="96" viewBox="0 0 90 96"><polyline points="10,4 14,18 8,30 18,44 30,52 42,54 48,64 56,74 62,84 70,78 76,90" fill="none" stroke="{TEXT}" stroke-width="2.5" stroke-linejoin="round"></polyline><circle cx="14" cy="18" r="4.5" fill="#F6C619"></circle></svg>
+<svg role="img" aria-label="Route map, the yellow dot is you" width="90" height="96" viewBox="0 0 90 96" style="align-self: center"><polyline points="10,4 14,18 8,30 18,44 30,52 42,54 48,64 56,74 62,84 70,78 76,90" fill="none" stroke="{TEXT}" stroke-width="2.5" stroke-linejoin="round"></polyline><circle cx="14" cy="18" r="4.5" fill="#F6C619"></circle></svg>
 </section>'''), logic='''  renderVals() {
     const p = this.props;
-    return { lap: p.lap ?? '1', time: p.time ?? '0:00', best: p.best ?? '–', left: p.left ?? '56.69 km left' };
+    return { lap: p.lap ?? '1', time: p.time ?? '0:00', best: p.best ?? '–', left: p.left ?? '56.69 km left',
+      grade: p.grade ?? '4.1', ele: p.ele ?? '812 m', climbed: p.climbed ?? '96 m', hasGrade: p.grade !== 'none' };
   }''', props={"lap": {"editor": "text", "default": "1"}, "time": {"editor": "text", "default": "0:00"}, "best": {"editor": "text", "default": "–"},
-  "left": {"editor": "text", "default": "56.69 km left"}}, w=250, h=122))
+  "left": {"editor": "text", "default": "56.69 km left"}, "grade": {"editor": "text", "default": "4.1"}, "ele": {"editor": "text", "default": "812 m"},
+  "climbed": {"editor": "text", "default": "96 m"}}, w=250, h=172))
 
 sq = lambda label, fn, aria: f'<button aria-label="{aria}" onClick="{{{{{fn}}}}}" style="width: 44px; height: 44px; background: {RAISED}; color: {TEXT}; border-radius: 3px; {D}; font-size: 19px">{label}</button>'
 hr = f'<div style="height: 1px; background: rgba(244, 246, 251, 0.25)"></div>'
@@ -557,8 +587,9 @@ write("Credits.dc.html", menu("Credits", f'''{section("Bikes")}{muted("Only the 
 {credit("Godot Engine", "Godot Engine contributors · MIT", "https://godotengine.org")}'''))
 
 # Ride HUD screens
-def ride(title, mode="riding", metrics=None, workout=False, extra=""):
+def ride(title, mode="riding", metrics=None, workout=False, extra="", grade=None):
     m = metrics or {}
+    g = grade or dict(grade="none")  # workouts: no grade readout in the lap card
     mw = 558 if workout else 540
     mx = (1280 - mw) // 2
     tod = place(450, 196, imp("UiTimeOfDay", 380, 96)) if mode == "before" else ""
@@ -568,16 +599,16 @@ def ride(title, mode="riding", metrics=None, workout=False, extra=""):
 {place(mx, 16, imp("UiHudMetrics", mw, 176, **m))}
 {place(1092, 16, imp("UiHudView", 172, 44))}
 {tod}
-{place(16, 447 if workout else 480, imp("UiLapCard", 250, 122, time="0:02" if mode != "before" else "0:00"))}
+{place(16, 447 if workout else 430, imp("UiLapCard", 250, 122 if workout else 172, time="0:02" if mode != "before" else "0:00", **g))}
 {place(976, 288 if workout else 346, imp("UiTrainerCard", 288, 282 if workout else 258, mode="intensity" if workout else "gear", effort=185 if mode != "before" else 0))}
 {place(16, 572 if workout else 605, imp("UiPowerStrip", 1248, 133 if workout else 100, mode="workout" if workout else "free"))}
 {extra}
 </div>''')
 climb = dict(power="152", zone="#3FB36B", sub="76 % FTP · 2.4 W/kg", marker=52, speed="9.1", cadence="90", time="0:00:02", distance="0.00",
-             banner="3.57 km to the top · 156 m to climb · 0:02", grade="4.1 %")
-write("Main.dc.html", ride("Ride — before start", "before", dict(banner="Start pedalling to begin")))
-write("InRide.dc.html", ride("Ride — riding", "riding", climb))
-write("RidePaused.dc.html", ride("Ride — paused", "paused", dict(climb, speed="0.0")))
+             banner="3.57 km to the top · 156 m to climb · 0:02")
+write("Main.dc.html", ride("Ride — before start", "before", dict(banner="Start pedalling to begin"), grade=dict(grade="0", ele="744 m", climbed="0 m")))
+write("InRide.dc.html", ride("Ride — riding", "riding", climb, grade=dict(grade="8.9", ele="159 m", climbed="5 m")))
+write("RidePaused.dc.html", ride("Ride — paused", "paused", dict(climb, speed="0.0", banner="Paused · Start pedalling to resume"), grade=dict(grade="-0.1", ele="718 m", climbed="0 m")))
 write("RideWorkout.dc.html", ride("Ride — workout", "riding", dict(power="71", unit="/ 100 W", sub="36 % FTP · 1.1 W/kg", marker=18, speed="4.1", cadence="90",
     time="0:00:02", distance="0.00", banner="Sweet Spot 3x12 · easy · 9:58 left · target 100 W", next="Next: 12:00 tempo at 180 W"), workout=True))
 settings_body = f'''<div style="height: 400px; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding-right: 8px">{sound_tab}{section("Graphics &amp; display")}{muted("Quality")}
