@@ -20,6 +20,12 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 <a href="https://github.com/florianvazelle/Cyckling/releases/latest"><img alt="Get it on GitHub" src="docs/badges/get-it-on-github.png" height="60" /></a>
 &nbsp;
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/florianvazelle/Cyckling"><img alt="Get it on Obtainium" src="docs/badges/get-it-on-obtainium.png" height="60" /></a>
+<br/>
+<a href="https://snapcraft.io/cyckling"><img alt="Get it from the Snap Store" src="docs/badges/get-it-from-the-snap-store.png" height="60" /></a>
+&nbsp;
+<a href="https://github.com/florianvazelle/Cyckling/releases/latest"><img alt="Download as an AppImage" src="docs/badges/download-as-an-appimage.png" height="60" /></a>
+&nbsp;
+<a href="#install"><img alt="Packaged for NixOS" src="docs/badges/packaged-for-nixos.png" height="60" /></a>
 
 <sub><b>English</b> · Français in the app</sub>
 
@@ -111,6 +117,21 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 Builds for every platform are on the [releases page](https://github.com/florianvazelle/Cyckling/releases/latest).
 On Android, the Obtainium badge above adds Cyckling to
 [Obtainium](https://obtainium.imranr.dev/), which then keeps it updated.
+
+On Linux, pick one:
+
+```sh
+# Snap: from the release's .snap file. Bluetooth access must be connected once.
+sudo snap install --dangerous cyckling_*_amd64.snap
+sudo snap connect cyckling:bluez
+
+# AppImage: one file, nothing to install
+chmod +x Cyckling-*-x86_64.AppImage
+./Cyckling-*-x86_64.AppImage
+
+# Nix (builds from source)
+nix run github:florianvazelle/Cyckling
+```
 
 ## Platforms
 

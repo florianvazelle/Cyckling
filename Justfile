@@ -49,6 +49,19 @@ export preset="Linux": import
 # Export every preset
 export-all: (export "Web") (export "Linux") (export "Windows") (export "macOS") (export "Android")
 
+# AppImage from the Linux export (run `just export Linux` first); on NixOS the tool runs through appimage-run
+appimage:
+    {{ if path_exists("/etc/NIXOS") == "true" { "nix-shell -p appimage-run --run 'APPIMAGE_RUNNER=appimage-run packaging/appimage/build.sh build/linux build'" } else { "packaging/appimage/build.sh build/linux build" } }}
+
+# Snap from the Linux export (run `just export Linux` first); needs snapcraft with LXD or Multipass
+snap:
+    packaging/snap/stage.sh build/linux
+    cd packaging && snapcraft pack
+
+# Nix package from source (result/bin/cyckling); `nix run .` builds and starts it
+nix-build:
+    nix build .#default -L
+
 # Paint the world textures: scenery atlas, terrain layers, asphalt and noise (wipes the atlas's impostor cells)
 textures:
     blender --background --factory-startup --python tools/make_textures.py -- assets/textures
