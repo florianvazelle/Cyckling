@@ -172,3 +172,18 @@ static func trainer_command(sent: Dictionary, mode: String, road_grade: float) -
 	match kind:
 		"erg": return line + "\nsent ERG %d W" % value
 		_: return line + "\nsent grade %.2f %%" % value
+
+
+## Grade readout mode, from the grade as shown (0.1 %): "up" (▲), "down" (▼) or "flat" (no arrow).
+static func grade_mode(grade: float) -> String:
+	var shown := snappedf(grade, 0.1)
+	return "up" if shown > 0.0 else "down" if shown < 0.0 else "flat"
+
+
+## Grade readout text colour: blue downhill, then the climb profile's green, yellow and orange, and the theme's
+## error red from 9 % (the zone red is under 4.5:1 on the HUD panel).
+static func grade_text_colour(grade: float) -> Color:
+	var zones := WorkoutGraph.ZONES
+	if grade < -1.0:
+		return zones[1][1]
+	return zones[2][1] if grade < 3.0 else zones[3][1] if grade < 6.0 else zones[4][1] if grade < 9.0 else UI.C.error

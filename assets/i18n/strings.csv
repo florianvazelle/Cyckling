@@ -147,7 +147,7 @@ on feel,au ressenti
 target %d W,cible %d W
 Workout complete.,Séance terminée.
 Route complete.,Parcours terminé.
-%s · %s done · %d m,%s · %s parcourus · %d m
+%s · %s done,%s · %s parcourus
  %d of %d, %d sur %d
 Next: %s %s at %d W,Suivant : %s %s à %d W
 Last block,Dernier bloc

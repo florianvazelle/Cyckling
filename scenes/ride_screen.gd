@@ -56,7 +56,7 @@ var _on_feel: Label
 var _banner: Label
 var _banner_next: Label  # the workout's next block, under the current one
 var _block_bar: ProgressBar  # how much of the workout block has passed, in its zone colour
-var _grade: Label  # the route's gradient beside its profile
+var _grade: GradeReadout  # in the lap card, for free and route rides; workouts have none
 var _banner_panel: Control
 var _banner_row: Control  # small windows: the banner's own card under the top row
 var _banner_slot: Control  # large windows: the banner's place in the metrics card, under the numbers
@@ -107,7 +107,7 @@ var _view_holder: Container  # Camera, Settings and "?": bare at the top right i
 var _bottom_row: HBoxContainer
 var _strip: Control
 var _message_box: Control
-var _banner_column: VBoxContainer  # route banner, compact: the text above a thinner profile, beside the grade
+var _banner_column: VBoxContainer  # route banner, compact: the text above a thinner profile
 var _swallow_until := 0  # msec: the press that revealed the controls must not also press one (touch sends two events)
 var _settings: UI.Modal  # sound and graphics, open over the ride (open_settings)
 var _settings_paused := false  # the ride was paused by opening them, so closing them resumes it
@@ -163,9 +163,6 @@ func _ready() -> void:
 		_banner_panel.add_child(_block_bar)
 	if _route:
 		var profile_row := UI.row(_banner_panel, 12)
-		_grade = UI.label(profile_row, "", "MetricLabel")
-		_grade.custom_minimum_size.x = 110  # "-12.5 %" without the profile jumping as the grade changes
-		_grade.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_banner_column = VBoxContainer.new()
 		_banner_column.size_flags_vertical = SIZE_SHRINK_CENTER
 		profile_row.add_child(_banner_column)
@@ -212,6 +209,9 @@ func _ready() -> void:
 		_route_map = RouteMap.new()
 		_route_map.route = _route
 		lap_row.add_child(_route_map)
+	if _workout.is_empty():  # free and route rides; a workout's lap card keeps to the laps
+		_grade = GradeReadout.new()
+		lap.add_child(_grade)
 	var message_box := CenterContainer.new()
 	message_box.size_flags_horizontal = SIZE_EXPAND_FILL
 	message_box.mouse_filter = MOUSE_FILTER_IGNORE
@@ -460,6 +460,8 @@ func _fit() -> void:
 		_relayout(compact)
 	_status_row.visible = Trainer.trainer == null  # a connected trainer is named in the F3 debug view
 	_lap_best.visible = not compact
+	if _grade:
+		_grade.set_compact(compact)
 	_lap_time.visible = not compact
 	_banner.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if compact else TextServer.OVERRUN_NO_TRIMMING
 	for line in [_banner, _banner_next]:  # large: wraps at the numbers' width rather than widening the metrics card
@@ -724,13 +726,18 @@ func _block_changed() -> void:
 
 
 ## Free ride: the world reports progress each frame.
-func update_route(text: String, distance: float, grade: float) -> void:
+func update_route(text: String, distance: float) -> void:
 	if _prompt() == "" and not _climbing:
 		_banner.text = text
-	_grade.text = "%.1f %%" % grade
 	_route_profile.distance = distance
 	_route_left.text = tr("%s left") % Profile.format_distance(_route.distance - distance)
 	_route_map.distance = distance
+
+
+## Free ride: the road's grade, altitude and metres climbed each frame, on a route or the generated road.
+func update_grade(grade: float, ele: float, climbed: float) -> void:
+	if _grade:
+		_grade.show_grade(grade, ele, climbed)
 
 
 ## Free ride: the climb the rider is on ({start, end, gain}), shown in the route banner, or {} for the route again.
