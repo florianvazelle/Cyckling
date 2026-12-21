@@ -12,7 +12,6 @@ const HEART_RATE := "180d"
 const HR_MEASUREMENT := "2a37"
 
 const OP_REQUEST_CONTROL := 0x00
-const OP_RESISTANCE := 0x04
 const OP_TARGET_POWER := 0x05
 const OP_START := 0x07
 const OP_SIMULATION := 0x11
@@ -123,11 +122,6 @@ static func target_power(watts: int) -> PackedByteArray:
 	var b := PackedByteArray([OP_TARGET_POWER, 0, 0])
 	b.encode_s16(1, clampi(watts, 0, 4000))
 	return b
-
-
-## Level in percent. FTMS 1.0 sends UINT8 with 0.1 resolution, so 0-100 % maps to 0.0-10.0.
-static func resistance_level(percent: int) -> PackedByteArray:
-	return PackedByteArray([OP_RESISTANCE, clampi(percent, 0, 100)])
 
 
 static func simulation(grade_pct: float, wind_mps := 0.0, crr := 0.004, cw := 0.51) -> PackedByteArray:

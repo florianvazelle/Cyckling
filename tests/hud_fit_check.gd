@@ -52,6 +52,18 @@ func _check(choice: String, size: Vector2i) -> void:
 		trainer.trainer.values["hr"] = 152
 		await process_frame
 	_measure(hud, "%s at %dx%d, with heart rate" % [choice, size.x, size.y], size)
+	if choice == "workout":  # ERG off: the gear card beside Skip and +1 min
+		hud._erg.button_pressed = false
+		await create_timer(1.2).timeout
+		if not hud._ladder.visible:
+			_fail("workout at %dx%d: ERG off shows the gear" % [size.x, size.y])
+		_measure(hud, "workout at %dx%d, ERG off" % [size.x, size.y], size)
+		hud._erg.button_pressed = true
+	hud._debug_label.get_parent().visible = true  # the F3 debug view
+	for i in 5:
+		await process_frame
+	_measure(hud, "%s at %dx%d, debug view" % [choice, size.x, size.y], size)
+	hud._debug_label.get_parent().visible = false
 	if not UI.is_compact(size):
 		_check_large(hud, "%s at %dx%d, with heart rate" % [choice, size.x, size.y], size)
 		await _check_resize(hud, viewport, "%s from %dx%d" % [choice, size.x, size.y], size)

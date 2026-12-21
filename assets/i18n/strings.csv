@@ -28,7 +28,6 @@ Ambient,Ambiance
 Cues,Signaux
 Rider weight,Poids du cycliste
 FTP,FTP
-Bike weight,Poids du vélo
 Max heart rate,Fréquence cardiaque max
 %s must be a number.,%s : saisissez un nombre.
 %s must be between %.1f and %.1f %s.,%s : la valeur doit être comprise entre %.1f et %.1f %s.
@@ -46,7 +45,7 @@ Not connected,Non connecté
 Connected,Connecté
 Disconnected,Déconnecté
 Disconnect,Déconnecter
-Simulated: the Up/Down keys or − + set your effort,Simulé : les flèches haut/bas ou − + règlent votre effort
+Simulated: the Up/Down keys or − + set your cadence,Simulé : les flèches haut/bas ou − + règlent votre cadence
 ERG and simulation supported,ERG et simulation pris en charge
 "Power only: you shift, the app reads your power","Puissance seule : vous changez de vitesse, l'application lit votre puissance"
 Heart rate,Fréquence cardiaque
@@ -67,7 +66,7 @@ ride controller,commande de guidon
 "Ride controller (Zwift Click, Ride, Play)","Commande de guidon (Zwift Click, Ride, Play)"
 Shift and − + buttons,Changement de vitesse et boutons − +
 Virtual shifting,Vitesses virtuelles
-"For Zwift Cog and other single-speed bikes: on routes, the app holds a virtual gear. Shift with a controller, Page Up/Down or the HUD's gear buttons.","Pour le Zwift Cog et les autres vélos monovitesse : sur les parcours, l'application gère un braquet virtuel. Changez de vitesse avec une commande, Page préc./suiv. ou les boutons de braquet du HUD."
+"For Zwift Cog and other single-speed bikes: whenever ERG is off, the app holds a virtual gear. Shift with a controller, the Up/Down keys or the HUD's gear buttons.","Pour le Zwift Cog et les autres vélos monovitesse : dès que l'ERG est coupé, l'application gère un braquet virtuel. Changez de vitesse avec une commande, les flèches haut/bas ou les boutons de braquet du HUD."
 Gear,Braquet
 %s disconnected.,%s déconnecté.
 No rides yet. Finished rides show up here.,Aucune sortie pour l'instant. Les sorties terminées s'affichent ici.
@@ -138,7 +137,6 @@ Skip,Passer
 +1 min,+1 min
 Speed,Vitesse
 Cadence,Cadence
-Level,Niveau
 Start pedalling to begin,Pédalez pour commencer
 Paused · Start pedalling to resume,En pause · Pédalez pour reprendre
 Your power meter went quiet,Votre capteur de puissance ne répond plus
@@ -308,7 +306,7 @@ Power only,Puissance seule
 Not supported,Non compatible
 "Bluetooth FTMS: ERG, level and simulation should all work.","Bluetooth FTMS : ERG, niveau et simulation devraient tous fonctionner."
 Bluetooth FTMS once its firmware is up to date in the maker's app.,Bluetooth FTMS une fois son firmware à jour dans l'application du fabricant.
-"Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting.","Bluetooth FTMS. Pour le Zwift Cog, activez les vitesses virtuelles."
+"Bluetooth FTMS. Virtual shifting is on by default for the Zwift Cog.","Bluetooth FTMS. Les vitesses virtuelles sont activées par défaut pour le Zwift Cog."
 Reads power and cadence over Bluetooth; you set the resistance yourself.,Lit la puissance et la cadence en Bluetooth ; vous réglez la résistance vous-même.
 Sends power over Bluetooth but can't be controlled: you set the resistance yourself.,Envoie la puissance en Bluetooth mais ne peut pas être piloté : vous réglez la résistance vous-même.
 No electronics. Add a Bluetooth power meter to ride with power.,Aucune électronique. Ajoutez un capteur de puissance Bluetooth pour rouler avec la puissance.
@@ -521,3 +519,9 @@ Loading scenery,Chargement du décor
 Getting the riders ready,Préparation des cyclistes
 Building the road,Construction de la route
 Almost there,Presque prêt
+Show or hide the debug view,Afficher ou masquer la vue de débogage
+Virtual shifting on,Vitesses virtuelles activées
+Virtual shifting off: %s,Vitesses virtuelles désactivées : %s
+no controllable trainer,aucun home trainer pilotable
+ERG on,ERG activé
+switch off,interrupteur coupé

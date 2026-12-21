@@ -67,7 +67,7 @@ static func _zwo(bytes: PackedByteArray, result: Dictionary) -> void:
 				for i in clampi(int(a.call("Repeat", 1.0)), 1, 100):
 					out.append(_block(a.call("OnDuration", 0.0), on, on))
 					out.append(_block(a.call("OffDuration", 0.0), off, off))
-			"freeride": out.append(_block(duration, 50.0, 50.0))
+			"freeride": out.append(_block(duration, 50.0, 50.0).merged({"free": true}))  # counts as 50 % in graph and TSS
 			"maxeffort": out.append(_block(duration, 150.0, 150.0))
 			_:
 				if xml.has_attribute("Duration"):

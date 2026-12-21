@@ -138,6 +138,7 @@ static func theme() -> Theme:
 	_buttons(t, "OptionButton", C.raised, C.text)
 	_buttons(t, "CheckButton", Color(C.raised, 0.0), C.text)
 	t.set_stylebox("hover", "CheckButton", box(Color(C.raised, 0.6)))
+	t.set_stylebox("hover_pressed", "CheckButton", box(Color(C.raised, 0.6)))  # a switch that is on hovers like one that is off
 	t.set_icon("checked", "CheckButton", load("res://assets/ui/switch-on.svg"))
 	t.set_icon("unchecked", "CheckButton", load("res://assets/ui/switch-off.svg"))
 	t.set_icon("checked_disabled", "CheckButton", load("res://assets/ui/switch-on.svg"))
@@ -242,6 +243,7 @@ static func _buttons(t: Theme, type: String, fill: Color, ink: Color, skew := 0.
 	t.set_stylebox("normal", type, box(fill, NONE, radius, 11, skew))
 	t.set_stylebox("hover", type, box(fill, NONE, radius, 11, skew))  # the hover glow is a tween, see _feedback()
 	t.set_stylebox("pressed", type, box(fill.darkened(0.15), NONE, radius, 11, skew))
+	t.set_stylebox("hover_pressed", type, box(fill.darkened(0.15), NONE, radius, 11, skew))  # else Godot's default, smaller margins
 	t.set_stylebox("disabled", type, box(Color(fill, 0.35), NONE, radius, 11, skew))
 	t.set_stylebox("focus", type, _outline(radius, skew))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:

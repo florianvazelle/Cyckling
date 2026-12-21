@@ -19,7 +19,7 @@ func test_initials(t) -> void:
 
 func test_defaults(t) -> void:
 	var p := _fresh(t)
-	t.check(p.data.weight_kg == 75.0 and p.data.ftp_w == 200 and p.data.bike_kg == 9.0, "default values")
+	t.check(p.data.weight_kg == 75.0 and p.data.ftp_w == 200 and not p.data.has("bike_kg"), "default values, no bike weight")
 	t.check(p.data.max_hr == null and p.data.units == "metric", "max HR unset, metric")
 	t.check(p.reset_message == "", "no reset message on first launch")
 	p.free()
@@ -84,9 +84,9 @@ func test_language_setting(t) -> void:
 
 func test_profile_without_language(t) -> void:
 	var p := _fresh(t)
-	JsonFile.write(p.path, {"ftp_w": 250, "units": "imperial"})
+	JsonFile.write(p.path, {"ftp_w": 250, "units": "imperial", "bike_kg": 12.0})
 	p.load_profile()
-	t.check(p.data.ftp_w == 250 and p.data.units == "imperial", "other values kept")
+	t.check(p.data.ftp_w == 250 and p.data.units == "imperial", "other values kept, an old bike weight ignored")
 	t.check(p.data.language == "auto", "language is automatic")
 	p.free()
 
@@ -186,7 +186,7 @@ func test_new_rider_values(t) -> void:
 		p.load_profiles()
 		t.check(p.add_profile("Ben", 2, {"ftp_w": 1000}) != "" and p.profiles.size() == 1, "a refused FTP creates nothing")
 		t.check(p.add_profile("Ben", 2, {"ftp_w": 231.6, "weight_kg": 64.0}) == "", "added with values")
-		t.check(p.data.ftp_w == 232 and p.data.weight_kg == 64.0 and p.data.bike_kg == 9.0, "values set, the rest default")
+		t.check(p.data.ftp_w == 232 and p.data.weight_kg == 64.0 and p.data.max_hr == null, "values set, the rest default")
 		t.check(p.colour_of(1) == 2 and p.colour_of(0) == 0, "chosen colour kept, older profile by its place")
 		t.check(p.value_of("", "ftp_w") == 200 and p.value_of(p.active_id, "ftp_w") == 232, "FTP read without switching"))
 

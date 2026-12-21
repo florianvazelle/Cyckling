@@ -244,6 +244,15 @@ func _fill_picker() -> void:
 func _riding(card: VBoxContainer, trainer, held: bool) -> void:
 	_slider(card, "Grade difficulty", "How much of a road's gradient the trainer makes you feel on routes.", 0, 100, 5,
 		Trainer.grade_difficulty * 100.0, func(v): return "%d %%" % v, func(v): Trainer.set_grade_difficulty(v / 100.0))
+	if Trainer.controllable():  # the switch needs a trainer that takes commands; a Zwift Cog can't be detected
+		_shifting(card)
+	_trainer_details(card, trainer, held)
+	var supported := UI.list_row(card, "Supported trainers", "", UI.go.bind(get_tree(), "supported_trainers"), false, "list")
+	UI.icon(supported.get_child(0), "chevron", UI.C.muted, 20)
+
+
+## The Virtual shifting switch, on by default.
+func _shifting(card: VBoxContainer) -> void:
 	var block := UI.setting_block(card)
 	var line := UI.row(block, 8)
 	var title := UI.label(line, "Virtual shifting")
@@ -254,10 +263,7 @@ func _riding(card: VBoxContainer, trainer, held: bool) -> void:
 	shifting.toggled.connect(Trainer.set_virtual_shifting)
 	line.add_child(shifting)
 	UI._menu_focus(shifting)
-	UI.label(block, "For Zwift Cog and other single-speed bikes: on routes, the app holds a virtual gear. Shift with a controller, Page Up/Down or the HUD's gear buttons.", "MutedLabel").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_trainer_details(card, trainer, held)
-	var supported := UI.list_row(card, "Supported trainers", "", UI.go.bind(get_tree(), "supported_trainers"), false, "list")
-	UI.icon(supported.get_child(0), "chevron", UI.C.muted, 20)
+	UI.label(block, "For Zwift Cog and other single-speed bikes: whenever ERG is off, the app holds a virtual gear. Shift with a controller, the Up/Down keys or the HUD's gear buttons.", "MutedLabel").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 ## A slider setting in its own block: its name, the slider and the value on one line, then a hint. text_of turns
@@ -355,6 +361,6 @@ func _mass_text(kg: float) -> String:
 
 static func capability(device) -> String:
 	if device is SimulatedTrainer:
-		return "Simulated: the Up/Down keys or − + set your effort"
+		return "Simulated: the Up/Down keys or − + set your cadence"
 	return {"controllable trainer": "ERG and simulation supported", "power only": "Power only: you shift, the app reads your power",
 		"heart rate": "Heart rate", "ride controller": "Shift and − + buttons"}.get(device.kind_label(), device.kind_label())

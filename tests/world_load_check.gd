@@ -59,6 +59,9 @@ func _check_stages(recorder: RideRecorder, trainer: TrainerService) -> void:
 	await process_frame
 	if trainer.road_grade == SENTINEL_GRADE:
 		_fail("no grade sent once loaded")
+	var weight: float = root.get_node("Profile").data.weight_kg
+	if not is_equal_approx(trainer.rider_mass_kg, weight + BikeCatalog.weight(RiderLook.load_look().bike)):
+		_fail("mass %.1f kg is not the rider weight %.1f kg plus the chosen bike" % [trainer.rider_mass_kg, weight])
 	for i in 10:
 		await process_frame
 	if recorder.state != RideRecorder.State.RECORDING:

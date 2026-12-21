@@ -38,6 +38,13 @@ func test_records_are_checked(t) -> void:
 	t.check(BikeCatalog.errors(missing).any(func(e): return e.contains("no licence")), "a missing licence names the field")
 
 
+func test_bike_weight(t) -> void:
+	t.check(BikeCatalog.weight(BikeCatalog.GENERIC) == 9.0, "the generic bike weighs 9 kg")
+	t.check(BikeCatalog.weight_of({"weight_kg": 7.2}) == 7.2, "a valid weight is used")
+	t.check(BikeCatalog.weight_of({}) == 9.0, "missing weight: 9 kg")
+	t.check(BikeCatalog.weight_of({"weight_kg": 45}) == 9.0 and BikeCatalog.weight_of({"weight_kg": "8"}) == 9.0, "out of range or not a number: 9 kg")
+
+
 func test_generic_bike(t) -> void:
 	t.check(BikeCatalog.list()[0].id == BikeCatalog.GENERIC, "the generic bike comes first")
 	var bike := BikeCatalog.load_bike(BikeCatalog.GENERIC)

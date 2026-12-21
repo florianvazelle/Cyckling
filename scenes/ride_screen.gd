@@ -28,8 +28,8 @@ var _tile_ink: Control  # the tile's text, dark or light by the fill
 var _tile_fill := Color.TRANSPARENT  # the fill the tile last moved to; it tweens only when this changes
 var _gauge: ZoneGauge
 var _trainer_name: Label  # the trainer card's first line: the trainer and its state
-var _status_row: Control  # that line; small windows move it to the controls card and show it only with no trainer
-var _effort_value: Label  # the simulated rider's effort, in watts
+var _status_row: Control  # that line, shown only with no trainer; small windows move it to the controls card
+var _effort_value: Label  # the simulated rider's cadence, in rpm
 # controls
 var _reconnect: Button
 var _pause: Button
@@ -96,7 +96,7 @@ var _idle_s := 0.0
 var _layout_compact := false
 var _page: VBoxContainer
 var _overlay: VBoxContainer
-var _debug_label: Label  # debug builds only: what the trainer was last told
+var _debug_label: Label  # the F3 debug view: virtual shifting, what the trainer was last told, which trainer
 var _overlay_top: Control  # spacers that keep the floating controls below the top row and the message above the bottom
 var _overlay_bottom: Control
 var _controls_holder: Container
@@ -123,8 +123,7 @@ func _ready() -> void:
 		elif not Trainer.backend.picks_device and noted == Trainer.remembered.get("trainer", {}).get("id"):
 			Trainer.scan("trainer")  # the remembered trainer connects as soon as it is found
 	if Demo.active and Trainer.trainer is SimulatedTrainer:  # pedals on its own, so the ride starts by itself
-		Trainer.trainer.effort = roundi(Demo.EFFORT_FTP * Profile.data.ftp_w)
-		Trainer.trainer._update()
+		Demo.start_rider(Trainer, Profile.data.ftp_w)
 	Audio.play_music("ride")
 	UI.apply_to(get_tree())
 	theme = UI.theme()  # in a free ride this HUD sits in a CanvasLayer, which the window theme doesn't reach
@@ -238,8 +237,7 @@ func _ready() -> void:
 		strip.add_child(_power_strip)
 	_build_floating()
 	_build_overlays()
-	if OS.is_debug_build():
-		_build_debug()
+	_build_debug()
 	if restoring:
 		var done: Array = Recorder.ride.get("samples", {}).get("distance", [])
 		_cookies = RideRewards.count(done.back() if done and done.back() != null else 0.0)
@@ -335,16 +333,19 @@ func _build_trainer(parent: Control) -> void:
 	_trainer_name = UI.label(_status_row, "", "MutedLabel")
 	_trainer_name.size_flags_vertical = SIZE_SHRINK_CENTER
 	_reconnect = UI.primary_button(_status_row, "Reconnect", Trainer.scan.bind("trainer"))
-	if not _workout and _route == null and Trainer.trainer and Trainer.trainer.controllable:
+	if _workout and Trainer.trainer and Trainer.trainer.controllable:
 		_erg = CheckButton.new()
 		_erg.text = "ERG"
 		_erg.focus_mode = FOCUS_NONE
-		_erg.button_pressed = Trainer.mode == TrainerService.Mode.ERG
-		_erg.toggled.connect(func(on): Trainer.set_mode(TrainerService.Mode.ERG if on else TrainerService.Mode.SIMULATION))  # off: the road's hills set the resistance
+		_erg.button_pressed = true  # every workout starts in ERG
+		_erg.toggled.connect(func(on):  # off: the road grade and gears set the resistance
+			if _player:
+				_player.set_erg(on))
 		_trainer_head.add_child(_erg)
 	_pair_row = VBoxContainer.new()
 	_trainer_stack.add_child(_pair_row)
-	_pair_row.add_child(HSeparator.new())
+	if _erg:
+		_pair_row.add_child(HSeparator.new())  # under the ERG switch, the only head line a connected trainer shows
 	_pair_caption = UI.label(_pair_row, "")
 	var line := UI.row(_pair_row, 8)
 	_pair_value = UI.label(line, "", "FocalLabel")
@@ -385,11 +386,11 @@ func _build_trainer(parent: Control) -> void:
 	var reading := UI.row(_effort_row, 4)
 	reading.size_flags_vertical = SIZE_SHRINK_CENTER
 	_effort_value = UI.label(reading, "", "HudLineLabel")
-	var watts := UI.label(reading, "W", "MutedLabel")
-	watts.size_flags_vertical = SIZE_SHRINK_END
-	UI.align_unit.call_deferred(_effort_value, watts)
-	UI.square_button(_effort_row, "−", _effort.bind(-10))
-	UI.square_button(_effort_row, "+", _effort.bind(10))
+	var rpm := UI.label(reading, "rpm", "MutedLabel")
+	rpm.size_flags_vertical = SIZE_SHRINK_END
+	UI.align_unit.call_deferred(_effort_value, rpm)
+	UI.square_button(_effort_row, "−", _effort.bind(-SimulatedTrainer.EFFORT_STEP))
+	UI.square_button(_effort_row, "+", _effort.bind(SimulatedTrainer.EFFORT_STEP))
 
 
 ## A bar per virtual gear, taller as the gears get harder: the gears below the one in use lit, that one white.
@@ -462,7 +463,7 @@ func _fit() -> void:
 				UI.align_unit(cell.value, cell.unit)
 	if compact != _layout_compact:
 		_relayout(compact)
-	_status_row.visible = not compact or Trainer.trainer == null
+	_status_row.visible = Trainer.trainer == null  # a connected trainer is named in the F3 debug view
 	_lap_best.visible = not compact
 	_lap_time.visible = not compact
 	_banner.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if compact else TextServer.OVERRUN_NO_TRIMMING
@@ -601,8 +602,10 @@ func _set_controls_hidden(hidden: bool) -> void:
 
 func _process(_delta: float) -> void:
 	var v := Trainer.live_values()
-	if _debug_label:
-		_debug_label.text = HudFormat.trainer_command(Trainer._last_sent, Trainer.Mode.keys()[Trainer.mode], Trainer.road_grade)
+	if _debug_label.is_visible_in_tree():
+		_debug_label.text = HudFormat.shifting_line(Trainer.gears_off_reason(), Trainer.gear) + "\n" \
+			+ HudFormat.trainer_command(Trainer._last_sent, Trainer.Mode.keys()[Trainer.mode], Trainer.road_grade) \
+			+ "\n" + _trainer_name.text
 	if Recorder.state == RideRecorder.State.IDLE and RideRecorder.is_pedalling(v) and _settings == null:
 		_on_start()
 	var s: Dictionary = Recorder.ride.get("samples", {})
@@ -629,8 +632,7 @@ func _process(_delta: float) -> void:
 	_distance.unit.text = distance_text[1]
 	var kind := _trainer_kind()
 	_pair_row.visible = kind != ""
-	var parts := HudFormat.adjust_parts(kind, {"gear": Trainer.gear, "intensity": _player.offset if _player else 0.0,
-		"erg": Trainer.erg_watts, "level": Trainer.level}.get(kind, 0))
+	var parts := HudFormat.adjust_parts(kind, {"gear": Trainer.gear, "intensity": _player.offset if _player else 0.0}.get(kind, 0))
 	_pair_caption.text = parts[0]
 	_pair_value.text = parts[1]
 	_pair_unit.text = parts[2]
@@ -846,18 +848,10 @@ func _exit_tree() -> void:
 	WorkoutLibrary.selected = {}  # the next ride from the menu is a free ride
 
 
-func _effort(watts: int) -> void:
+func _effort(rpm: int) -> void:
 	var sim := Trainer.trainer as SimulatedTrainer
 	if sim:
-		sim.effort = clampi(sim.effort + watts, 0, 2000)
-		sim._update()
-
-
-func _adjust(direction: int) -> void:
-	if Trainer.mode == TrainerService.Mode.ERG:
-		Trainer.set_erg(Trainer.erg_watts + 10 * direction)
-	else:
-		Trainer.set_level(Trainer.level + 5 * direction)
+		sim.add_effort(rpm)
 
 
 ## A controller button: harder or easier by the same rule as the keys (RideKeys.target).
@@ -868,18 +862,16 @@ func _on_control(action: String) -> void:
 
 ## The trainer-side setting the HUD's labelled pair changes now, or "".
 func _trainer_kind() -> String:
-	return RideKeys.target(Trainer, not _workout.is_empty(), _erg != null, false)
+	return RideKeys.target(Trainer, not _workout.is_empty(), false)
 
 
-## The labelled − + pair: a gear, the workout intensity, or the ERG target or resistance level.
+## The labelled − + pair: a gear or the workout intensity.
 func _trainer_side(direction: int) -> void:
 	match _trainer_kind():
 		"gear":
 			Trainer.shift(direction)
 		"intensity":
 			_set_offset(0.05 * direction)
-		"erg", "level":
-			_adjust(direction)
 
 
 func _on_trainer_side(action: String) -> void:
@@ -911,6 +903,8 @@ func _input(event: InputEvent) -> void:
 	_reveal()
 	if action == "help":
 		_toggle_keys()
+	elif action == "debug":
+		_debug_label.get_parent().visible = not _debug_label.get_parent().visible
 	elif action == "camera":
 		camera_pressed.emit()
 	elif action == "pause":
@@ -924,9 +918,11 @@ func _input(event: InputEvent) -> void:
 
 
 ## The key list and the low frame rate offer, centred over the HUD and hidden until needed.
-## Debug builds: a small card at the left edge with the last resistance command sent to the trainer.
+## The debug view (F3, every build): a small card at the left edge with the virtual shifting state, the
+## last command sent to the trainer and the trainer in use, hidden at the start of each ride.
 func _build_debug() -> void:
 	var panel := PanelContainer.new()
+	panel.visible = false
 	panel.theme_type_variation = "HudPanel"
 	panel.mouse_filter = MOUSE_FILTER_IGNORE
 	panel.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT, PRESET_MODE_MINSIZE, 16)
@@ -947,6 +943,8 @@ func _build_overlays() -> void:
 	_keys_card = UI.card(stack)
 	UI.section(_keys_card, "Keys")
 	for entry in RideKeys.KEYS:
+		if entry.get("hidden", false):
+			continue
 		var line := UI.row(_keys_card, 4)
 		for key in RideKeys.key_names(entry):
 			UI.keycap(line, key)
@@ -1016,7 +1014,7 @@ func _on_tick() -> void:
 func _update_buttons() -> void:
 	var idle := Recorder.state == RideRecorder.State.IDLE
 	_reconnect.visible = Trainer.trainer == null
-	_status_row.visible = not _compact or Trainer.trainer == null
+	_status_row.visible = Trainer.trainer == null
 	var remembered: String = Trainer.remembered.get("trainer", {}).get("name", "")
 	if Trainer.trainer is SimulatedTrainer:
 		_trainer_name.text = tr(Trainer.trainer.display_name)

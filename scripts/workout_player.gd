@@ -18,6 +18,8 @@ var elapsed := 0  # workout seconds, excluding pauses
 var index := 0
 var done := false
 var ends_on_failure := false
+## The workout's ERG switch: on at the start of every workout; off, the road grade and virtual gears drive the trainer.
+var erg := true
 var _under := 0  # recorded seconds in a row under FAIL_RATIO of the step target
 var trainer: TrainerService
 var recorder: RideRecorder
@@ -87,8 +89,14 @@ func current_target() -> int:
 	return target_watts(current(), elapsed - block_start(index))
 
 
+## Ridden on the road grade and gears rather than an ERG target: a free ride block, or a short sprint.
 static func is_on_feel(block: Dictionary) -> bool:
-	return block.duration < ON_FEEL_MAX_SECONDS and maxf(block.from, block.to) > 100.0
+	return block.get("free", false) or (block.duration < ON_FEEL_MAX_SECONDS and maxf(block.from, block.to) > 100.0)
+
+
+func set_erg(on: bool) -> void:
+	erg = on
+	_apply()
 
 
 func skip() -> void:
@@ -131,9 +139,9 @@ func _advance() -> void:
 func _apply() -> void:
 	if done:
 		return
-	if is_on_feel(current()):
-		if trainer.mode != TrainerService.Mode.LEVEL:
-			trainer.set_mode(TrainerService.Mode.LEVEL)
+	if not erg or is_on_feel(current()):
+		if trainer.mode != TrainerService.Mode.SIMULATION:
+			trainer.set_mode(TrainerService.Mode.SIMULATION)
 		return
 	var target := current_target()
 	if trainer.mode != TrainerService.Mode.ERG:

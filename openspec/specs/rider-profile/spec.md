@@ -6,12 +6,13 @@ Holds the single local rider profile (body weight, FTP, heart rate and bike data
 
 ## Requirements
 
+
 ### Requirement: Local profiles with defaults
-The system SHALL keep between 1 and 5 rider profiles on the device, with exactly one active at a time. On first launch one profile named "Rider" SHALL exist with defaults: rider weight 75 kg, FTP 200 W, bike weight 9 kg, max heart rate unset, metric units, automatic language. A newly added profile SHALL start with the same defaults.
+The system SHALL keep between 1 and 5 rider profiles on the device, with exactly one active at a time. On first launch one profile named "Rider" SHALL exist with defaults: rider weight 75 kg, FTP 200 W, max heart rate unset, metric units, automatic language. A newly added profile SHALL start with the same defaults.
 
 #### Scenario: First launch
 - **WHEN** the app starts with no saved profile
-- **THEN** one profile named "Rider" exists and the profile screen shows rider weight 75 kg, FTP 200 W, bike weight 9 kg, empty max heart rate, metric units and automatic language
+- **THEN** one profile named "Rider" exists and the profile screen shows rider weight 75 kg, FTP 200 W, empty max heart rate, metric units and automatic language, and no bike weight field
 
 #### Scenario: No account required
 - **WHEN** the user opens any screen of the app
@@ -20,6 +21,10 @@ The system SHALL keep between 1 and 5 rider profiles on the device, with exactly
 #### Scenario: Profile saved before the language setting existed
 - **WHEN** the app loads a saved profile that has no language value
 - **THEN** the other saved values are kept and the language is automatic
+
+#### Scenario: Profile saved with a bike weight
+- **WHEN** the app loads a saved profile that holds a bike weight of 12 kg
+- **THEN** the other saved values are kept and rides use the chosen bike's weight, not 12 kg
 
 #### Scenario: Upgrade from a single-profile version
 - **GIVEN** an install with a saved profile, rides, climb bests and workout favourites from before profiles existed
@@ -32,7 +37,7 @@ The system SHALL keep between 1 and 5 rider profiles on the device, with exactly
 - **THEN** the new profile shows FTP 200 W, weight 75 kg and no rides
 
 ### Requirement: Profile field validation
-The system SHALL reject out-of-range values and keep the last valid value: rider weight 30–200 kg, FTP 50–600 W, bike weight 3–30 kg, max heart rate 100–230 bpm or unset.
+The system SHALL reject out-of-range values and keep the last valid value: rider weight 30–200 kg, FTP 50–600 W, max heart rate 100–230 bpm or unset.
 
 #### Scenario: Out-of-range FTP
 - **WHEN** the user enters an FTP of 900 W
@@ -63,7 +68,7 @@ The system SHALL store all values in metric units and display weight in kg or lb
 - **THEN** the weight is displayed as 165.3 lb and the stored value is still 75 kg
 
 ### Requirement: Per-profile data
-Each profile SHALL have its own rider fields (weight, FTP, bike weight, max heart rate, units, language, time of day), FTP test reminder, ride history, unfinished-ride recovery, climb bests, workout favourites and imported workouts, sound volumes and mute, and ride-feel settings (grade difficulty, virtual shifting, trainer rider-plus-bike weight, maximum grade). Remembered Bluetooth devices and imported routes SHALL be shared by all profiles.
+Each profile SHALL have its own rider fields (weight, FTP, max heart rate, units, language, time of day), FTP test reminder, ride history, unfinished-ride recovery, climb bests, workout favourites and imported workouts, sound volumes and mute, and ride-feel settings (grade difficulty, virtual shifting, trainer rider-plus-bike weight, maximum grade). Remembered Bluetooth devices and imported routes SHALL be shared by all profiles.
 
 #### Scenario: Separate history
 - **GIVEN** profile "Anna" has 3 saved rides and profile "Ben" has none

@@ -18,6 +18,8 @@ func _initialize() -> void:
 	await _arrows_and_enter()
 	await _click_keeps_no_focus_look()
 	await _recovery_modal()
+	await _ride_modes()
+	await _home_pill()
 	await _rider_button()  # last: it changes scene
 	print("%d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -241,3 +243,64 @@ func _recovery_modal() -> void:
 		DirAccess.remove_absolute(DIR + "/" + file)
 	recorder.current_path = saved_path
 	RideHistory.dir = saved_dir
+
+
+func _ride_hud(choice: String) -> Control:
+	var trainer: TrainerService = root.get_node("Trainer")
+	Demo.prepare(choice, trainer)
+	Demo.active = false  # never start the demo's own recording
+	var view := SubViewport.new()
+	view.size = Vector2i(1280, 720)
+	root.add_child(view)
+	var hud: Control = load("res://scenes/ride_screen.tscn").instantiate()
+	view.add_child(hud)
+	for i in 10:
+		await process_frame
+	return hud
+
+
+## Free rides have no ERG switch; a workout has one, on, and turning it off brings the gear. F3 opens the debug view.
+func _ride_modes() -> void:
+	TranslationServer.set_locale("en")  # the rider's saved language would change the texts checked
+	var recorder: RideRecorder = root.get_node("Recorder")
+	var saved_path := recorder.current_path
+	recorder.current_path = DIR + "/current.jsonl"
+	var hud := await _ride_hud("free")
+	check(hud._erg == null, "a free ride has no ERG switch")
+	var debug: Control = hud._debug_label.get_parent()
+	check(not debug.visible, "the debug view starts hidden")
+	var f3 := InputEventKey.new()
+	f3.keycode = KEY_F3
+	f3.pressed = true
+	hud.get_viewport().push_input(f3)
+	await process_frame
+	await process_frame
+	check(debug.visible and hud._debug_label.text.begins_with("Virtual shifting on"), "F3 shows the debug view: %s" % hud._debug_label.text)
+	hud.get_viewport().push_input(f3.duplicate())
+	await process_frame
+	check(not debug.visible, "F3 again hides it")
+	hud.get_parent().free()
+	hud = await _ride_hud("workout")
+	check(hud._erg != null and hud._erg.button_pressed, "a workout has an ERG switch, on")
+	hud._erg.button_pressed = false
+	await create_timer(1.2).timeout
+	check(hud._pair_caption.text == "Gear" and hud._pair_value.text == "12", "ERG off shows Gear 12/24: %s %s" % [hud._pair_caption.text, hud._pair_value.text])
+	hud.get_parent().free()
+	if recorder.state != RideRecorder.State.IDLE:
+		recorder.finish()
+	recorder.discard_current()
+	recorder.current_path = saved_path
+
+
+## Home's device pill says when virtual shifting is on, and nothing without a controllable trainer.
+func _home_pill() -> void:
+	var trainer: TrainerService = root.get_node("Trainer")
+	trainer.use_simulated()
+	var menu := await _open_menu()
+	check(menu._pill_gear != null and menu._pill_gear.is_visible_in_tree(), "the pill shows the virtual shifting cassette")
+	menu.free()
+	trainer.disconnect_kind("trainer")
+	menu = await _open_menu()
+	check(menu._pill_gear == null, "no trainer, no cassette")
+	menu.free()
+

@@ -105,9 +105,29 @@ func test_sprint_on_feel(t) -> void:
 	var o := _player(t, [{"duration": 60, "from": 60.0, "to": 60.0}, {"duration": 15, "from": 200.0, "to": 200.0}, {"duration": 60, "from": 50.0, "to": 50.0}])
 	var service: TrainerService = o[1]
 	_run(o[2], 60)
-	t.check(service.mode == TrainerService.Mode.LEVEL, "ERG released for the sprint")
+	t.check(service.mode == TrainerService.Mode.SIMULATION and service.gears_active(), "the sprint is ridden on gears")
 	_run(o[2], 15)
 	t.check(service.mode == TrainerService.Mode.ERG and service.erg_watts == 100, "ERG back after the sprint")
+	_free(o)
+
+
+func test_workout_erg_switch(t) -> void:
+	var o := _player(t, [{"duration": 60, "from": 100.0, "to": 100.0}, {"duration": 60, "from": 50.0, "to": 50.0, "free": true},
+		{"duration": 60, "from": 100.0, "to": 100.0}])
+	var player: WorkoutPlayer = o[0]
+	var service: TrainerService = o[1]
+	t.check(player.erg and service.mode == TrainerService.Mode.ERG, "every workout starts in ERG")
+	player.set_erg(false)
+	t.check(service.mode == TrainerService.Mode.SIMULATION and service.gears_active(), "ERG off: grade and gears")
+	t.check(player.current_target() == 200, "the target stays as a guide")
+	player.set_offset(-0.1)
+	player.set_erg(true)
+	t.check(service.mode == TrainerService.Mode.ERG and service.erg_watts == 180, "ERG back on with the -10 % offset")
+	player.set_offset(0.0)
+	_run(o[2], 60)
+	t.check(WorkoutPlayer.is_on_feel(player.current()) and service.mode == TrainerService.Mode.SIMULATION, "free ride block on gears")
+	_run(o[2], 60)
+	t.check(service.mode == TrainerService.Mode.ERG and service.erg_watts == 200, "the next target block restores ERG")
 	_free(o)
 
 
@@ -218,12 +238,15 @@ func test_import_persists_and_deletes(t) -> void:
 	WorkoutLibrary.store_path = DIR + "/workouts.json"
 	JsonFile.write(WorkoutLibrary.store_path, {"favorites": [], "variants": []})  # store from before imports
 	t.check(WorkoutLibrary.entries().size() == WorkoutLibrary.templates().size(), "old store still loads")
-	var blocks := [{"duration": 600, "from": 50.0, "to": 75.0}, {"duration": 300, "from": 90.0, "to": 90.0}]
+	var blocks := [{"duration": 600, "from": 50.0, "to": 75.0}, {"duration": 300, "from": 90.0, "to": 90.0},
+		{"duration": 600, "from": 50.0, "to": 50.0, "free": true}]
 	var id := WorkoutLibrary.save_import("Coach Tuesday", blocks)
 	WorkoutLibrary.set_favorite(id, true)
 	var mine := WorkoutLibrary.entries().filter(func(e): return e.id == id)
 	t.check(mine.size() == 1 and mine[0].source == "import" and WorkoutLibrary.segments(mine[0]) == blocks, "same blocks after reload: %s" % [mine])
-	t.check(mine[0].duration == 900 and mine[0].favorite, "metrics and favourite")
+	t.check(mine[0].duration == 1500 and mine[0].favorite, "metrics and favourite")
+	var plain := WorkoutLibrary.metrics(blocks.map(func(b): return {"duration": b.duration, "from": b.from, "to": b.to}))
+	t.check(mine[0].tss == plain.tss, "a free block counts at 50 % in TSS")
 	WorkoutLibrary.delete_import(id)
 	t.check(WorkoutLibrary.entries().all(func(e): return e.id != id), "deleted")
 	t.check(id not in JsonFile.read(WorkoutLibrary.store_path).favorites, "removed from favourites")

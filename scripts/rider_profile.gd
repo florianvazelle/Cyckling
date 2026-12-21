@@ -5,10 +5,10 @@ extends Node
 
 signal changed
 
-const DEFAULTS := {"weight_kg": 75.0, "ftp_w": 200, "bike_kg": 9.0, "max_hr": null, "units": "metric", "language": "auto",
+const DEFAULTS := {"weight_kg": 75.0, "ftp_w": 200, "max_hr": null, "units": "metric", "language": "auto",
 	"time_of_day": "morning", "reduce_motion": false}
-const RANGES := {"weight_kg": [30.0, 200.0], "ftp_w": [50, 600], "bike_kg": [3.0, 30.0], "max_hr": [100, 230]}
-const LABELS := {"weight_kg": "Rider weight", "ftp_w": "FTP", "bike_kg": "Bike weight", "max_hr": "Max heart rate"}
+const RANGES := {"weight_kg": [30.0, 200.0], "ftp_w": [50, 600], "max_hr": [100, 230]}
+const LABELS := {"weight_kg": "Rider weight", "ftp_w": "FTP", "max_hr": "Max heart rate"}
 const TIMES_OF_DAY := ["morning", "golden", "night"]
 const LB_PER_KG := 2.20462
 const M_PER_MI := 1609.344
@@ -268,7 +268,7 @@ func range_message(key: String) -> String:
 	var low = RANGES[key][0]
 	var high = RANGES[key][1]
 	var unit := {"ftp_w": "W", "max_hr": "bpm"}.get(key, weight_unit()) as String
-	if key in ["weight_kg", "bike_kg"]:
+	if key == "weight_kg":
 		return tr("%s must be between %.1f and %.1f %s.") % [tr(LABELS[key]), weight_to_display(low), weight_to_display(high), unit]
 	return tr("%s must be between %d and %d %s.") % [tr(LABELS[key]), low, high, unit]
 

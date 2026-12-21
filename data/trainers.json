@@ -141,19 +141,19 @@
   "brand": "Zwift",
   "model": "Hub",
   "status": "should_work",
-  "note": "Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting."
+  "note": "Bluetooth FTMS. Virtual shifting is on by default for the Zwift Cog."
  },
  {
   "brand": "Zwift",
   "model": "Hub One",
   "status": "should_work",
-  "note": "Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting."
+  "note": "Bluetooth FTMS. Virtual shifting is on by default for the Zwift Cog."
  },
  {
   "brand": "Zwift",
   "model": "Ride",
   "status": "should_work",
-  "note": "Bluetooth FTMS. For the Zwift Cog, turn on Virtual shifting."
+  "note": "Bluetooth FTMS. Virtual shifting is on by default for the Zwift Cog."
  },
  {
   "brand": "Wattbike",
