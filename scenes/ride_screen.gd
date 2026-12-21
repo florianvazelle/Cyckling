@@ -610,8 +610,13 @@ func _process(_delta: float) -> void:
 	var speed = Recorder.latest.get("speed", v.speed)  # a free ride replaces the trainer's speed with its physics
 	_power.set_value(UI.num(v.power))
 	_colour_tile(v.power)
-	_on_feel.visible = _player != null and not _player.done and WorkoutPlayer.is_on_feel(_player.current())
-	_power.sub.text = tr("Ride by effort") if _on_feel.visible else HudFormat.power_subline(v.power, Profile.data.ftp_w, Profile.data.weight_kg)
+	var free: bool = _player != null and not _player.done and _player.current().get("free", false)
+	var on_feel: bool = _player != null and not _player.done and WorkoutPlayer.is_on_feel(_player.current())  # free blocks too
+	_on_feel.visible = on_feel and not free  # the chip marks short sprints only
+	if _erg and _player:  # a free ride block has no target: ERG shows off and locked, then the rider's choice again
+		_erg.disabled = free
+		_erg.set_pressed_no_signal(_player.erg and not free)
+	_power.sub.text = tr("Ride by effort") if on_feel else HudFormat.power_subline(v.power, Profile.data.ftp_w, Profile.data.weight_kg)
 	var speed_text := Profile.format_speed(speed if speed != null else 0.0).split(" ")
 	_speed.set_value("–" if speed == null else speed_text[0])
 	_speed.unit.text = speed_text[1]
@@ -619,7 +624,7 @@ func _process(_delta: float) -> void:
 	_hr.set_value(UI.num(v.hr))
 	if v.hr != null and not _hr.value.get_parent().get_parent().visible:
 		UI.fade_visible(_hr.value.get_parent().get_parent(), true)  # stays once shown, so a strap dropout doesn't shift the bar
-	_power_target.visible = _player != null and not _player.done and not _on_feel.visible
+	_power_target.visible = _player != null and not _player.done and not on_feel
 	_power.unit.visible = not _power_target.visible  # "176 / 180 W" rather than "176 W / 180 W"
 	if _power_target.visible:
 		_power_target.text = "/ %d W" % _player.current_target()
@@ -698,7 +703,7 @@ func _update_workout_banner() -> void:
 	var block := _player.current()
 	_block_bar.max_value = block.duration
 	_block_bar.value = block.duration - _player.block_time_left()
-	(_block_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = WorkoutGraph.zone_colour((block.from + block.to) / 2.0)
+	(_block_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = WorkoutGraph.block_colour(block)
 
 
 ## Colours the power tile by the zone of watts, cross-fading only when the zone changes; neutral with no power.

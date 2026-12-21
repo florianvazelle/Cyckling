@@ -343,12 +343,12 @@ func _chart(parent: Control, compact: bool) -> WorkoutGraph:
 static func _fill(stats: Array, graph: WorkoutGraph, segments: Array) -> void:
 	var m := WorkoutLibrary.metrics(segments)
 	var peak := 0.0
-	for s in segments:
+	for s in segments.filter(func(s): return not s.get("free", false)):  # a free ride block has no target
 		peak = maxf(peak, maxf(s.from, s.to))
 	stats[0].set_value(RiderProfile.format_duration(m.duration))
 	stats[1].set_value(str(roundi(m.tss)))
 	stats[2].set_value("%.2f" % m.if)
-	stats[3].set_value(str(roundi(peak / 100.0 * graph.ftp)))
+	stats[3].set_value(str(roundi(peak / 100.0 * graph.ftp)) if peak > 0.0 else "–")
 	graph.segments = segments
 
 
@@ -362,7 +362,7 @@ func _update() -> void:
 		var line := UI.row(_blocks, 8)
 		var dots := UI.row(line, 2)
 		dots.size_flags_vertical = SIZE_SHRINK_CENTER
-		for colour in entry.segments.map(func(b): return WorkoutGraph.zone_colour((b.from + b.to) / 2.0)):
+		for colour in entry.segments.map(WorkoutGraph.block_colour):
 			var dot := ColorRect.new()
 			dot.color = colour
 			dot.custom_minimum_size = Vector2(10, 10)

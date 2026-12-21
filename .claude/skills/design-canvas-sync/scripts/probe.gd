@@ -8,7 +8,7 @@ var _what := OS.get_environment("PROBE")
 func _ready() -> void:
 	Profile.data.time_of_day = "morning"  # in memory only
 	match _what:
-		"world_bg", "ride_before", "ride_climb", "ride_flat", "ride_workout", "ride_paused", "ride_settings", "ride_keys":
+		"world_bg", "ride_before", "ride_climb", "ride_flat", "ride_workout", "ride_workout_free", "ride_paused", "ride_settings", "ride_keys":
 			_ride()
 		"report", "report_discard":
 			RideReport.pending = {"ride": _synthetic_ride(), "mode": "after_ride", "note": ""}
@@ -67,6 +67,8 @@ func _ride() -> void:
 	RouteLibrary.selected_id = "chianti"
 	if _what == "ride_workout":
 		WorkoutLibrary.select_template("sweet-spot-3x12")
+	if _what == "ride_workout_free":  # inside a free ride block: skip the warm-up once the ride records
+		WorkoutLibrary.select_template("free-ride-sweet-spot")
 	Trainer.use_simulated()
 	var world: Node = load("res://scenes/free_ride.tscn").instantiate()
 	add_child(world)
@@ -86,6 +88,9 @@ func _ride() -> void:
 	if _what == "world_bg":  # the world alone, the rider pedalling: the menus' background picture
 		for layer in world.find_children("*", "CanvasLayer", false, false):
 			layer.visible = false
+	if _what == "ride_workout_free":
+		await _frames(120)
+		hud._player.skip()
 	if _what == "ride_paused":
 		await _frames(240)
 		Recorder.pause()

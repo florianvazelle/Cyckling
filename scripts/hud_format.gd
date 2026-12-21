@@ -21,22 +21,29 @@ static func mmss(seconds: int) -> String:
 
 
 ## The workout banner's two lines, the block being ridden first:
-## now "Sweet Spot 3x12 · threshold 2 of 3 · 9:58 left · target 180 W" ("on feel" in place of the target),
-## next "Next: 4:00 easy at 110 W" or "Last block". left_s and target_w are the current block's.
+## now "Sweet Spot 3x12 · threshold 2 of 3 · 9:58 left · target 180 W" ("on feel" in place of the target, and no
+## target for a free ride block: "… · free ride · 9:58 left"), next "Next: 4:00 easy at 110 W", "Next: 10:00 free ride"
+## or "Last block". left_s and target_w are the current block's.
 static func workout_banner(name: String, segments: Array, index: int, ftp: int, offset: float, left_s: int,
 		target_w: int) -> Dictionary:
 	var block: Dictionary = segments[index]
-	var same := segments.filter(func(s): return s.from == block.from and s.to == block.to)
-	var nth := segments.slice(0, index + 1).filter(func(s): return s.from == block.from and s.to == block.to).size()
-	var now := "%s · %s" % [name, zone_word((block.from + block.to) / 2.0)]
+	var free: bool = block.get("free", false)
+	var alike := func(s): return s.from == block.from and s.to == block.to and s.get("free", false) == free
+	var same := segments.filter(alike)
+	var nth := segments.slice(0, index + 1).filter(alike).size()
+	var now := "%s · %s" % [name, TranslationServer.translate("free ride") if free else zone_word((block.from + block.to) / 2.0)]
 	if same.size() > 1:
 		now += TranslationServer.translate(" %d of %d") % [nth, same.size()]
-	now += " · " + TranslationServer.translate("%s left") % mmss(left_s) + " · " + (TranslationServer.translate("on feel")
-		if WorkoutPlayer.is_on_feel(block) else TranslationServer.translate("target %d W") % target_w)
+	now += " · " + TranslationServer.translate("%s left") % mmss(left_s)
+	if not free:
+		now += " · " + (TranslationServer.translate("on feel") if WorkoutPlayer.is_on_feel(block)
+			else TranslationServer.translate("target %d W") % target_w)
 	var next := TranslationServer.translate("Last block")
 	if index + 1 < segments.size():
 		var following: Dictionary = segments[index + 1]
 		var pct: float = (following.from + following.to) / 2.0
+		if following.get("free", false):
+			return {"now": now, "next": TranslationServer.translate("Next: %s free ride") % mmss(following.duration)}
 		next = TranslationServer.translate("Next: %s %s at %d W") % [mmss(following.duration), zone_word(pct),
 			roundi(pct / 100.0 * ftp * (1.0 + offset))]
 	return {"now": now, "next": next}
@@ -148,6 +155,8 @@ static func block_lines(segments: Array, ftp: int) -> Array:
 
 
 static func block_text(s: Dictionary, ftp: int) -> String:
+	if s.get("free", false):
+		return TranslationServer.translate("%d:%02d free ride") % [s.duration / 60, s.duration % 60]
 	var from := roundi(s.from / 100.0 * ftp)
 	var to := roundi(s.to / 100.0 * ftp)
 	var watts := "%d W" % from if from == to else TranslationServer.translate("%d to %d W") % [from, to]

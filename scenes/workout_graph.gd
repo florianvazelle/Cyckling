@@ -5,6 +5,8 @@ extends Control
 
 const ZONES := [[56, Color("8a8f98")], [76, Color("3d8fd6")], [91, Color("3fb36b")], [106, Color("e8c547")],
 	[121, Color("ef8a3a")], [150, Color("e0503f")], [INF, Color("9b6bd6")]]
+## A free ride block has no target: UI.C.muted at 55 % over the panel, apart from every zone (recovery grey included).
+const FREE_COLOUR := Color("5d6b85")
 
 var ftp := 200
 ## Small rows (mini charts) skip labels.
@@ -41,8 +43,11 @@ func _draw() -> void:
 	var x := 0.0
 	for s in segments:
 		var w: float = s.duration / float(total) * size.x
-		draw_colored_polygon(PackedVector2Array([Vector2(x, h), Vector2(x, h * (1.0 - s.from / top)),
-			Vector2(x + w, h * (1.0 - s.to / top)), Vector2(x + w, h)]), zone_colour((s.from + s.to) / 2.0))
+		if s.get("free", false):
+			draw_colored_polygon(_wave(x, w, h, top), FREE_COLOUR)
+		else:
+			draw_colored_polygon(PackedVector2Array([Vector2(x, h), Vector2(x, h * (1.0 - s.from / top)),
+				Vector2(x + w, h * (1.0 - s.to / top)), Vector2(x + w, h)]), block_colour(s))
 		x += w
 	if not power.is_empty():
 		var line := PackedVector2Array()
@@ -84,6 +89,22 @@ static func draw_hr(canvas: Control, values: Array, bpm: Vector2i, area: Rect2) 
 	var font := UI.font(UI.TEXT_BOLD_FONT)
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	canvas.draw_string(font, Vector2(canvas.size.x - width - 4, 15), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.C.error)
+
+
+## A free ride block: no target, so its top ripples around 50 % FTP, with the same wavelength on every chart size.
+static func _wave(x: float, w: float, h: float, top: float) -> PackedVector2Array:
+	var points := PackedVector2Array([Vector2(x, h)])
+	var steps := maxi(ceili(w / 2.0), 1)
+	for i in steps + 1:
+		var px := x + w * i / steps
+		points.append(Vector2(px, h * (1.0 - (50.0 + 10.0 * sin(TAU * px / 40.0)) / top)))
+	points.append(Vector2(x + w, h))
+	return points
+
+
+## A block's bar colour: its zone, or FREE_COLOUR for a free ride block.
+static func block_colour(block: Dictionary) -> Color:
+	return FREE_COLOUR if block.get("free", false) else zone_colour((block.from + block.to) / 2.0)
 
 
 static func zone_colour(pct: float) -> Color:

@@ -52,6 +52,18 @@ func test_banner_text(t) -> void:
 	t.check(HudFormat.workout_banner("SS", segments, 3, 250, -0.1, 60, 200).next.contains("at 450 W"), "offset applied to next target")
 
 
+func test_free_ride_block_text(t) -> void:
+	var free := {"duration": 600, "from": 50.0, "to": 50.0, "free": true}
+	var easy := {"duration": 600, "from": 50.0, "to": 50.0}
+	var segments := [easy, free, {"duration": 600, "from": 90.0, "to": 90.0}]
+	var now := HudFormat.workout_banner("FR", segments, 1, 200, 0.0, 598, 100)
+	t.check(now.now == "FR · free ride · 9:58 left", "now in a free block, no target: " + now.now)
+	t.check(HudFormat.workout_banner("FR", segments, 0, 200, 0.0, 60, 100).next == "Next: 10:00 free ride", "next is free")
+	t.check(HudFormat.block_text({"duration": 1200, "from": 50.0, "to": 50.0, "free": true}, 200) == "20:00 free ride",
+		"block list line")
+	t.check(HudFormat.block_text(easy, 200) == "10:00 at 100 W", "an easy 50 % block keeps its watts")
+
+
 func test_lap_times(t) -> void:
 	var laps := HudFormat.lap_times([0, 300, 550], 700)
 	t.check(laps == {"lap": 3, "time": 150, "best": 250}, "lap 3, 2:30 in, best 4:10, got %s" % [laps])

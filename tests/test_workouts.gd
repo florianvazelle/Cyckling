@@ -307,3 +307,35 @@ func test_block_lines_fold_repeats(t) -> void:
 	t.check(lines.size() == 3, "warm-up, one folded set, cool-down: got %d lines" % lines.size())
 	t.check(lines[1].text == "3 × 1:00 at 220 W, 2:00 at 110 W" and lines[1].segments.size() == 2, "set folded: got %s" % lines[1].text)
 	t.check(HudFormat.block_lines([on, off], 200).size() == 2, "no repeat, nothing folded")
+
+
+func test_free_ride_block_in_template(t) -> void:
+	var template := {"id": "free-test", "params": {"free_min": {"default": 20, "min": 10, "max": 60, "step": 5}},
+		"blocks": [{"duration": "free_min * 60", "free": true}, {"duration": 600, "power": 90}]}
+	var segments := WorkoutLibrary.expand(template, {})
+	t.check(segments[0] == {"duration": 1200, "from": 50.0, "to": 50.0, "free": true}, "a free block, as imports: %s" % [segments[0]])
+	t.check(not segments[1].has("free"), "other blocks stay plain")
+	var m := WorkoutLibrary.metrics(segments.slice(0, 1))
+	t.check(is_equal_approx(m.if, 0.5), "a free block counts as 50 %%: IF %.2f" % m.if)
+
+
+func test_free_ride_sweet_spot(t) -> void:
+	var template := WorkoutLibrary.template("free-ride-sweet-spot")
+	var segments := WorkoutLibrary.expand(template, {"free_min": 30})
+	t.check(segments[1].get("free", false) and segments[1].duration == 1800, "a 30 min free ride after the warm-up")
+	t.check(segments.filter(func(s): return s.get("free", false)).size() == 1, "one free ride block")
+	t.check(segments[2].from == 90.0 and segments[2].duration == 600, "then 10 min of sweet spot at 90 %")
+
+
+func test_free_ride_colour_apart(t) -> void:
+	var free := WorkoutGraph.block_colour({"duration": 600, "from": 50.0, "to": 50.0, "free": true})
+	for zone in WorkoutGraph.ZONES:
+		t.check(free != zone[1], "free ride colour differs from zone %s" % zone[1].to_html(false))
+	t.check(WorkoutGraph.block_colour({"duration": 600, "from": 50.0, "to": 50.0}) == WorkoutGraph.ZONES[0][1], "an easy block keeps its zone")
+
+
+func test_free_ride_wave(t) -> void:
+	var points := WorkoutGraph._wave(0.0, 100.0, 100.0, 150.0)
+	var tops := Array(points).slice(1, points.size() - 1).map(func(p): return p.y)
+	t.check(tops.max() - tops.min() > 5.0, "the top ripples: %.1f px" % (tops.max() - tops.min()))
+	t.check(absf((tops.max() + tops.min()) / 2.0 - 100.0 * (1.0 - 50.0 / 150.0)) < 1.0, "around 50 %")
