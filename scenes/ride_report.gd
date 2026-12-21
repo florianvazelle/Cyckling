@@ -45,9 +45,6 @@ func _ready() -> void:
 		var tile := UI.card(numbers)
 		tile.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
 		UI.metric(tile, big[0], big[1], size).set_value(big[2])
-	var cookies := RideRewards.count(s.distance)
-	if cookies >= 1:
-		UI.label(content, tr("1 cookie earned") if cookies == 1 else tr("%d cookies earned") % cookies)
 	var estimate := RideMetrics.ramp_ftp(_ride)
 	if estimate:
 		_ftp_card(UI.card(content), estimate)

@@ -49,7 +49,6 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 - **Climb bests** and an elevation profile with the route map
 - The ride **starts on your first pedal strokes**
 - **Auto-pause** and auto-resume, and **resume after a crash** where you left off
-- A small **reward** for every 5 km
 
 </td>
 <td width="50%" valign="top">

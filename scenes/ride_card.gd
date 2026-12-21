@@ -9,7 +9,7 @@ const MAX_NUMBERS := 4
 ## Number key: [caption, unit].
 const NUMBERS := {"distance": ["Distance", ""], "moving_time": ["Moving time", ""], "avg_power": ["Average power", "W"],
 	"tss": ["Training load", "TSS"], "np": ["Normalized power", "W"], "avg_hr": ["Average heart rate", "bpm"],
-	"avg_cadence": ["Average cadence", "rpm"], "max_power": ["Max power", "W"], "cookies": ["Cookies", ""]}
+	"avg_cadence": ["Average cadence", "rpm"], "max_power": ["Max power", "W"]}
 ## The report's 4 big numbers.
 const DEFAULT := ["distance", "moving_time", "avg_power", "tss"]
 const LOOKS := {"dark": "Dark", "light": "Light", "chart": "Chart"}
@@ -18,8 +18,7 @@ const LIGHT := {"bg": Color("f3ece4"), "text": Color("1c1613"), "muted": Color("
 
 ## The numbers this ride has, in display order.
 static func numbers(ride: Dictionary) -> Array:
-	return NUMBERS.keys().filter(func(key):
-		return RideRewards.count(ride.summary.distance) >= 1 if key == "cookies" else ride.summary.get(key) != null)
+	return NUMBERS.keys().filter(func(key): return ride.summary.get(key) != null)
 
 
 static func default_selection(ride: Dictionary) -> Array:
@@ -43,8 +42,6 @@ static func value(ride: Dictionary, key: String) -> Array:
 			return Array(profile.format_distance(s.distance).split(" "))
 		"moving_time":
 			return [RiderProfile.format_duration(s.moving_time), ""]
-		"cookies":
-			return [str(RideRewards.count(s.distance)), ""]
 	return [UI.num(s[key]), NUMBERS[key][1]]
 
 
