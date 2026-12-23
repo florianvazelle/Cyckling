@@ -1,6 +1,6 @@
 keys,fr
 Back,Retour
-Cyckling,Cyckling
+Roulibrr,Roulibrr
 "Indoor cycling, fully offline.","Vélo d'intérieur, entièrement hors ligne."
 Ride,Rouler
 Workouts,Séances
@@ -368,7 +368,7 @@ First person,Première personne
 Back view,Vue de face
 Helicopter,Hélicoptère
 Try the demo,Essayer la démo
-Install Cyckling as an app: open your browser menu and choose Install.,Installez Cyckling comme une app : ouvrez le menu du navigateur et choisissez Installer.
+Install Roulibrr as an app: open your browser menu and choose Install.,Installez Roulibrr comme une app : ouvrez le menu du navigateur et choisissez Installer.
 "15 minutes on the simulated trainer, pedalling on its own.","15 minutes sur le home trainer simulé, qui pédale tout seul."
 Nothing is saved.,Rien n'est enregistré.
 Start demo,Lancer la démo
@@ -475,7 +475,7 @@ Brown,Brune
 Deep,Foncée
 Generic bike,Vélo générique
 Bikes,Vélos
-Only the generic bike is bundled; it was made for Cyckling.,Seul le vélo générique est fourni ; il a été créé pour Cyckling.
+Only the generic bike is bundled; it was made for Roulibrr.,Seul le vélo générique est fourni ; il a été créé pour Roulibrr.
 Rider and app,Cycliste et appli
 Rider skeleton (human template),Squelette du cycliste (modèle humain)
 Olive,Mate
@@ -553,7 +553,7 @@ Map packs,Cartes
 real terrain,relief réel
 Maps,Cartes
 %s is not a usable map pack.,%s n'est pas une carte utilisable.
-%s needs a newer version of Cyckling.,%s demande une version plus récente de Cyckling.
+%s needs a newer version of Roulibrr.,%s demande une version plus récente de Roulibrr.
 Could not save the map pack: %s,Impossible d'enregistrer la carte : %s
 Imported the map pack %s.,Carte %s importée.
 Its elevation comes from the map pack.,Son altitude vient de la carte.

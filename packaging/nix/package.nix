@@ -1,4 +1,4 @@
-# Cyckling built from source: the NativeBle library, then the Godot "Linux" export
+# Roulibrr built from source: the NativeBle library, then the Godot "Linux" export
 # (godot-overlay's mkGodot), then patched to run on NixOS.
 {
   lib,
@@ -23,8 +23,8 @@
   src = lib.cleanSource ../../.;
   version = lib.head (builtins.match ''.*config/version="([^"]+)".*'' (builtins.readFile ../../project.godot));
 
-  cyckling-ble = rustPlatform.buildRustPackage {
-    pname = "cyckling-ble";
+  roulibrr-ble = rustPlatform.buildRustPackage {
+    pname = "roulibrr-ble";
     inherit version;
     src = ../../native/ble;
     cargoLock.lockFile = ../../native/ble/Cargo.lock;
@@ -34,23 +34,23 @@
   };
 
   exported = mkGodot {
-    pname = "cyckling";
+    pname = "roulibrr";
     inherit version src;
     preset = "Linux";
     # mkGodot copies addons/* from this; give it one empty folder, as cp fails on an empty glob.
     addons = [(runCommand "no-addons" {} "mkdir -p $out/nix-no-addons")];
     preBuildPhase = ''
-      install -m644 ${cyckling-ble}/lib/libcyckling_ble.so bin/libcyckling_ble.so
-      # mkGodot installs a separate cyckling.pck.
+      install -m644 ${roulibrr-ble}/lib/libroulibrr_ble.so bin/libroulibrr_ble.so
+      # mkGodot installs a separate roulibrr.pck.
       sed -i 's|^binary_format/embed_pck=true|binary_format/embed_pck=false|' export_presets.cfg
     '';
     preInstallPhase = ''
-      install -D -m 644 -t $out/share/cyckling ./build/libcyckling_ble.so
+      install -D -m 644 -t $out/share/roulibrr ./build/libroulibrr_ble.so
     '';
   };
 in
   stdenv.mkDerivation {
-    pname = "cyckling";
+    pname = "roulibrr";
     inherit version;
     src = exported;
 
@@ -81,19 +81,19 @@ in
       runHook preInstall
       mkdir -p $out/bin
       cp -r share $out/share
-      # Release templates refuse --main-pack; they load the cyckling.pck beside the binary.
-      makeWrapper $out/share/cyckling/cyckling.x86_64 $out/bin/cyckling
-      install -Dm644 ${../app.cyckling.trainer.desktop} $out/share/applications/app.cyckling.trainer.desktop
-      install -Dm644 ${../app.cyckling.trainer.metainfo.xml} $out/share/metainfo/app.cyckling.trainer.metainfo.xml
-      install -Dm644 ${../cyckling.png} $out/share/icons/hicolor/512x512/apps/app.cyckling.trainer.png
+      # Release templates refuse --main-pack; they load the roulibrr.pck beside the binary.
+      makeWrapper $out/share/roulibrr/roulibrr.x86_64 $out/bin/roulibrr
+      install -Dm644 ${../app.roulibrr.trainer.desktop} $out/share/applications/app.roulibrr.trainer.desktop
+      install -Dm644 ${../app.roulibrr.trainer.metainfo.xml} $out/share/metainfo/app.roulibrr.trainer.metainfo.xml
+      install -Dm644 ${../roulibrr.png} $out/share/icons/hicolor/512x512/apps/app.roulibrr.trainer.png
       runHook postInstall
     '';
 
     meta = {
       description = "Indoor cycling with smart trainers, fully offline";
-      homepage = "https://github.com/florianvazelle/Cyckling";
+      homepage = "https://github.com/florianvazelle/Roulibrr";
       license = lib.licenses.gpl3Only;
-      mainProgram = "cyckling";
+      mainProgram = "roulibrr";
       platforms = ["x86_64-linux"];
     };
   }

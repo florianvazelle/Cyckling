@@ -1,4 +1,4 @@
-//! Builds `.ridepack` map packs (FORMAT.md) from OpenStreetMap and Copernicus GLO-90. The only part of Cyckling
+//! Builds `.ridepack` map packs (FORMAT.md) from OpenStreetMap and Copernicus GLO-90. The only part of Roulibrr
 //! that downloads anything; the game reads the packs offline.
 
 mod heights;

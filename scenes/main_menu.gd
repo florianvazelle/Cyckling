@@ -51,7 +51,7 @@ func _ready() -> void:
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 10)
 	add_child(_menu)
-	_wordmark = UI.label(_menu, "Cyckling", "TitleLabel")
+	_wordmark = UI.label(_menu, "Roulibrr", "TitleLabel")
 	_wordmark.uppercase = true
 	_wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wordmark.add_theme_color_override("font_shadow_color", UI.C.brand_dark)
@@ -168,7 +168,7 @@ func _install_hint() -> void:
 	Graphics.set_value("install_hint_shown", Graphics.settings.install_hint_shown + 1)
 	var hint := UI.row(self, 8)
 	hint.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_MINSIZE, 16)
-	UI.label(hint, "Install Cyckling as an app: open your browser menu and choose Install.", "MutedLabel").size_flags_vertical = SIZE_SHRINK_CENTER
+	UI.label(hint, "Install Roulibrr as an app: open your browser menu and choose Install.", "MutedLabel").size_flags_vertical = SIZE_SHRINK_CENTER
 	UI.square_button(hint, "×", func():
 		Graphics.set_value("install_hint_shown", GraphicsService.INSTALL_HINT_LAUNCHES)
 		hint.queue_free())

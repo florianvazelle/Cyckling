@@ -4,8 +4,8 @@
 # Usage: tools/make_release_keystore.sh [keystore path]   (needs keytool and an authenticated gh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ks=${1:-$HOME/.android/cyckling-release.keystore}
-alias=cyckling
+ks=${1:-$HOME/.android/roulibrr-release.keystore}
+alias=roulibrr
 
 command -v keytool > /dev/null || { echo "keytool not found (nix-shell -p jdk17)"; exit 1; }
 command -v gh > /dev/null || { echo "gh not found (nix-shell -p gh, then gh auth login)"; exit 1; }
@@ -19,7 +19,7 @@ read -rsp "Again: " pw2; echo
 mkdir -p "$(dirname "$ks")"
 # PKCS12 keystores use one password for the store and the key.
 keytool -genkeypair -keystore "$ks" -alias "$alias" -keyalg RSA -keysize 2048 -validity 10000 \
-  -storepass "$pw" -keypass "$pw" -dname "CN=Cyckling"
+  -storepass "$pw" -keypass "$pw" -dname "CN=Roulibrr"
 chmod 600 "$ks"
 
 base64 -w0 "$ks" | gh secret set ANDROID_KEYSTORE_BASE64

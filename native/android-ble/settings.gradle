@@ -16,4 +16,4 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'cyckling-ble'
+rootProject.name = 'roulibrr-ble'

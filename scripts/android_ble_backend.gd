@@ -1,23 +1,23 @@
 class_name AndroidBleBackend
 extends BleBackend
-## Android Bluetooth through the CycklingBle plugin (native/android-ble). Asks for permissions before the first scan.
+## Android Bluetooth through the RoulibrrBle plugin (native/android-ble). Asks for permissions before the first scan.
 
 const PERMISSION_REASON := "Bluetooth permission was not granted."
 
-var _plugin: Object  # the CycklingBle singleton; a stand-in in tests
+var _plugin: Object  # the RoulibrrBle singleton; a stand-in in tests
 var _pending_scan := ""
 var _pending_all := false
 var _refused := false
 
 
 static func plugin_loaded() -> bool:
-	return Engine.has_singleton("CycklingBle")
+	return Engine.has_singleton("RoulibrrBle")
 
 
 func _init() -> void:
 	picks_device = false
 	if plugin_loaded():
-		_plugin = Engine.get_singleton("CycklingBle")
+		_plugin = Engine.get_singleton("RoulibrrBle")
 
 
 func _ready() -> void:

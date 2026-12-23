@@ -25,7 +25,7 @@ static func deliver_bytes(bytes: PackedByteArray, name: String, mime_type: Strin
 		JavaScriptBridge.download_buffer(bytes, name, mime_type)
 		return
 	if OS.has_feature("android"):
-		on_error.call(save_on_android(Engine.get_singleton("CycklingBle"), name, mime_type, bytes))
+		on_error.call(save_on_android(Engine.get_singleton("RoulibrrBle"), name, mime_type, bytes))
 		return
 	var dialog := FileDialog.new()
 	dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE

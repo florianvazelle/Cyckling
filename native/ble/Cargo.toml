@@ -1,5 +1,5 @@
 [package]
-name = "cyckling-ble"
+name = "roulibrr-ble"
 version = "0.1.0"
 edition = "2024"
 
@@ -11,7 +11,7 @@ tokio = { version = "1.54.1", features = ["rt-multi-thread", "sync", "macros"] }
 uuid = "1.29.3"
 
 [lib]
-name = "cyckling_ble"
+name = "roulibrr_ble"
 crate-type = ["cdylib"]
 
 [profile.release]

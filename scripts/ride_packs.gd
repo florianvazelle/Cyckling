@@ -123,7 +123,7 @@ static func _manifest(path: String) -> Dictionary:
 	if not (m is Dictionary and m.get("format") is float and m.get("name") is String and m.get("tiles") is Array):
 		return bad
 	if int(m.format) > FORMAT:
-		return {"ok": false, "message": "%s needs a newer version of Cyckling."}
+		return {"ok": false, "message": "%s needs a newer version of Roulibrr."}
 	if _tile_re == null:
 		_tile_re = RegEx.create_from_string("^[NS]\\d\\d[EW]\\d\\d\\d$")
 	for name in m.tiles:

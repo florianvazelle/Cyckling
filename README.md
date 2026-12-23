@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="icon.svg" width="94" alt="Cyckling" />
+<img src="icon.svg" width="94" alt="Roulibrr" />
 
-# Cyckling
+# Roulibrr
 
 Indoor cycling, fully offline.<br/>
 Connect your smart trainer, pick a workout or a climb, and ride.
@@ -17,13 +17,13 @@ Connect your smart trainer, pick a workout or a climb, and ride.
   <img alt="Web" src="https://img.shields.io/badge/Web-PWA-D9A184?style=flat" />
 </p>
 
-<a href="https://github.com/florianvazelle/Cyckling/releases/latest"><img alt="Get it on GitHub" src="docs/badges/get-it-on-github.png" height="60" /></a>
+<a href="https://github.com/florianvazelle/Roulibrr/releases/latest"><img alt="Get it on GitHub" src="docs/badges/get-it-on-github.png" height="60" /></a>
 &nbsp;
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/florianvazelle/Cyckling"><img alt="Get it on Obtainium" src="docs/badges/get-it-on-obtainium.png" height="60" /></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/florianvazelle/Roulibrr"><img alt="Get it on Obtainium" src="docs/badges/get-it-on-obtainium.png" height="60" /></a>
 <br/>
-<a href="https://snapcraft.io/cyckling"><img alt="Get it from the Snap Store" src="docs/badges/get-it-from-the-snap-store.png" height="60" /></a>
+<a href="https://snapcraft.io/roulibrr"><img alt="Get it from the Snap Store" src="docs/badges/get-it-from-the-snap-store.png" height="60" /></a>
 &nbsp;
-<a href="https://github.com/florianvazelle/Cyckling/releases/latest"><img alt="Download as an AppImage" src="docs/badges/download-as-an-appimage.png" height="60" /></a>
+<a href="https://github.com/florianvazelle/Roulibrr/releases/latest"><img alt="Download as an AppImage" src="docs/badges/download-as-an-appimage.png" height="60" /></a>
 &nbsp;
 <a href="#install"><img alt="Packaged for NixOS" src="docs/badges/packaged-for-nixos.png" height="60" /></a>
 
@@ -114,36 +114,36 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 
 ## Install
 
-Builds for every platform are on the [releases page](https://github.com/florianvazelle/Cyckling/releases/latest).
-On Android, the Obtainium badge above adds Cyckling to
+Builds for every platform are on the [releases page](https://github.com/florianvazelle/Roulibrr/releases/latest).
+On Android, the Obtainium badge above adds Roulibrr to
 [Obtainium](https://obtainium.imranr.dev/), which then keeps it updated.
 
 On Linux, pick one:
 
 ```sh
 # Snap: from the release's .snap file. Bluetooth access must be connected once.
-sudo snap install --dangerous cyckling_*_amd64.snap
-sudo snap connect cyckling:bluez
+sudo snap install --dangerous roulibrr_*_amd64.snap
+sudo snap connect roulibrr:bluez
 
 # AppImage: one file, nothing to install
-chmod +x Cyckling-*-x86_64.AppImage
-./Cyckling-*-x86_64.AppImage
+chmod +x Roulibrr-*-x86_64.AppImage
+./Roulibrr-*-x86_64.AppImage
 
 # Nix (builds from source)
-nix run github:florianvazelle/Cyckling
+nix run github:florianvazelle/Roulibrr
 ```
 
 ## Platforms
 
 | Platform | Bluetooth through | Status |
 |---|---|---|
-| Android | `addons/cyckling_ble_android` (Kotlin plugin) | Supported |
+| Android | `addons/roulibrr_ble_android` (Kotlin plugin) | Supported |
 | Linux, Windows, macOS | `native/ble` (Rust GDExtension) | Supported |
 | Web | Web Bluetooth, installable as a PWA | Supported |
 
 ## Privacy
 
-Cyckling has no accounts and never talks to a server. Your rides stay on your
+Roulibrr has no accounts and never talks to a server. Your rides stay on your
 device until you export them yourself.
 
 ## Building
@@ -164,7 +164,7 @@ godot --headless --import
 godot --headless -s tests/run_tests.gd
 
 # Export, for example
-godot --headless --export-release Linux build/linux/cyckling.x86_64
+godot --headless --export-release Linux build/linux/roulibrr.x86_64
 ```
 
 The presets are `Web`, `Linux`, `Windows`, `macOS` and `Android`.

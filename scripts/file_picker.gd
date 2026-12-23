@@ -2,14 +2,14 @@ class_name FilePicker
 ## Lets the user pick a local text or binary file: a hidden file input on the web, a native open dialog on desktop.
 
 const SHIM := """
-window.cycklingPickFile = (accept, done) => {
+window.roulibrrPickFile = (accept, done) => {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = accept;
   input.onchange = async () => { const f = input.files[0]; if (f) done(f.name, await f.text()); };
   input.click();
 };
-window.cycklingPickBytes = (accept, done) => {
+window.roulibrrPickBytes = (accept, done) => {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = accept;
@@ -33,7 +33,7 @@ static func open_text(parent: Node, extension: String, on_text: Callable) -> voi
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval(SHIM, true)
 		_web_callback = JavaScriptBridge.create_callback(func(args): on_text.call(String(args[0]), String(args[1])))
-		JavaScriptBridge.get_interface("window").cycklingPickFile("." + extension, _web_callback)
+		JavaScriptBridge.get_interface("window").roulibrrPickFile("." + extension, _web_callback)
 		return
 	var dialog := FileDialog.new()
 	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -70,7 +70,7 @@ static func open_bytes(parent: Node, extensions: Array, on_bytes: Callable) -> v
 		JavaScriptBridge.eval(SHIM, true)
 		_web_callback = JavaScriptBridge.create_callback(func(args):
 			on_bytes.call(String(args[0]), Marshalls.base64_to_raw(String(args[1]))))
-		JavaScriptBridge.get_interface("window").cycklingPickBytes(",".join(extensions.map(func(e): return "." + e)), _web_callback)
+		JavaScriptBridge.get_interface("window").roulibrrPickBytes(",".join(extensions.map(func(e): return "." + e)), _web_callback)
 		return
 	var dialog := FileDialog.new()
 	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE

@@ -1,5 +1,5 @@
 {
-  description = "Cyckling: the Linux package, and a dev shell for Godot Android exports";
+  description = "Roulibrr: the Linux package, and a dev shell for Godot Android exports";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -20,13 +20,13 @@
     # The Linux preset and the NativeBle library target x86_64 only.
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
-    cyckling = pkgs.callPackage ./packaging/nix/package.nix {
+    roulibrr = pkgs.callPackage ./packaging/nix/package.nix {
       inherit (godot-overlay.packages.${system}."4_7_2_stable") mkGodot;
     };
   in
     {
-      packages.${system}.default = cyckling;
-      apps.${system}.default = flake-utils.lib.mkApp {drv = cyckling;};
+      packages.${system}.default = roulibrr;
+      apps.${system}.default = flake-utils.lib.mkApp {drv = roulibrr;};
     }
     // flake-utils.lib.eachDefaultSystem (system: let
       pkgs = import nixpkgs {

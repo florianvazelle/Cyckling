@@ -17,10 +17,10 @@ use godot::prelude::*;
 use tokio::sync::mpsc;
 use uuid::Uuid;
 
-struct CycklingBle;
+struct RoulibrrBle;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for CycklingBle {}
+unsafe impl ExtensionLibrary for RoulibrrBle {}
 
 const FTMS: u16 = 0x1826;
 const CYCLING_POWER: u16 = 0x1818;

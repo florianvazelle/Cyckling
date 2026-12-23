@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>app.cyckling.trainer</id>
-  <name>Cyckling</name>
+  <id>app.roulibrr.trainer</id>
+  <name>Roulibrr</name>
   <summary>Indoor cycling with smart trainers, fully offline</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
-  <developer id="app.cyckling">
+  <developer id="app.roulibrr">
     <name>Florian Vazelle</name>
   </developer>
   <description>
@@ -18,9 +18,9 @@
       <li>No account, no ads, no analytics, no network</li>
     </ul>
   </description>
-  <launchable type="desktop-id">app.cyckling.trainer.desktop</launchable>
-  <url type="homepage">https://github.com/florianvazelle/Cyckling</url>
-  <url type="bugtracker">https://github.com/florianvazelle/Cyckling/issues</url>
+  <launchable type="desktop-id">app.roulibrr.trainer.desktop</launchable>
+  <url type="homepage">https://github.com/florianvazelle/Roulibrr</url>
+  <url type="bugtracker">https://github.com/florianvazelle/Roulibrr/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="0.1.2" date="2026-12-19"/>

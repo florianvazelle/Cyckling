@@ -11,10 +11,10 @@ static func encode(ride: Dictionary) -> PackedByteArray:
 	var start := int(ride.start)
 	var lines := PackedStringArray([
 		'<?xml version="1.0" encoding="UTF-8"?>',
-		'<gpx version="1.1" creator="Cyckling" xmlns="http://www.topografix.com/GPX/1/1"'
+		'<gpx version="1.1" creator="Roulibrr" xmlns="http://www.topografix.com/GPX/1/1"'
 			+ ' xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">',
 		"<metadata><time>%sZ</time></metadata>" % Time.get_datetime_string_from_unix_time(start),
-		"<trk><name>Cyckling ride</name><type>VirtualRide</type><trkseg>"])
+		"<trk><name>Roulibrr ride</name><type>VirtualRide</type><trkseg>"])
 	for i in s.t.size():
 		if s.lat[i] == null or s.lon[i] == null:
 			continue

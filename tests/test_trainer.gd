@@ -475,7 +475,7 @@ class FakeConnectBackend extends BleBackend:
 		connects.append(id)
 
 
-## Stands in for the CycklingBle Android singleton.
+## Stands in for the RoulibrrBle Android singleton.
 class FakeAndroidPlugin extends RefCounted:
 	var reason := "Bluetooth permission was not granted."
 	var scans := []

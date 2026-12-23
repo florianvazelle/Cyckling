@@ -1,4 +1,4 @@
-# Builds everything: the NativeBle libraries (native.yml), the CycklingBle Android plugin,
+# Builds everything: the NativeBle libraries (native.yml), the RoulibrrBle Android plugin,
 # the headless tests, then an export of every preset in export_presets.cfg.
 # On main, the Web export is also deployed to GitHub Pages.
 # On a tag (e.g. 0.1.1), the exports are attached to a GitHub release, notes from CHANGELOG.md.
@@ -38,8 +38,8 @@ jobs:
         run: ./gradlew --no-daemon assembleRelease
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cyckling-ble-release.aar
-          path: addons/cyckling_ble_android/bin/cyckling-ble-release.aar
+          name: roulibrr-ble-release.aar
+          path: addons/roulibrr_ble_android/bin/roulibrr-ble-release.aar
 
   export:
     needs: [native, android-plugin]
@@ -50,13 +50,13 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: "*cyckling_ble.*"
+          pattern: "*roulibrr_ble.*"
           path: bin
           merge-multiple: true
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: cyckling-ble-release.aar
-          path: addons/cyckling_ble_android/bin
+          name: roulibrr-ble-release.aar
+          path: addons/roulibrr_ble_android/bin
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -112,13 +112,13 @@ jobs:
         run: |
           mkdir -p build/web build/linux build/windows build/macos build/android
           godot --headless --export-release Web build/web/index.html
-          godot --headless --export-release Linux build/linux/cyckling.x86_64
-          godot --headless --export-release Windows build/windows/cyckling.exe
-          godot --headless --export-release macOS build/macos/cyckling.zip
-          godot --headless --install-android-build-template --export-$ANDROID_MODE Android build/android/cyckling.apk
+          godot --headless --export-release Linux build/linux/roulibrr.x86_64
+          godot --headless --export-release Windows build/windows/roulibrr.exe
+          godot --headless --export-release macOS build/macos/roulibrr.zip
+          godot --headless --install-android-build-template --export-$ANDROID_MODE Android build/android/roulibrr.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cyckling-builds
+          name: roulibrr-builds
           path: build/
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
@@ -136,15 +136,15 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: cyckling-builds
+          name: roulibrr-builds
           path: build
       - name: Build AppImage
         run: |
-          chmod +x build/linux/cyckling.x86_64  # artifacts drop the executable bit
+          chmod +x build/linux/roulibrr.x86_64  # artifacts drop the executable bit
           packaging/appimage/build.sh build/linux dist
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cyckling-appimage
+          name: roulibrr-appimage
           path: dist/*.AppImage
           if-no-files-found: error
 
@@ -157,7 +157,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: cyckling-builds
+          name: roulibrr-builds
           path: build
       - name: Stage the Linux export
         run: packaging/snap/stage.sh build/linux
@@ -167,7 +167,7 @@ jobs:
           path: packaging
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cyckling-snap
+          name: roulibrr-snap
           path: ${{ steps.snapcraft.outputs.snap }}
           if-no-files-found: error
       # Stable channel on tags, only when the store credential exists (forks and PRs have none).
@@ -230,21 +230,21 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: cyckling-builds
+          name: roulibrr-builds
           path: build
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: cyckling-{appimage,snap}
+          pattern: roulibrr-{appimage,snap}
           path: dist
           merge-multiple: true
       - name: Package
         run: |
           v=$GITHUB_REF_NAME
           mkdir -p dist
-          for p in web linux windows; do (cd build/$p && zip -qr "$GITHUB_WORKSPACE/dist/cyckling-$v-$p.zip" .); done
-          cp build/macos/cyckling.zip "dist/cyckling-$v-macos.zip"
-          cp build/android/cyckling.apk "dist/cyckling-$v-android.apk"
-          ls "dist/cyckling_${v}_amd64.snap" "dist/Cyckling-$v-x86_64.AppImage"  # from the snap and appimage jobs
+          for p in web linux windows; do (cd build/$p && zip -qr "$GITHUB_WORKSPACE/dist/roulibrr-$v-$p.zip" .); done
+          cp build/macos/roulibrr.zip "dist/roulibrr-$v-macos.zip"
+          cp build/android/roulibrr.apk "dist/roulibrr-$v-android.apk"
+          ls "dist/roulibrr_${v}_amd64.snap" "dist/Roulibrr-$v-x86_64.AppImage"  # from the snap and appimage jobs
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Android SDK (accepting its license) and the CycklingBle plugin AAR into addons/cyckling_ble_android/bin.
+# Builds the Android SDK (accepting its license) and the RoulibrrBle plugin AAR into addons/roulibrr_ble_android/bin.
 # NixOS can't run Gradle's downloaded aapt2, so the SDK's patched aapt2 is passed in.
 set -euo pipefail
 cd "$(dirname "$0")/.."
