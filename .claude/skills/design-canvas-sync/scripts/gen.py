@@ -432,7 +432,7 @@ mb = lambda label, count, href, primary=False: (
 write("Home.dc.html", page("Home", f'''<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; font-family: 'Barlow', sans-serif; color: {TEXT}; background: {BG}">
 <img src="/_blob/{BLOB["home"]}" alt="" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; opacity: 0.7">
 <div style="position: absolute; left: 0; top: 140px; width: 1280px; display: flex; flex-direction: column; align-items: center; gap: 6px">
-<h1 style="margin: 0; {D}; font-size: 72px; text-shadow: 0 5px 0 {BRAND_DARK}">CYCKLING</h1>
+<h1 style="margin: 0; {D}; font-size: 72px; text-shadow: 0 5px 0 {BRAND_DARK}">ROULIBRR</h1>
 {muted("Indoor cycling, fully offline.")}
 </div>
 <nav aria-label="Main menu" style="position: absolute; left: 426px; top: 252px; width: 428px; display: flex; flex-direction: column; align-items: center; gap: 10px">
@@ -594,7 +594,7 @@ write("SupportedTrainers.dc.html", menu("Supported trainers", f'''<label style="
 <div style="display: flex; gap: 8px">{chip("Tested (0)")}{chip("Should work (23)")}{chip("Power only (7)")}{chip("Not supported (3)")}</div>
 {section("4iiii")}{list_row("Precision", "Power only")}{section("Elite")}{trainer_rows}''', footer=imp("UiFooter", 960, 48, width=960, back="SettingsDevices.dc.html")))
 credit = lambda t, by, url: card(f'{section(t)}{muted(by)}<a href="{url}" style="color: {TEXT}; text-decoration: underline; font-size: 16px">{url}</a>', "height: 122px")
-write("Credits.dc.html", menu("Credits", f'''{section("Bikes")}{muted("Only the generic bike is bundled; it was made for Cyckling.")}{section("Rider and app")}
+write("Credits.dc.html", menu("Credits", f'''{section("Bikes")}{muted("Only the generic bike is bundled; it was made for Roulibrr.")}{section("Rider and app")}
 {credit("Rider skeleton (Human template)", "Scott Petrovic, Mesh2Motion · CC0 1.0", "https://github.com/scottpetrovic/mesh2motion-app")}
 {credit("Barlow fonts", "The Barlow Project Authors · SIL OFL 1.1", "https://github.com/jpt/barlow")}
 {credit("Godot Engine", "Godot Engine contributors · MIT", "https://godotengine.org")}'''))

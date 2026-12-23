@@ -1,4 +1,4 @@
-# Cyckling tasks. `just` lists them.
+# Roulibrr tasks. `just` lists them.
 
 default:
     @just --list
@@ -29,7 +29,7 @@ trainer-check:
 # Desktop Bluetooth library, copied into bin/
 ble:
     cd native/ble && cargo build --release
-    cp native/ble/target/release/libcyckling_ble.so bin/
+    cp native/ble/target/release/libroulibrr_ble.so bin/
 
 # Map pack builder: just ridepack build --departement 74 (downloads OSM and Copernicus data, cached in ~/.cache/ridepack)
 [positional-arguments]

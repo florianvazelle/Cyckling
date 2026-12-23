@@ -1,6 +1,6 @@
 ---
 name: design-canvas-sync
-description: Sync the "Trainer Ride HUD" design canvas (claude.ai artifact AZTQbxa6EEywNtUo7ggXgi, Figma-style mockups of every Cyckling screen) with the app after UI changes, or retake its reference screenshots. Use whenever the user says "sync the mockups / figma / canvas / screenshots", or asks to update the canvas after changing a screen. Also the fastest way to capture any app STATE (modal open, ride riding/paused/workout, Settings over the HUD, report, a Profile or Devices tab) as a PNG. Scripts exist; don't rebuild them.
+description: Sync the "Trainer Ride HUD" design canvas (claude.ai artifact AZTQbxa6EEywNtUo7ggXgi, Figma-style mockups of every Roulibrr screen) with the app after UI changes, or retake its reference screenshots. Use whenever the user says "sync the mockups / figma / canvas / screenshots", or asks to update the canvas after changing a screen. Also the fastest way to capture any app STATE (modal open, ride riding/paused/workout, Settings over the HUD, report, a Profile or Devices tab) as a PNG. Scripts exist; don't rebuild them.
 ---
 
 # Design canvas sync

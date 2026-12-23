@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets riders bring structured workouts from other apps and coaches (.zwo, .erg, .mrc and .fit files) into Cyckling, check them in a preview, and keep them on the device.
+Lets riders bring structured workouts from other apps and coaches (.zwo, .erg, .mrc and .fit files) into Roulibrr, check them in a preview, and keep them on the device.
 
 ## Requirements
 

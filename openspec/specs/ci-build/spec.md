@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Continuous integration that builds every part of Cyckling (native libraries, Android plugin, tests, exports of every platform) on each change, so breakage is seen before shipping.
+Continuous integration that builds every part of Roulibrr (native libraries, Android plugin, tests, exports of every platform) on each change, so breakage is seen before shipping.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ The CI SHALL run the full build on every push and pull request, and SHALL be sta
 - **THEN** the full build runs on the chosen branch
 
 ### Requirement: Native libraries for every desktop
-The CI SHALL build the NativeBle library for Linux, Windows and macOS (universal), and the CycklingBle Android plugin, using one definition of each build.
+The CI SHALL build the NativeBle library for Linux, Windows and macOS (universal), and the RoulibrrBle Android plugin, using one definition of each build.
 
 #### Scenario: Native artifacts produced
 - **WHEN** the build runs

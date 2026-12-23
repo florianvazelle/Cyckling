@@ -1,5 +1,5 @@
 {
-  description = "Cyckling: dev shell for Godot Android exports";
+  description = "Roulibrr: dev shell for Godot Android exports";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";

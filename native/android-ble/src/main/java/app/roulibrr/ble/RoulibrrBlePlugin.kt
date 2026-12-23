@@ -1,4 +1,4 @@
-package app.cyckling.ble
+package app.roulibrr.ble
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -30,14 +30,14 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * Raw Bluetooth LE access for the Android build, exposed to Godot as the `CycklingBle` singleton.
+ * Raw Bluetooth LE access for the Android build, exposed to Godot as the `RoulibrrBle` singleton.
  *
  * Android calls back on Binder threads, so events are queued and drained by [poll] as
  * `type|id|hex|text` strings; nothing calls into Godot from another thread. Android allows one GATT
  * operation in flight per device, so subscribe and write go through a per-device queue.
  */
 @SuppressLint("MissingPermission") // permissions are requested from Godot before scanning; failures are reported as events
-class CycklingBlePlugin(godot: Godot) : GodotPlugin(godot) {
+class RoulibrrBlePlugin(godot: Godot) : GodotPlugin(godot) {
 
     private val events = ConcurrentLinkedQueue<String>()
     private val found = ConcurrentHashMap<String, BluetoothDevice>()
@@ -46,7 +46,7 @@ class CycklingBlePlugin(godot: Godot) : GodotPlugin(godot) {
     private var scanning = false
     private var scanAll = false
 
-    override fun getPluginName() = "CycklingBle"
+    override fun getPluginName() = "RoulibrrBle"
 
     private val manager get() = activity?.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
 

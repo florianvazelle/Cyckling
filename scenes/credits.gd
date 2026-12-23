@@ -13,7 +13,7 @@ func _ready() -> void:
 	var bikes := BikeCatalog.list().slice(1)  # the generic bike is ours
 	UI.section(list, "Bikes")
 	if bikes.is_empty():
-		UI.label(list, "Only the generic bike is bundled; it was made for Cyckling.", "MutedLabel")
+		UI.label(list, "Only the generic bike is bundled; it was made for Roulibrr.", "MutedLabel")
 	for bike in bikes:
 		_entry(list, bike.title, bike.author, bike.source, BikeCatalog.LICENCES[bike.licence])
 	var maps := RidePacks.credits()

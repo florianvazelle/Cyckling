@@ -90,7 +90,7 @@ func build(ride: Dictionary, keys: Array, look: String) -> void:
 	var gap2 := Control.new()
 	gap2.size_flags_vertical = SIZE_EXPAND_FILL
 	page.add_child(gap2)
-	var mark := UI.label(page, "Cyckling", "SectionLabel")
+	var mark := UI.label(page, "Roulibrr", "SectionLabel")
 	mark.add_theme_color_override("font_color", UI.C.accent)
 	if light:
 		for label in find_children("*", "Label", true, false):

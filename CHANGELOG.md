@@ -25,6 +25,6 @@
 
 - First release.
 
-[0.1.2]: https://github.com/florianvazelle/Cyckling/compare/0.1.1...0.1.2
-[0.1.1]: https://github.com/florianvazelle/Cyckling/compare/0.1.0...0.1.1
-[0.1.0]: https://github.com/florianvazelle/Cyckling/releases/tag/0.1.0
+[0.1.2]: https://github.com/florianvazelle/Roulibrr/compare/0.1.1...0.1.2
+[0.1.1]: https://github.com/florianvazelle/Roulibrr/compare/0.1.0...0.1.1
+[0.1.0]: https://github.com/florianvazelle/Roulibrr/releases/tag/0.1.0

@@ -1,6 +1,6 @@
 @tool
 extends EditorPlugin
-## Registers the export plugin that adds the CycklingBle AAR to Android builds.
+## Registers the export plugin that adds the RoulibrrBle AAR to Android builds.
 
 var _export_plugin: EditorExportPlugin
 

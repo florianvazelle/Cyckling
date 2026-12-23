@@ -3,7 +3,7 @@ extends BleBackend
 ## Web Bluetooth backend (Chrome, Edge). A small JS shim does the GATT calls and reports back through one callback.
 
 const SHIM := """
-window.cycklingBle = (() => {
+window.roulibrrBle = (() => {
   const devices = {};
   let nextId = 1;
   let queue = Promise.resolve();
@@ -80,7 +80,7 @@ var _callback: JavaScriptObject  # kept alive: JS holds only a weak handle
 func _init() -> void:
 	picks_device = true
 	JavaScriptBridge.eval(SHIM, true)
-	_js = JavaScriptBridge.get_interface("cycklingBle")
+	_js = JavaScriptBridge.get_interface("roulibrrBle")
 	_callback = JavaScriptBridge.create_callback(_on_event)
 	_js.onEvent = _callback
 
