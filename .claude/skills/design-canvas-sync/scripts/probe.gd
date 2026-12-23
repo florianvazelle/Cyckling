@@ -63,8 +63,9 @@ func _ride() -> void:
 	Recorder.current_path = "user://tests/probe/current.jsonl"
 	ClimbBests.dir = "user://tests/probe"
 	DirAccess.make_dir_recursive_absolute(ClimbBests.dir)
-	RouteLibrary.selected = RouteLibrary.load_route("chianti")
-	RouteLibrary.selected_id = "chianti"
+	var workout := _what.begins_with("ride_workout")  # a workout alone, without a route
+	RouteLibrary.selected = null if workout else RouteLibrary.load_route("chianti")
+	RouteLibrary.selected_id = "" if workout else "chianti"
 	if _what == "ride_workout":
 		WorkoutLibrary.select_template("sweet-spot-3x12")
 	if _what == "ride_workout_free":  # inside a free ride block: skip the warm-up once the ride records
