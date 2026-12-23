@@ -1,0 +1,6 @@
+- Cyckling devient Roulibrr
+- Packs de cartes hors ligne avec le vrai relief autour des parcours
+- Éditeur d'entraînements, blocs de sortie libre dans la bibliothèque
+- Changement de vitesses virtuel par défaut, interrupteur ERG dans les entraînements
+- Pente affichée sur la carte du tour, nom de l'entraînement sur l'écran de chargement
+- Récompense cookie retirée
