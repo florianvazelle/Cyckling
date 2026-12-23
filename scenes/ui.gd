@@ -1181,7 +1181,12 @@ static func go(tree: SceneTree, scene: String) -> void:
 	var ride := scene == "free_ride"
 	_loading.visible = ride
 	if ride:
-		_loading_title.text = RouteLibrary.selected.name if RouteLibrary.selected else _loading_title.tr("Free ride")
+		if not WorkoutLibrary.selected.is_empty():
+			_loading_title.text = WorkoutLibrary.selected.name
+		elif RouteLibrary.selected:
+			_loading_title.text = RouteLibrary.selected.name
+		else:
+			_loading_title.text = _loading_title.tr("Free ride")
 		_loading_stage.text = ""
 		_loading_bar.value = 0.0
 	var half := BASE if motion_ok() else FAST / 2.0
