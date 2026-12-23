@@ -60,3 +60,5 @@ for f in $G/project/*.dc.html; do cmp -s $f $G/prev/$(basename $f) || echo "chan
 - Generator strings in raw `r'''…'''` blocks keep `\'\'\'` literally: write plain `'''` there.
 - No PIL or ImageMagick here: convert PNG to JPEG with
   `godot --headless -s .claude/skills/design-canvas-sync/scripts/to_jpg.gd -- <src dir> <dst dir> name:out ...`.
+- `REAL_TRAINER=1` with a ride PROBE swaps the simulated trainer for `scripts/fake_trainer.gd`, a connected smart
+  trainer: the HUD drops the Your effort row. Use it for the committed README and store screenshots.

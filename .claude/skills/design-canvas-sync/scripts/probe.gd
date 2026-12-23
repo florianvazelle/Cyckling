@@ -70,6 +70,12 @@ func _ride() -> void:
 	if _what == "ride_workout_free":  # inside a free ride block: skip the warm-up once the ride records
 		WorkoutLibrary.select_template("free-ride-sweet-spot")
 	Trainer.use_simulated()
+	if OS.get_environment("REAL_TRAINER") == "1":  # a connected smart trainer instead: no Your effort row
+		Trainer._drop(Trainer.trainer)
+		Trainer.trainer = load(get_script().resource_path.get_base_dir() + "/fake_trainer.gd").new()
+		Trainer.add_child(Trainer.trainer)
+		Trainer._apply_mode(true)
+		Trainer.devices_changed.emit()
 	var world: Node = load("res://scenes/free_ride.tscn").instantiate()
 	add_child(world)
 	await world.loaded
