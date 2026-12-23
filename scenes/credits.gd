@@ -16,6 +16,14 @@ func _ready() -> void:
 		UI.label(list, "Only the generic bike is bundled; it was made for Cyckling.", "MutedLabel")
 	for bike in bikes:
 		_entry(list, bike.title, bike.author, bike.source, BikeCatalog.LICENCES[bike.licence])
+	var maps := RidePacks.credits()
+	if maps:
+		UI.section(list, "Maps")
+		for line in maps:
+			var credit := UI.label(UI.card(list), "", "MutedLabel")
+			credit.text = line
+			credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			credit.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	UI.section(list, "Rider and app")
 	for line in FIXED:
 		_entry(list, line[0], line[1], line[2], line[3])

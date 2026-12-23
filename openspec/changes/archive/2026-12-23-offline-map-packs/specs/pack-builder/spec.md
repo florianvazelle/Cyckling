@@ -1,0 +1,41 @@
+## Purpose
+
+A command-line tool, separate from the game, that downloads real heights and roads for an area and writes a map pack the game can read.
+
+## ADDED Requirements
+
+### Requirement: Build a pack for an area
+The builder SHALL take an area and write one `.ridepack` file in the pack format. The area is a French département, all of France, or any OpenStreetMap extract. The builder SHALL be the only piece of the project that downloads data, and it SHALL run without the game installed.
+
+#### Scenario: One département
+- **WHEN** the builder is run for Haute-Savoie
+- **THEN** it writes a pack covering Haute-Savoie that the game imports and uses
+
+#### Scenario: France
+- **WHEN** the builder is run for France
+- **THEN** it writes a pack covering metropolitan France and prints its size, with the share taken by heights, roads and towns
+
+### Requirement: Height data
+The builder SHALL take heights from Copernicus GLO-90 and store them in whole metres on the source's 90 m grid, one tile per degree. Tiles with no land SHALL be left out.
+
+#### Scenario: Height accuracy
+- **WHEN** a pack's height is read at a source grid point
+- **THEN** it matches the source height there to within 1 m
+
+### Requirement: Road data
+The builder SHALL take roads from OpenStreetMap and keep only roads a bike may ride:
+- motorways, motorway links and roads with private access SHALL be left out;
+- tracks and paths SHALL be kept and marked, so the rider can choose whether to use them;
+- each road SHALL keep its class, one-way, bridge, tunnel and surface;
+- shapes SHALL be simplified to within about 5 m, and junctions SHALL always be kept.
+
+#### Scenario: Motorway left out
+- **WHEN** the source area holds a motorway
+- **THEN** no road of the pack follows it
+
+### Requirement: Credits and licences
+Every pack SHALL carry in its manifest the OpenStreetMap credit ("© OpenStreetMap contributors", ODbL) and the Copernicus credit for the heights.
+
+#### Scenario: Manifest credits
+- **WHEN** a built pack's manifest is read
+- **THEN** it holds both credits

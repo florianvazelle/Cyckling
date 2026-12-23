@@ -1,5 +1,5 @@
 extends Control
-## Bundled and imported routes, GPX import, and the start of a free ride.
+## Bundled and imported routes, GPX import, map packs (real terrain), and the start of a free ride.
 
 var _list: VBoxContainer
 var _message: Label
@@ -14,10 +14,10 @@ func _ready() -> void:
 	intro.size_flags_vertical = SIZE_SHRINK_CENTER
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UI.button(top, "Import GPX", func(): FilePicker.open_text(self, "gpx", _on_file))
+	if not OS.has_feature("web"):  # packs are hundreds of MB: not in browser storage for now
+		UI.button(top, "Import map pack", func(): FilePicker.open_path(self, "ridepack", _on_pack))
 	_list = UI.scroll(box, 6)
 	_message = UI.error_label(box)
-	var credit := UI.label(box, RouteLibrary.CREDIT, "MutedLabel")
-	credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UI.footer(box, UI.go.bind(get_tree(), "main_menu"), "Ride", func(): _ride(_selected))
 	_refresh()
 
@@ -32,6 +32,8 @@ func _refresh() -> void:
 	for e in routes:
 		var detail := tr("%s · %d m climbing · %s") % [Profile.format_distance(e.distance), roundi(e.ascent),
 			tr("bundled") if e.bundled else tr("imported")]
+		if e.real_terrain:
+			detail += " · " + tr("real terrain")
 		var on: bool = e.id == _selected
 		var line: HBoxContainer = UI.list_row(_list, e.name, detail, func():
 			if _selected == e.id:
@@ -50,6 +52,25 @@ func _refresh() -> void:
 				RouteLibrary.delete(e.id)
 				_refresh()))
 			delete.mouse_filter = MOUSE_FILTER_STOP  # inside the row, it takes its own clicks
+	var packs := RidePacks.list()
+	if packs:
+		UI.section(_list, "Map packs")
+	for p in packs:
+		var line: HBoxContainer = UI.list_row(_list, p.name, String.humanize_size(p.size), func(): pass, false).get_child(0)
+		var delete := UI.button(line, "Delete", func(): UI.confirm(self, tr("Delete %s?") % p.name, "Delete", func():
+			RidePacks.delete(p.id)
+			_refresh()))
+		delete.mouse_filter = MOUSE_FILTER_STOP
+	# At the end of the list, not fixed below it: with pack credits it is 4 lines, too many for a small window.
+	var credit := UI.label(_list, RouteLibrary.CREDIT, "MutedLabel")
+	credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	credit.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED  # pack credits are kept as written
+	credit.text = "\n".join([tr(RouteLibrary.CREDIT)] + RidePacks.credits())
+
+
+func _on_pack(file_name: String, path: String) -> void:
+	_message.text = RidePacks.import(path, file_name).message
+	_refresh()
 
 
 func _on_file(file_name: String, text: String) -> void:

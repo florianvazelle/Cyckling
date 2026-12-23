@@ -49,7 +49,7 @@
       sdk = "${android_sdk}/libexec/android-sdk";
     in {
       devShells.default = pkgs.mkShell {
-        packages = [android_sdk pkgs.jdk17 pkgs.just];
+        packages = [android_sdk pkgs.jdk17 pkgs.just pkgs.cargo pkgs.rustc];  # Rust: native/ble and native/ridepack
 
         # No ANDROID_SDK_ROOT: Gradle fails when it differs from the ANDROID_HOME that Godot sets.
         ANDROID_HOME = sdk;

@@ -31,6 +31,11 @@ ble:
     cd native/ble && cargo build --release
     cp native/ble/target/release/libcyckling_ble.so bin/
 
+# Map pack builder: just ridepack build --departement 74 (downloads OSM and Copernicus data, cached in ~/.cache/ridepack)
+[positional-arguments]
+ridepack *args:
+    cargo run --release --manifest-path native/ridepack/Cargo.toml -- "$@"
+
 # Android Bluetooth plugin (builds the SDK through Nix)
 android-plugin:
     tools/build_android_plugin.sh
