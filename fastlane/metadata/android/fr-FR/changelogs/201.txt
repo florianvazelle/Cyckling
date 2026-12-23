@@ -1,0 +1,1 @@
+- Le bouton du cycliste sur l'accueil devient une tuile carrée à sa couleur

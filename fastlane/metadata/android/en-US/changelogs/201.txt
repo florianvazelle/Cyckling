@@ -1,0 +1,1 @@
+- The rider button on Home is now a square tile in the rider's colour

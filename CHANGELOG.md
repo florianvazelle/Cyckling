@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1] - 2026-12-23
+
+### Changed
+- The rider button on Home is now a square tile in the rider's colour, like
+  the "Who's riding?" tiles.
+
 ## [0.2.0] - 2026-12-23
 
 ### Changed
@@ -44,6 +50,7 @@
 
 - First release.
 
+[0.2.1]: https://github.com/florianvazelle/Roulibrr/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/florianvazelle/Roulibrr/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/florianvazelle/Roulibrr/compare/0.1.1...0.1.2
 [0.1.1]: https://github.com/florianvazelle/Roulibrr/compare/0.1.0...0.1.1
