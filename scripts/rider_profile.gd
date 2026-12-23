@@ -10,6 +10,9 @@ const DEFAULTS := {"weight_kg": 75.0, "ftp_w": 200, "max_hr": null, "units": "me
 const RANGES := {"weight_kg": [30.0, 200.0], "ftp_w": [50, 600], "max_hr": [100, 230]}
 const LABELS := {"weight_kg": "Rider weight", "ftp_w": "FTP", "max_hr": "Max heart rate"}
 const TIMES_OF_DAY := ["morning", "golden", "night"]
+## Language codes with the name shown in the picker, each in its own language.
+const LANGUAGES := {"auto": "Automatic", "en": "English", "fr": "Français", "de": "Deutsch", "es": "Español",
+	"it": "Italiano", "pt": "Português", "nl": "Nederlands"}
 const LB_PER_KG := 2.20462
 const M_PER_MI := 1609.344
 const MAX_PROFILES := 5
@@ -203,8 +206,8 @@ func set_value(key: String, value: Variant, persist := true) -> String:
 		if value not in ["metric", "imperial"]:
 			return tr("Units must be metric or imperial.")
 	elif key == "language":
-		if value not in ["auto", "en", "fr"]:
-			return tr("Language must be automatic, English or French.")
+		if value not in LANGUAGES:
+			return tr("Language must be one of the listed languages.")
 	elif key == "time_of_day":
 		if value not in TIMES_OF_DAY:
 			return tr("Time of day must be morning, golden hour or night.")
@@ -251,11 +254,11 @@ func save() -> void:
 		push_error("Cannot save profile: %s" % error_string(err))
 
 
-## French when chosen, or when automatic on a French device or browser; English otherwise.
+## The chosen language, or when automatic the device or browser language if there is a translation; English otherwise.
 func apply_language() -> void:
 	var language: String = data.language
 	if language == "auto":
-		language = "fr" if OS.get_locale_language() == "fr" else "en"
+		language = OS.get_locale_language() if OS.get_locale_language() in LANGUAGES else "en"
 	TranslationServer.set_locale(language)
 
 

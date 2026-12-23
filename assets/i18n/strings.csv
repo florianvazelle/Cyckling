@@ -1,559 +1,564 @@
-keys,fr
-Back,Retour
-Roulibrr,Roulibrr
-"Indoor cycling, fully offline.","Vélo d'intérieur, entièrement hors ligne."
-Ride,Rouler
-Workouts,Séances
-Routes,Parcours
-History,Historique
-Profile,Profil
-Devices,Appareils
-No trainer connected,Aucun home trainer connecté
-"An unfinished ride was found but it can't be read, so it was discarded.","Une sortie inachevée a été trouvée, mais elle est illisible : elle a été supprimée."
-An unfinished ride of about %d min was found.,Une sortie inachevée d'environ %d min a été trouvée.
-Recover,Récupérer
-Discard,Abandonner
-Rider,Cycliste
-Units,Unités
-Metric,Métrique
-Imperial,Impérial
-Language,Langue
-Automatic,Automatique
-English,English
-Français,Français
-Sound,Son
-Mute,Muet
-Music,Musique
-Ambient,Ambiance
-Cues,Signaux
-Rider weight,Poids du cycliste
-FTP,FTP
-Max heart rate,Fréquence cardiaque max
-%s must be a number.,%s : saisissez un nombre.
-%s must be between %.1f and %.1f %s.,%s : la valeur doit être comprise entre %.1f et %.1f %s.
-%s must be between %d and %d %s.,%s : la valeur doit être comprise entre %d et %d %s.
-"Your profile could not be read, so it was reset to the defaults.",Votre profil était illisible : il a été remis aux valeurs par défaut.
-Units must be metric or imperial.,Les unités doivent être métriques ou impériales.
-"Language must be automatic, English or French.","La langue doit être automatique, anglaise ou française."
-Checking the Bluetooth adapter...,Vérification de l'adaptateur Bluetooth...
-"Bluetooth isn't available here. %s On the web, open the app in Chrome or Edge. You can still ride with the simulated trainer.","Le Bluetooth n'est pas disponible ici. %s Sur le web, ouvrez l'application dans Chrome ou Edge. Vous pouvez quand même rouler avec le home trainer simulé."
-Smart trainer or power meter,Home trainer connecté ou capteur de puissance
-Heart rate strap,Ceinture cardio
-Riding,Pédalage
-How much of a road's gradient the trainer makes you feel on routes.,Part de la pente réelle que le home trainer vous fait ressentir sur les parcours.
-Not connected,Non connecté
-Connected,Connecté
-Disconnected,Déconnecté
-Disconnect,Déconnecter
-Simulated: the Up/Down keys or − + set your cadence,Simulé : les flèches haut/bas ou − + règlent votre cadence
-ERG and simulation supported,ERG et simulation pris en charge
-"Power only: you shift, the app reads your power","Puissance seule : vous changez de vitesse, l'application lit votre puissance"
-Heart rate,Fréquence cardiaque
-Simulated trainer,Home trainer simulé
-"simulated, controllable","simulé, pilotable"
-controllable trainer,home trainer pilotable
-power only,puissance seule
-heart rate,fréquence cardiaque
-Bluetooth permission was not granted.,L'autorisation Bluetooth n'a pas été accordée.
-The Bluetooth plugin is missing from this build.,Le module Bluetooth est absent de cette version.
-Bluetooth can't be used without the nearby devices permission. Allow it in the system settings.,Le Bluetooth ne peut pas fonctionner sans l'autorisation « Appareils à proximité ». Activez-la dans les réglages du système.
-%s refused control. Live data is still recorded.,%s a refusé le pilotage. Les données en direct sont quand même enregistrées.
-%s rejected a command (op 0x%02x).,%s a rejeté une commande (op 0x%02x).
-%s is not a %s.,%s n'est pas reconnu comme %s.
-heart rate strap,ceinture cardio
-trainer or power meter,home trainer ou capteur de puissance
-ride controller,commande de guidon
-"Ride controller (Zwift Click, Ride, Play)","Commande de guidon (Zwift Click, Ride, Play)"
-Shift and − + buttons,Changement de vitesse et boutons − +
-Virtual shifting,Vitesses virtuelles
-"For Zwift Cog and other single-speed bikes: whenever ERG is off, the app holds a virtual gear. Shift with a controller, the Up/Down keys or the HUD's gear buttons.","Pour le Zwift Cog et les autres vélos monovitesse : dès que l'ERG est coupé, l'application gère un braquet virtuel. Changez de vitesse avec une commande, les flèches haut/bas ou les boutons de braquet du HUD."
-Gear,Braquet
-%s disconnected.,%s déconnecté.
-No rides yet. Finished rides show up here.,Aucune sortie pour l'instant. Les sorties terminées s'affichent ici.
-Unreadable ride,Sortie illisible
-"%s · this ride can't be read, so it can only be deleted","%s · cette sortie est illisible, elle peut seulement être supprimée"
-Delete,Supprimer
-Delete this ride?,Supprimer cette sortie ?
-Open,Ouvrir
-That ride can't be read; it can only be deleted.,Cette sortie est illisible ; elle peut seulement être supprimée.
-Could not delete the ride: %s,Impossible de supprimer la sortie : %s
-Could not save the ride: %s,Impossible d'enregistrer la sortie : %s
-Free ride,Sortie libre
-Distance,Distance
-Moving time,Temps en mouvement
-Average power,Puissance moyenne
-Training load,Charge d'entraînement
-NP %s W · IF %s · max %s W · avg cadence %s rpm · avg heart rate %s bpm · %s elapsed,NP %s W · IF %s · max %s W · cadence moy. %s rpm · FC moy. %s bpm · %s au total
-Power and heart rate,Puissance et fréquence cardiaque
-Discard this ride? It will not be saved.,Abandonner cette sortie ? Elle ne sera pas enregistrée.
-Export .fit,Exporter .fit
-Export .gpx,Exporter .gpx
-Save,Enregistrer
-Close,Fermer
-More,Plus
-Laps,Tours
-Lap,Tour
-Time,Temps
-Power,Puissance
-HR,FC
-Best,Meilleur
-Time in zones,Temps par zone
-Sunday,dimanche
-Monday,lundi
-Tuesday,mardi
-Wednesday,mercredi
-Thursday,jeudi
-Friday,vendredi
-Saturday,samedi
-January,janvier
-February,février
-March,mars
-April,avril
-May,mai
-June,juin
-July,juillet
-August,août
-September,septembre
-October,octobre
-November,novembre
-December,décembre
-Recovery,Récupération
-Endurance,Endurance
-Tempo,Tempo
-Threshold,Seuil
-VO2max,VO2max
-Anaerobic,Anaérobie
-Neuromuscular,Neuromusculaire
-Could not save %s: %s,Impossible d'enregistrer %s : %s
-Saved to Downloads/%s,Enregistré dans Téléchargements/%s
-Lap %d,Tour %d
-best %s,meilleur %s
-Start,Démarrer
-Pause,Pause
-Resume,Reprendre
-Finish,Terminer
-Your effort,Votre effort
-Skip,Passer
-+1 min,+1 min
-Speed,Vitesse
-Cadence,Cadence
-Start pedalling to begin,Pédalez pour commencer
-Paused · Start pedalling to resume,En pause · Pédalez pour reprendre
-Your power meter went quiet,Votre capteur de puissance ne répond plus
-%s reconnected.,%s reconnecté.
-Continue,Continuer
-Reconnect,Reconnecter
-on feel,au ressenti
-target %d W,cible %d W
-Workout complete.,Séance terminée.
-Route complete.,Parcours terminé.
-%s · %s done,%s · %s parcourus
- %d of %d, %d sur %d
-Next: %s %s at %d W,Suivant : %s %s à %d W
-Last block,Dernier bloc
-free ride,sortie libre
-Next: %s free ride,Suivant : %s sortie libre
-%d:%02d free ride,"%d:%02d, sortie libre"
-recovery,récupération
-easy,facile
-tempo,tempo
-threshold,seuil
-anaerobic,anaérobie
-Real roads with their real gradient. Bring your own as a GPX file.,De vraies routes avec leur vraie pente. Ajoutez les vôtres en fichier GPX.
-Import GPX,Importer un GPX
-%s · %d m climbing · %s,%s · %d m de dénivelé · %s
-bundled,inclus
-imported,importé
-No elevation data: ridden flat,Pas de données d'altitude : roulé à plat
-Delete %s?,Supprimer %s ?
-This route can't be read.,Ce parcours est illisible.
-%s has no usable track or route points.,%s ne contient aucun point de trace ou de parcours utilisable.
-Could not save the route: %s,Impossible d'enregistrer le parcours : %s
-"It has no elevation data, so it will be ridden flat.",Il n'a pas de données d'altitude : il sera roulé à plat.
-Imported %s.%s,%s importé.%s
-"Bundled routes © OpenStreetMap contributors (ODbL), routed with BRouter, elevation from SRTM.","Parcours inclus © contributeurs OpenStreetMap (ODbL), itinéraires BRouter, altitude SRTM."
-Search by name or goal,Chercher par nom ou objectif
-All goals,Tous les objectifs
-Any length,Toutes durées
-Up to 30 min,30 min max
-Up to 45 min,45 min max
-30-60 min,30-60 min
-60-90 min,60-90 min
-Over 90 min,Plus de 90 min
-Any TSS,Tout TSS
-TSS up to 50,TSS jusqu'à 50
-TSS up to 75,TSS jusqu'à 75
-TSS up to 100,TSS jusqu'à 100
-TSS up to 150,TSS jusqu'à 150
-Any effort,Tout effort
-moderate,modéré
-hard,difficile
-very hard,très difficile
-Sort: %s,Tri : %s
-default,par défaut
-shortest,plus courtes
-longest,plus longues
-hardest,plus dures
-most TSS,TSS le plus élevé
-Reset filters,Réinitialiser
-%d workout,%d séance
-%d workouts,%d séances
-No workout matches these filters.,Aucune séance ne correspond à ces filtres.
-Total time,Durée totale
-Load,Charge
-Intensity,Intensité
-Peak,Pic
-Peak target,Cible maximale
-Name for your version,Nom de votre version
-Save as mine,Enregistrer ma version
-%s (mine),%s (ma version)
-Start workout,Lancer la séance
-%d min,%d min
-%d to %d W,de %d à %d W
-%d:%02d at %s%s,"%d:%02d, %s%s"
-Zone 2,Zone 2
-Duration (min),Durée (min)
-Intensity (% FTP),Intensité (% FTP)
-Endurance with Surges,Endurance avec accélérations
-Surges,Accélérations
-Base between surges (min),Base entre accélérations (min)
-Base (% FTP),Base (% FTP)
-Surge (% FTP),Accélération (% FTP)
-Tempo 2x20,Tempo 2x20
-Sets,Séries
-Set length (min),Durée d'une série (min)
-Rest (min),Récupération (min)
-Sweet Spot 3x12,Sweet Spot 3x12
-Free Ride + Sweet Spot,Sortie libre + Sweet Spot
-Free ride (min),Sortie libre (min)
-The workout needs at least one block.,La séance doit avoir au moins un bloc.
-Give the workout a name.,Donnez un nom à la séance.
-A workout lasts 10 hours at most.,Une séance dure 10 heures au plus.
-Sweet Spot,Sweet Spot
-Threshold 2x20,Seuil 2x20
-Over-Unders,Sur-sous seuil
-Cycles per set,Cycles par série
-Under (% FTP),Sous (% FTP)
-Over (% FTP),Sur (% FTP)
-Fractionné 30/30,Fractionné 30/30
-Repetitions,Répétitions
-Work (s),Effort (s)
-Rest (s),Récupération (s)
-Work (% FTP),Effort (% FTP)
-Rest (% FTP),Récupération (% FTP)
-Warm-up (min),Échauffement (min)
-VO2max 5x3,VO2max 5x3
-Work (min),Effort (min)
-Repetitions per set,Répétitions par série
-Sprints,Sprints
-Sprint,Sprint
-Sprint (s),Sprint (s)
-Long Climb,Longue montée
-Climbing,Montée
-Climb (min),Montée (min)
-Average (% FTP),Moyenne (% FTP)
-Col Simulation,Simulation de col
-Steps,Paliers
-Step (min),Palier (min)
-First step (% FTP),Premier palier (% FTP)
-Increase per step (%),Hausse par palier (%)
-Recovery Spin,Récupération active
-Ramp Test,Test rampe
-FTP test,Test FTP
-Increase per minute (%),Hausse par minute (%)
-Import workout,Importer une séance
-"Build one with New workout, import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.","Créez-en une avec Nouvelle séance, importez un fichier .zwo, .erg, .mrc ou .fit, ou enregistrez votre propre version d'une séance."
-Star a workout to keep it here.,Mettez une étoile à une séance pour la garder ici.
-%d block,%d bloc
-%d blocks,%d blocs
-Nothing is saved until you press Save.,Rien n'est enregistré avant d'appuyer sur Enregistrer.
-Cancel,Annuler
-Save workout,Enregistrer la séance
-"This file type can't be imported. Use a .zwo, .erg, .mrc or .fit file.","Ce type de fichier ne peut pas être importé. Utilisez un fichier .zwo, .erg, .mrc ou .fit."
-This file has no timed steps to ride.,Ce fichier n'a aucune étape chronométrée à rouler.
-This file is damaged and can't be read.,Ce fichier est endommagé et ne peut pas être lu.
-Some parts of the file were left out.,Certaines parties du fichier ont été ignorées.
-Watts were converted with your FTP of %d W.,Les watts ont été convertis avec votre FTP de %d W.
-Some steps had no time and were given a 5-minute length.,Certaines étapes n'avaient pas de durée et durent 5 minutes.
-Some steps had no power target and are ridden at 50 % FTP.,Certaines étapes n'avaient pas de cible de puissance et se roulent à 50 % FTP.
-Favourites,Favoris
-My workouts,Mes séances
-Library,Bibliothèque
-Ironman,Ironman
-Any race,Toute course
-Imported,Importée
-Custom,Personnalisée
-New workout,Nouvelle séance
-Edit workout,Modifier la séance
-My workout,Ma séance
-Edit,Modifier
-Edit a copy,Modifier une copie
-%s (copy),%s (copie)
-Steady,Constant
-Ramp,Rampe
-Add steady,Ajouter constant
-Add ramp,Ajouter une rampe
-Add free ride,Ajouter sortie libre
-Repeat,Répéter
-Ungroup,Dégrouper
-Move up,Monter
-Move down,Descendre
-Duplicate,Dupliquer
-Repeat with the next block,Répéter avec le bloc suivant
-Discard your changes to this workout?,Abandonner vos modifications de cette séance ?
-First Sweet Spot,Premier Sweet Spot
-First Threshold,Premier seuil
-First VO2max,Premier VO2max
-First Climb,Première montée
-Ironman Race Pace,Allure de course Ironman
-Triathlon,Triathlon
-70.3 Race Pace,Allure de course 70.3
-TT Race Efforts,Efforts de course CLM
-Race Week Openers,Déblocage semaine de course
-Another app holds the trainer. You ride on its power; ERG comes back when it lets go.,Une autre application contrôle le home trainer. Vous roulez sur sa puissance ; l'ERG revient quand elle le libère.
-ERG is back: %s is yours again.,L'ERG est de retour : %s est à nouveau à vous.
-Speed up to %d–%d km/h,Accélérez jusqu'à %d–%d km/h
-Stop pedalling,Arrêtez de pédaler
-Calibration done,Étalonnage terminé
-Calibration failed. Try again.,L'étalonnage a échoué. Réessayez.
-This trainer can't be calibrated from the app. Use its maker's app.,Ce home trainer ne peut pas être étalonné depuis l'application. Utilisez l'application de son fabricant.
-Show all devices,Afficher tous les appareils
-Supported trainers,Home trainers compatibles
-Trainer details,Détails du home trainer
-Calibrate,Étalonner
-Runs a spin-down so your trainer reads power right.,Lance un spin-down pour que votre home trainer mesure bien la puissance.
-"The rider and bike weight your trainer assumes, so climbs feel right for your real weight.","Le poids cycliste et vélo que suppose votre home trainer, pour que les montées collent à votre vrai poids."
-Steeper roads are capped at this grade.,Les routes plus raides sont plafonnées à cette pente.
-"Wake it by turning the pedals, then pick it from the list.","Réveillez-le en tournant les pédales, puis choisissez-le dans la liste."
-Search by brand or model,Rechercher par marque ou modèle
-"No trainer matches. If yours has Bluetooth FTMS, it should work.","Aucun home trainer ne correspond. Si le vôtre a le Bluetooth FTMS, il devrait fonctionner."
-Tested,Testé
-Should work,Devrait fonctionner
-Power only,Puissance seule
-Not supported,Non compatible
-"Bluetooth FTMS: ERG, level and simulation should all work.","Bluetooth FTMS : ERG, niveau et simulation devraient tous fonctionner."
-Bluetooth FTMS once its firmware is up to date in the maker's app.,Bluetooth FTMS une fois son firmware à jour dans l'application du fabricant.
-"Bluetooth FTMS. Virtual shifting is on by default for the Zwift Cog.","Bluetooth FTMS. Les vitesses virtuelles sont activées par défaut pour le Zwift Cog."
-Reads power and cadence over Bluetooth; you set the resistance yourself.,Lit la puissance et la cadence en Bluetooth ; vous réglez la résistance vous-même.
-Sends power over Bluetooth but can't be controlled: you set the resistance yourself.,Envoie la puissance en Bluetooth mais ne peut pas être piloté : vous réglez la résistance vous-même.
-No electronics. Add a Bluetooth power meter to ride with power.,Aucune électronique. Ajoutez un capteur de puissance Bluetooth pour rouler avec la puissance.
-"Ramp test over. Cool down, then press Finish.","Test rampe terminé. Récupérez, puis appuyez sur Terminer."
-Estimated FTP %d W,FTP estimée %d W
-75 %% of your best minute (%d W),75 %% de votre meilleure minute (%d W)
-%+d W from your current FTP (%d W),%+d W par rapport à votre FTP actuelle (%d W)
-Use as FTP,Utiliser comme FTP
-FTP set to %d W,FTP réglée à %d W
-More numbers,Plus de chiffres
-Your FTP is still the default,Votre FTP est encore celle par défaut
-Ramp test (20 min),Test rampe (20 min)
-Later,Plus tard
-Summit,Sommet
-Camera,Caméra
-Time of day,Moment de la journée
-Morning,Matin
-Golden hour,Heure dorée
-Night,Nuit
-On feel,Au ressenti
-Ride by effort,Roulez à l'effort
-%s left,%s restants
-%s · new best!,%s · nouveau record !
-%s · best %s,%s · record %s
-HR %d–%d bpm,FC %d–%d bpm
-%s to the top · %d m to climb · %s,%s jusqu'au sommet · %d m à monter · %s
-"Time of day must be morning, golden hour or night.","Le moment de la journée doit être matin, heure dorée ou nuit."
-Far,Loin
-Close-up,Gros plan
-Side,Côté
-First person,Première personne
-Back view,Vue de face
-Helicopter,Hélicoptère
-Try the demo,Essayer la démo
-Install Roulibrr as an app: open your browser menu and choose Install.,Installez Roulibrr comme une app : ouvrez le menu du navigateur et choisissez Installer.
-"15 minutes on the simulated trainer, pedalling on its own.","15 minutes sur le home trainer simulé, qui pédale tout seul."
-Nothing is saved.,Rien n'est enregistré.
-Start demo,Lancer la démo
-Graphics & display,Graphismes et affichage
-Pick for this computer,Choisir pour cet ordinateur
-FPS counter,Compteur d'images/s
-Full screen,Plein écran
-Numbers (up to 4),Chiffres (4 au plus)
-Look,Style
-Save image,Enregistrer l'image
-Could not make the image.,Impossible de créer l'image.
-Done,Terminé
-Share,Partager
-%d fps,%d im/s
-Keys,Touches
-Running at %d fps. Drop to %s graphics?,%d images/s. Passer en graphismes %s ?
-Keep,Garder
-Drop to %s,Passer en %s
-Demo finished · %d fps on average at %s graphics,Démo terminée · %d images/s en moyenne en graphismes %s
-Low,Bas
-Medium,Moyen
-High,Élevé
-Normalized power,Puissance normalisée
-Average heart rate,Fréquence cardiaque moyenne
-Average cadence,Cadence moyenne
-Max power,Puissance max
-Dark,Sombre
-Light,Clair
-Chart,Graphique
-Hold to finish,Maintenez pour terminer
-Pause or resume the ride,Mettre en pause ou reprendre la sortie
-Start a new lap,Commencer un nouveau tour
-"Harder: gear up, more effort or +","Plus dur : vitesse supérieure, plus d'effort ou +"
-"Easier: gear down, less effort or −","Plus facile : vitesse inférieure, moins d'effort ou −"
-Next camera view,Vue de caméra suivante
-Show or hide this list,Afficher ou masquer cette liste
-You can have at most %d profiles.,Vous pouvez avoir au plus %d profils.
-A name must be 1 to %d characters.,Un nom doit faire de 1 à %d caractères.
-%s is already used by another profile.,%s est déjà utilisé par un autre profil.
-Switch,Changer
-Who's riding?,Qui roule ?
-Name,Nom
-Delete %s? Their rides and settings are deleted too.,Supprimer %s ? Ses sorties et réglages seront aussi supprimés.
-Sprint,Sprint
-%d m sprint in %d m,Sprint de %d m dans %d m
-rival %d m ahead,rival %d m devant
-you lead by %d m,vous menez de %d m
-level with the rival,à hauteur du rival
-%d m sprint · %d m to go · %s · %s,Sprint de %d m · encore %d m · %s · %s
-You won by %.1f s,Vous gagnez de %.1f s
-Rival won by %.1f s,Le rival gagne de %.1f s
-Dead heat with the rival,Égalité avec le rival
-new best!,nouveau record !
-%s · %d W average · %d W peak,%s · %d W de moyenne · %d W au max
-Smart trainer,Home trainer connecté
-Ride controller,Commande de guidon
-Unknown device,Appareil inconnu
-My devices,Mes appareils
-Connecting...,Connexion...
-No devices found,Aucun appareil trouvé
-Search again,Rechercher à nouveau
-"For devices that don't show up, for example on a Chromebook.","Pour les appareils qui n'apparaissent pas, par exemple sur un Chromebook."
-Wake it: turn the pedals or put on the strap.,Réveillez-le : tournez les pédales ou mettez la ceinture.
-Close other apps that may be connected to it.,Fermez les autres applis qui y sont peut-être connectées.
-Try the Show all devices switch below.,Essayez l'option Afficher tous les appareils ci-dessous.
-"%s is not a trainer, heart rate strap or controller.","%s n'est ni un home trainer, ni une ceinture cardio, ni une commande."
-My rider,Mon cycliste
-Credits,Crédits
-Reduce motion,Réduire les animations
-Reduce motion must be on or off.,Réduire les animations doit être activé ou désactivé.
-Head,Tête
-Glasses,Lunettes
-Jersey,Maillot
-Pattern,Motif
-Shorts,Cuissard
-Shoes,Chaussures
-Skin,Peau
-Bike,Vélo
-Bike colour,Couleur du vélo
-Road helmet,Casque route
-Aero helmet,Casque aéro
-Urban helmet,Casque urbain
-Cycling cap,Casquette cycliste
-Beanie,Bonnet
-None,Aucun
-Sport glasses,Lunettes sport
-Round glasses,Lunettes rondes
-Blue,Bleu
-Red,Rouge
-Yellow,Jaune
-Green,Vert
-Black,Noir
-White,Blanc
-Pink,Rose
-Orange,Orange
-Plain,Uni
-Hoops,Cerclé
-Stripe,Bande
-Navy,Marine
-Grey,Gris
-Fair,Claire
-Tan,Hâlée
-Brown,Brune
-Deep,Foncée
-Generic bike,Vélo générique
-Bikes,Vélos
-Only the generic bike is bundled; it was made for Roulibrr.,Seul le vélo générique est fourni ; il a été créé pour Roulibrr.
-Rider and app,Cycliste et appli
-Rider skeleton (human template),Squelette du cycliste (modèle humain)
-Olive,Mate
-Select,Choisir
-Move,Se déplacer
-Esc,Échap
-Enter,Entrée
-Profile reset,Profil réinitialisé
-Unfinished ride,Sortie inachevée
-OK,OK
-Barlow fonts,Polices Barlow
-Quality,Qualité
-Best quality this computer runs smoothly,La meilleure qualité fluide sur cet ordinateur
-Delete profile,Supprimer le profil
-Settings,Réglages
-Pick before you start · hides when you pedal,Choisissez avant de partir · disparaît quand vous pédalez
-FTP %d,FTP %d
-Add rider,Ajouter un cycliste
-Manage profiles,Gérer les profils
-New rider,Nouveau cycliste
-Add a profile for someone who rides on this trainer.,Ajoutez un profil pour quelqu'un qui roule sur ce home trainer.
-Rider name,Nom du cycliste
-Colour,Couleur
-FTP (optional),FTP (facultatif)
-Weight (optional),Poids (facultatif)
-Don't know your FTP? Leave it empty and take the ramp test later to measure it.,Vous ne connaissez pas votre FTP ? Laissez vide et faites le test rampe plus tard pour la mesurer.
-Save rider,Enregistrer le cycliste
-Scan,Rechercher
-Scanning for Bluetooth devices...,Recherche d'appareils Bluetooth...
-"Wake your devices by turning the pedals, then turn on Scan.","Réveillez vos appareils en tournant les pédales, puis activez Rechercher."
-Grade difficulty,Difficulté des pentes
-Trainer mass,Masse du home trainer
-Max grade,Pente maximale
-Off,Désactivé
-Switch rider,Changer de cycliste
-Stored only on this device.,Enregistré uniquement sur cet appareil.
-Take the FTP test,Faire le test FTP
-FTP sets every workout target,La FTP fixe chaque cible d'entraînement
-optional,facultatif
-Targets at %d W FTP. Every number below follows your FTP.,Cibles pour une FTP de %d W. Tous les chiffres ci-dessous suivent votre FTP.
-Adjust,Réglages
-Blocks,Blocs
-Graphics,Graphismes
-Trainer / power,Home trainer / puissance
-Controller,Manette
-Change,Changer
-Use the simulated trainer,Utiliser le home trainer simulé
-Pick a trainer,Choisir un home trainer
-Pick a heart rate strap,Choisir une ceinture cardio
-Pick a controller,Choisir une manette
-More filters,Plus de filtres
-More filters (%d),Plus de filtres (%d)
-%d × %s,%d × %s
-Each device shows in the tile it fits; pick it to connect. %d found nearby.,Chaque appareil s'affiche dans la case qui lui correspond ; choisissez-le pour le connecter. %d trouvés à proximité.
-Last used,Dernier utilisé
-%d more,%d de plus
-trainer mass %s · max grade %d %%,masse du home trainer %s · pente max %d %%
-Next,Suivant
-Step %d of %d,Étape %d sur %d
-Measure your FTP,Mesurez votre FTP
-"Your FTP sets your training zones. A 20-minute ramp test measures it; you can take it later from Workouts.","Votre FTP fixe vos zones d'entraînement. Un test rampe de 20 minutes la mesure ; vous pourrez le faire plus tard depuis Séances."
-Setting up,Préparation
-Loading scenery,Chargement du décor
-Getting the riders ready,Préparation des cyclistes
-Building the road,Construction de la route
-Almost there,Presque prêt
-Show or hide the debug view,Afficher ou masquer la vue de débogage
-Virtual shifting on,Vitesses virtuelles activées
-Virtual shifting off: %s,Vitesses virtuelles désactivées : %s
-no controllable trainer,aucun home trainer pilotable
-ERG on,ERG activé
-switch off,interrupteur coupé
-Import map pack,Importer une carte
-Map packs,Cartes
-real terrain,relief réel
-Maps,Cartes
-%s is not a usable map pack.,%s n'est pas une carte utilisable.
-%s needs a newer version of Roulibrr.,%s demande une version plus récente de Roulibrr.
-Could not save the map pack: %s,Impossible d'enregistrer la carte : %s
-Imported the map pack %s.,Carte %s importée.
-Its elevation comes from the map pack.,Son altitude vient de la carte.
+keys,fr,de,es,it,pt,nl
+Back,Retour,Zurück,Atrás,Indietro,Voltar,Terug
+Roulibrr,Roulibrr,Roulibrr,Roulibrr,Roulibrr,Roulibrr,Roulibrr
+"Indoor cycling, fully offline.","Vélo d'intérieur, entièrement hors ligne.","Indoor-Radfahren, komplett offline.","Ciclismo indoor, totalmente sin conexión.","Ciclismo indoor, completamente offline.","Ciclismo indoor, totalmente offline.","Binnenfietsen, volledig offline."
+Ride,Rouler,Fahren,Rodar,Pedala,Pedalar,Rijden
+Workouts,Séances,Workouts,Entrenamientos,Allenamenti,Treinos,Trainingen
+Routes,Parcours,Strecken,Rutas,Percorsi,Percursos,Routes
+History,Historique,Verlauf,Historial,Cronologia,Histórico,Geschiedenis
+Profile,Profil,Profil,Perfil,Profilo,Perfil,Profiel
+Devices,Appareils,Geräte,Aparatos,Dispositivi,Aparelhos,Apparaten
+No trainer connected,Aucun home trainer connecté,Kein Trainer verbunden,Ningún rodillo conectado,Nessun rullo connesso,Nenhum rolo conectado,Geen trainer verbonden
+"An unfinished ride was found but it can't be read, so it was discarded.","Une sortie inachevée a été trouvée, mais elle est illisible : elle a été supprimée.","Eine unvollendete Fahrt wurde gefunden, ist aber unlesbar und wurde verworfen.","Se encontró una salida sin terminar, pero no se puede leer, así que se descartó.","È stata trovata un'uscita non finita, ma è illeggibile ed è stata eliminata.","Foi encontrada uma pedalada inacabada, mas não pode ser lida, por isso foi descartada.","Er is een onvoltooide rit gevonden, maar die is onleesbaar en daarom verwijderd."
+An unfinished ride of about %d min was found.,Une sortie inachevée d'environ %d min a été trouvée.,Eine unvollendete Fahrt von etwa %d min wurde gefunden.,Se encontró una salida sin terminar de unos %d min.,È stata trovata un'uscita non finita di circa %d min.,Foi encontrada uma pedalada inacabada de cerca de %d min.,Er is een onvoltooide rit van ongeveer %d min gevonden.
+Recover,Récupérer,Wiederherstellen,Recuperar,Recupera,Recuperar,Herstellen
+Discard,Abandonner,Verwerfen,Descartar,Scarta,Descartar,Weggooien
+Rider,Cycliste,Fahrer,Ciclista,Ciclista,Ciclista,Renner
+Units,Unités,Einheiten,Unidades,Unità,Unidades,Eenheden
+Metric,Métrique,Metrisch,Métrico,Metrico,Métrico,Metrisch
+Imperial,Impérial,Imperial,Imperial,Imperiale,Imperial,Imperiaal
+Language,Langue,Sprache,Idioma,Lingua,Idioma,Taal
+Automatic,Automatique,Automatisch,Automático,Automatica,Automático,Automatisch
+English,English,English,English,English,English,English
+Français,Français,Français,Français,Français,Français,Français
+Deutsch,Deutsch,Deutsch,Deutsch,Deutsch,Deutsch,Deutsch
+Español,Español,Español,Español,Español,Español,Español
+Italiano,Italiano,Italiano,Italiano,Italiano,Italiano,Italiano
+Português,Português,Português,Português,Português,Português,Português
+Nederlands,Nederlands,Nederlands,Nederlands,Nederlands,Nederlands,Nederlands
+Sound,Son,Ton,Sonido,Audio,Som,Geluid
+Mute,Muet,Stumm,Silencio,Muto,Mudo,Dempen
+Music,Musique,Musik,Música,Musica,Música,Muziek
+Ambient,Ambiance,Umgebung,Ambiente,Ambiente,Ambiente,Omgeving
+Cues,Signaux,Signale,Avisos,Segnali,Avisos,Signalen
+Rider weight,Poids du cycliste,Fahrergewicht,Peso del ciclista,Peso del ciclista,Peso do ciclista,Gewicht renner
+FTP,FTP,FTP,FTP,FTP,FTP,FTP
+Max heart rate,Fréquence cardiaque max,Maximale Herzfrequenz,Frecuencia cardiaca máx.,Frequenza cardiaca max,Frequência cardíaca máx.,Max. hartslag
+%s must be a number.,%s : saisissez un nombre.,%s muss eine Zahl sein.,%s debe ser un número.,%s deve essere un numero.,%s deve ser um número.,%s moet een getal zijn.
+%s must be between %.1f and %.1f %s.,%s : la valeur doit être comprise entre %.1f et %.1f %s.,%s muss zwischen %.1f und %.1f %s liegen.,%s debe estar entre %.1f y %.1f %s.,%s deve essere tra %.1f e %.1f %s.,%s deve estar entre %.1f e %.1f %s.,%s moet tussen %.1f en %.1f %s liggen.
+%s must be between %d and %d %s.,%s : la valeur doit être comprise entre %d et %d %s.,%s muss zwischen %d und %d %s liegen.,%s debe estar entre %d y %d %s.,%s deve essere tra %d e %d %s.,%s deve estar entre %d e %d %s.,%s moet tussen %d en %d %s liggen.
+"Your profile could not be read, so it was reset to the defaults.",Votre profil était illisible : il a été remis aux valeurs par défaut.,Dein Profil war unlesbar und wurde auf die Standardwerte zurückgesetzt.,"No se pudo leer tu perfil, así que se restableció a los valores por defecto.",Il tuo profilo era illeggibile ed è stato riportato ai valori predefiniti.,"Não foi possível ler o seu perfil, por isso voltou aos valores padrão.",Je profiel was onleesbaar en is teruggezet naar de standaardwaarden.
+Units must be metric or imperial.,Les unités doivent être métriques ou impériales.,Einheiten müssen metrisch oder imperial sein.,Las unidades deben ser métricas o imperiales.,Le unità devono essere metriche o imperiali.,As unidades devem ser métricas ou imperiais.,Eenheden moeten metrisch of imperiaal zijn.
+Language must be one of the listed languages.,La langue doit être l'une de celles proposées.,Die Sprache muss eine der angebotenen sein.,El idioma debe ser uno de la lista.,La lingua deve essere una di quelle elencate.,O idioma deve ser um dos listados.,De taal moet een van de vermelde talen zijn.
+Checking the Bluetooth adapter...,Vérification de l'adaptateur Bluetooth...,Bluetooth-Adapter wird geprüft...,Comprobando el adaptador Bluetooth...,Verifica dell'adattatore Bluetooth...,A verificar o adaptador Bluetooth...,Bluetooth-adapter controleren...
+"Bluetooth isn't available here. %s On the web, open the app in Chrome or Edge. You can still ride with the simulated trainer.","Le Bluetooth n'est pas disponible ici. %s Sur le web, ouvrez l'application dans Chrome ou Edge. Vous pouvez quand même rouler avec le home trainer simulé.",Bluetooth ist hier nicht verfügbar. %s Im Web öffne die App in Chrome oder Edge. Du kannst trotzdem mit dem simulierten Trainer fahren.,"Bluetooth no está disponible aquí. %s En la web, abre la app en Chrome o Edge. Puedes rodar igualmente con el rodillo simulado.","Il Bluetooth non è disponibile qui. %s Sul web, apri l'app in Chrome o Edge. Puoi comunque pedalare con il rullo simulato.","O Bluetooth não está disponível aqui. %s Na web, abra a app no Chrome ou Edge. Pode pedalar na mesma com o rolo simulado.",Bluetooth is hier niet beschikbaar. %s Open de app op het web in Chrome of Edge. Je kunt nog steeds rijden met de gesimuleerde trainer.
+Smart trainer or power meter,Home trainer connecté ou capteur de puissance,Smart-Trainer oder Powermeter,Rodillo inteligente o potenciómetro,Rullo smart o misuratore di potenza,Rolo inteligente ou medidor de potência,Slimme trainer of vermogensmeter
+Heart rate strap,Ceinture cardio,Herzfrequenzgurt,Banda de frecuencia cardiaca,Fascia cardio,Cinta cardíaca,Hartslagband
+Riding,Pédalage,Fahren,Rodando,In sella,Pedalar,Rijden
+How much of a road's gradient the trainer makes you feel on routes.,Part de la pente réelle que le home trainer vous fait ressentir sur les parcours.,Wie viel der Straßensteigung der Trainer dich auf Strecken spüren lässt.,Cuánta pendiente de la carretera te hace sentir el rodillo en las rutas.,Quanta pendenza della strada il rullo ti fa sentire sui percorsi.,Quanto da inclinação da estrada o rolo faz sentir nos percursos.,Hoeveel van de hellingsgraad van de weg de trainer je op routes laat voelen.
+Not connected,Non connecté,Nicht verbunden,No conectado,Non connesso,Não conectado,Niet verbonden
+Connected,Connecté,Verbunden,Conectado,Connesso,Conectado,Verbonden
+Disconnected,Déconnecté,Getrennt,Desconectado,Disconnesso,Desconectado,Verbinding verbroken
+Disconnect,Déconnecter,Trennen,Desconectar,Disconnetti,Desconectar,Verbreken
+Simulated: the Up/Down keys or − + set your cadence,Simulé : les flèches haut/bas ou − + règlent votre cadence,Simuliert: Pfeiltasten hoch/runter oder − + stellen deine Trittfrequenz ein,Simulado: las flechas arriba/abajo o − + ajustan tu cadencia,Simulato: le frecce su/giù o − + regolano la tua cadenza,Simulado: as setas cima/baixo ou − + ajustam a sua cadência,Gesimuleerd: de pijltjes omhoog/omlaag of − + stellen je cadans in
+ERG and simulation supported,ERG et simulation pris en charge,ERG und Simulation unterstützt,ERG y simulación compatibles,ERG e simulazione supportati,ERG e simulação suportados,ERG en simulatie ondersteund
+"Power only: you shift, the app reads your power","Puissance seule : vous changez de vitesse, l'application lit votre puissance","Nur Leistung: du schaltest, die App liest deine Leistung","Solo potencia: tú cambias de marcha, la app lee tu potencia","Solo potenza: cambi tu, l'app legge la tua potenza","Só potência: muda as mudanças, a app lê a sua potência","Alleen vermogen: jij schakelt, de app leest je vermogen"
+Heart rate,Fréquence cardiaque,Herzfrequenz,Frecuencia cardiaca,Frequenza cardiaca,Frequência cardíaca,Hartslag
+Simulated trainer,Home trainer simulé,Simulierter Trainer,Rodillo simulado,Rullo simulato,Rolo simulado,Gesimuleerde trainer
+"simulated, controllable","simulé, pilotable","simuliert, steuerbar","simulado, controlable","simulato, controllabile","simulado, controlável","gesimuleerd, bestuurbaar"
+controllable trainer,home trainer pilotable,steuerbarer Trainer,rodillo controlable,rullo controllabile,rolo controlável,bestuurbare trainer
+power only,puissance seule,nur Leistung,solo potencia,solo potenza,só potência,alleen vermogen
+heart rate,fréquence cardiaque,Herzfrequenz,frecuencia cardiaca,frequenza cardiaca,frequência cardíaca,hartslag
+Bluetooth permission was not granted.,L'autorisation Bluetooth n'a pas été accordée.,Die Bluetooth-Berechtigung wurde nicht erteilt.,No se concedió el permiso de Bluetooth.,L'autorizzazione Bluetooth non è stata concessa.,A permissão de Bluetooth não foi concedida.,Bluetooth-toestemming is niet gegeven.
+The Bluetooth plugin is missing from this build.,Le module Bluetooth est absent de cette version.,Das Bluetooth-Plugin fehlt in diesem Build.,Falta el plugin de Bluetooth en esta versión.,Il plugin Bluetooth manca in questa build.,O plugin Bluetooth falta nesta versão.,De Bluetooth-plugin ontbreekt in deze build.
+Bluetooth can't be used without the nearby devices permission. Allow it in the system settings.,Le Bluetooth ne peut pas fonctionner sans l'autorisation « Appareils à proximité ». Activez-la dans les réglages du système.,Bluetooth funktioniert nicht ohne die Berechtigung „Geräte in der Nähe“. Erlaube sie in den Systemeinstellungen.,Bluetooth no funciona sin el permiso de dispositivos cercanos. Actívalo en los ajustes del sistema.,Il Bluetooth non funziona senza l'autorizzazione dispositivi nelle vicinanze. Consentila nelle impostazioni di sistema.,O Bluetooth não funciona sem a permissão de dispositivos próximos. Permita-a nas definições do sistema.,Bluetooth werkt niet zonder de toestemming voor apparaten in de buurt. Sta die toe in de systeeminstellingen.
+%s refused control. Live data is still recorded.,%s a refusé le pilotage. Les données en direct sont quand même enregistrées.,%s hat die Steuerung abgelehnt. Live-Daten werden weiter aufgezeichnet.,%s rechazó el control. Los datos en directo se siguen grabando.,%s ha rifiutato il controllo. I dati in tempo reale sono comunque registrati.,%s recusou o controlo. Os dados em direto continuam a ser gravados.,%s weigerde de besturing. Live gegevens worden nog steeds opgenomen.
+%s rejected a command (op 0x%02x).,%s a rejeté une commande (op 0x%02x).,%s hat einen Befehl abgelehnt (op 0x%02x).,%s rechazó un comando (op 0x%02x).,%s ha rifiutato un comando (op 0x%02x).,%s rejeitou um comando (op 0x%02x).,%s weigerde een opdracht (op 0x%02x).
+%s is not a %s.,%s n'est pas reconnu comme %s.,%s ist kein %s.,%s no es un %s.,%s non è un %s.,%s não é um %s.,%s is geen %s.
+heart rate strap,ceinture cardio,Herzfrequenzgurt,banda de frecuencia cardiaca,fascia cardio,cinta cardíaca,hartslagband
+trainer or power meter,home trainer ou capteur de puissance,Trainer oder Powermeter,rodillo o potenciómetro,rullo o misuratore di potenza,rolo ou medidor de potência,trainer of vermogensmeter
+ride controller,commande de guidon,Lenker-Controller,mando de manillar,comando al manubrio,comando de guiador,stuurbediening
+"Ride controller (Zwift Click, Ride, Play)","Commande de guidon (Zwift Click, Ride, Play)","Lenker-Controller (Zwift Click, Ride, Play)","Mando de manillar (Zwift Click, Ride, Play)","Comando al manubrio (Zwift Click, Ride, Play)","Comando de guiador (Zwift Click, Ride, Play)","Stuurbediening (Zwift Click, Ride, Play)"
+Shift and − + buttons,Changement de vitesse et boutons − +,Schalten und − + Tasten,Cambios y botones − +,Cambio e pulsanti − +,Mudanças e botões − +,Schakelen en − + knoppen
+Virtual shifting,Vitesses virtuelles,Virtuelles Schalten,Cambios virtuales,Cambio virtuale,Mudanças virtuais,Virtueel schakelen
+"For Zwift Cog and other single-speed bikes: whenever ERG is off, the app holds a virtual gear. Shift with a controller, the Up/Down keys or the HUD's gear buttons.","Pour le Zwift Cog et les autres vélos monovitesse : dès que l'ERG est coupé, l'application gère un braquet virtuel. Changez de vitesse avec une commande, les flèches haut/bas ou les boutons de braquet du HUD.","Für Zwift Cog und andere Singlespeed-Räder: Sobald ERG aus ist, hält die App einen virtuellen Gang. Schalte mit einem Controller, den Pfeiltasten hoch/runter oder den Gangtasten im HUD.","Para el Zwift Cog y otras bicis de una velocidad: cuando ERG está apagado, la app mantiene una marcha virtual. Cambia con un mando, las flechas arriba/abajo o los botones de marcha del HUD.","Per Zwift Cog e altre bici a velocità singola: quando l'ERG è spento, l'app tiene un rapporto virtuale. Cambia con un comando, le frecce su/giù o i pulsanti del rapporto nell'HUD.","Para o Zwift Cog e outras bicicletas de uma velocidade: sempre que o ERG está desligado, a app mantém uma mudança virtual. Mude com um comando, as setas cima/baixo ou os botões de mudança do HUD.","Voor de Zwift Cog en andere fietsen met één versnelling: zodra ERG uit staat, houdt de app een virtuele versnelling aan. Schakel met een bediening, de pijltjes omhoog/omlaag of de versnellingsknoppen in de HUD."
+Gear,Braquet,Gang,Marcha,Rapporto,Mudança,Versnelling
+%s disconnected.,%s déconnecté.,%s getrennt.,%s desconectado.,%s disconnesso.,%s desconectado.,%s verbinding verbroken.
+No rides yet. Finished rides show up here.,Aucune sortie pour l'instant. Les sorties terminées s'affichent ici.,Noch keine Fahrten. Beendete Fahrten erscheinen hier.,Aún no hay salidas. Las salidas terminadas aparecen aquí.,Ancora nessuna uscita. Le uscite finite appaiono qui.,Ainda sem pedaladas. As pedaladas terminadas aparecem aqui.,Nog geen ritten. Voltooide ritten verschijnen hier.
+Unreadable ride,Sortie illisible,Unlesbare Fahrt,Salida ilegible,Uscita illeggibile,Pedalada ilegível,Onleesbare rit
+"%s · this ride can't be read, so it can only be deleted","%s · cette sortie est illisible, elle peut seulement être supprimée",%s · diese Fahrt ist unlesbar und kann nur gelöscht werden,"%s · esta salida no se puede leer, solo se puede borrar","%s · questa uscita è illeggibile, si può solo eliminare","%s · esta pedalada não pode ser lida, só pode ser apagada",%s · deze rit is onleesbaar en kan alleen worden verwijderd
+Delete,Supprimer,Löschen,Borrar,Elimina,Apagar,Verwijderen
+Delete this ride?,Supprimer cette sortie ?,Diese Fahrt löschen?,¿Borrar esta salida?,Eliminare questa uscita?,Apagar esta pedalada?,Deze rit verwijderen?
+Open,Ouvrir,Öffnen,Abrir,Apri,Abrir,Openen
+That ride can't be read; it can only be deleted.,Cette sortie est illisible ; elle peut seulement être supprimée.,Diese Fahrt ist unlesbar; sie kann nur gelöscht werden.,Esa salida no se puede leer; solo se puede borrar.,Questa uscita è illeggibile; si può solo eliminare.,Essa pedalada não pode ser lida; só pode ser apagada.,Die rit is onleesbaar; hij kan alleen worden verwijderd.
+Could not delete the ride: %s,Impossible de supprimer la sortie : %s,Fahrt konnte nicht gelöscht werden: %s,No se pudo borrar la salida: %s,Impossibile eliminare l'uscita: %s,Não foi possível apagar a pedalada: %s,Kan de rit niet verwijderen: %s
+Could not save the ride: %s,Impossible d'enregistrer la sortie : %s,Fahrt konnte nicht gespeichert werden: %s,No se pudo guardar la salida: %s,Impossibile salvare l'uscita: %s,Não foi possível guardar a pedalada: %s,Kan de rit niet opslaan: %s
+Free ride,Sortie libre,Freie Fahrt,Rodaje libre,Uscita libera,Pedal livre,Vrije rit
+Distance,Distance,Distanz,Distancia,Distanza,Distância,Afstand
+Moving time,Temps en mouvement,Fahrzeit,Tiempo en movimiento,Tempo in movimento,Tempo em movimento,Rijtijd
+Average power,Puissance moyenne,Durchschnittsleistung,Potencia media,Potenza media,Potência média,Gemiddeld vermogen
+Training load,Charge d'entraînement,Trainingsbelastung,Carga de entrenamiento,Carico di allenamento,Carga de treino,Trainingsbelasting
+NP %s W · IF %s · max %s W · avg cadence %s rpm · avg heart rate %s bpm · %s elapsed,NP %s W · IF %s · max %s W · cadence moy. %s rpm · FC moy. %s bpm · %s au total,NP %s W · IF %s · max %s W · Ø Trittfrequenz %s rpm · Ø Herzfrequenz %s bpm · %s gesamt,NP %s W · IF %s · máx. %s W · cadencia media %s rpm · FC media %s bpm · %s en total,NP %s W · IF %s · max %s W · cadenza media %s rpm · FC media %s bpm · %s totali,NP %s W · IF %s · máx. %s W · cadência média %s rpm · FC média %s bpm · %s no total,NP %s W · IF %s · max %s W · gem. cadans %s rpm · gem. hartslag %s bpm · %s totaal
+Power and heart rate,Puissance et fréquence cardiaque,Leistung und Herzfrequenz,Potencia y frecuencia cardiaca,Potenza e frequenza cardiaca,Potência e frequência cardíaca,Vermogen en hartslag
+Discard this ride? It will not be saved.,Abandonner cette sortie ? Elle ne sera pas enregistrée.,Diese Fahrt verwerfen? Sie wird nicht gespeichert.,¿Descartar esta salida? No se guardará.,Scartare questa uscita? Non verrà salvata.,Descartar esta pedalada? Não será guardada.,Deze rit weggooien? Hij wordt niet opgeslagen.
+Export .fit,Exporter .fit,.fit exportieren,Exportar .fit,Esporta .fit,Exportar .fit,.fit exporteren
+Export .gpx,Exporter .gpx,.gpx exportieren,Exportar .gpx,Esporta .gpx,Exportar .gpx,.gpx exporteren
+Save,Enregistrer,Speichern,Guardar,Salva,Guardar,Opslaan
+Close,Fermer,Schließen,Cerrar,Chiudi,Fechar,Sluiten
+More,Plus,Mehr,Más,Altro,Mais,Meer
+Laps,Tours,Runden,Vueltas,Giri,Voltas,Ronden
+Lap,Tour,Runde,Vuelta,Giro,Volta,Ronde
+Time,Temps,Zeit,Tiempo,Tempo,Tempo,Tijd
+Power,Puissance,Leistung,Potencia,Potenza,Potência,Vermogen
+HR,FC,HF,FC,FC,FC,HS
+Best,Meilleur,Beste,Mejor,Migliore,Melhor,Beste
+Time in zones,Temps par zone,Zeit in Zonen,Tiempo en zonas,Tempo nelle zone,Tempo por zona,Tijd per zone
+Sunday,dimanche,Sonntag,domingo,domenica,domingo,zondag
+Monday,lundi,Montag,lunes,lunedì,segunda-feira,maandag
+Tuesday,mardi,Dienstag,martes,martedì,terça-feira,dinsdag
+Wednesday,mercredi,Mittwoch,miércoles,mercoledì,quarta-feira,woensdag
+Thursday,jeudi,Donnerstag,jueves,giovedì,quinta-feira,donderdag
+Friday,vendredi,Freitag,viernes,venerdì,sexta-feira,vrijdag
+Saturday,samedi,Samstag,sábado,sabato,sábado,zaterdag
+January,janvier,Januar,enero,gennaio,janeiro,januari
+February,février,Februar,febrero,febbraio,fevereiro,februari
+March,mars,März,marzo,marzo,março,maart
+April,avril,April,abril,aprile,abril,april
+May,mai,Mai,mayo,maggio,maio,mei
+June,juin,Juni,junio,giugno,junho,juni
+July,juillet,Juli,julio,luglio,julho,juli
+August,août,August,agosto,agosto,agosto,augustus
+September,septembre,September,septiembre,settembre,setembro,september
+October,octobre,Oktober,octubre,ottobre,outubro,oktober
+November,novembre,November,noviembre,novembre,novembro,november
+December,décembre,Dezember,diciembre,dicembre,dezembro,december
+Recovery,Récupération,Erholung,Recuperación,Recupero,Recuperação,Herstel
+Endurance,Endurance,Ausdauer,Resistencia,Resistenza,Resistência,Duur
+Tempo,Tempo,Tempo,Tempo,Tempo,Tempo,Tempo
+Threshold,Seuil,Schwelle,Umbral,Soglia,Limiar,Drempel
+VO2max,VO2max,VO2max,VO2max,VO2max,VO2max,VO2max
+Anaerobic,Anaérobie,Anaerob,Anaeróbico,Anaerobico,Anaeróbico,Anaeroob
+Neuromuscular,Neuromusculaire,Neuromuskulär,Neuromuscular,Neuromuscolare,Neuromuscular,Neuromusculair
+Could not save %s: %s,Impossible d'enregistrer %s : %s,%s konnte nicht gespeichert werden: %s,No se pudo guardar %s: %s,Impossibile salvare %s: %s,Não foi possível guardar %s: %s,Kan %s niet opslaan: %s
+Saved to Downloads/%s,Enregistré dans Téléchargements/%s,Gespeichert unter Downloads/%s,Guardado en Descargas/%s,Salvato in Download/%s,Guardado em Transferências/%s,Opgeslagen in Downloads/%s
+Lap %d,Tour %d,Runde %d,Vuelta %d,Giro %d,Volta %d,Ronde %d
+best %s,meilleur %s,beste %s,mejor %s,migliore %s,melhor %s,beste %s
+Start,Démarrer,Start,Empezar,Avvia,Iniciar,Start
+Pause,Pause,Pause,Pausa,Pausa,Pausa,Pauze
+Resume,Reprendre,Fortsetzen,Reanudar,Riprendi,Retomar,Hervatten
+Finish,Terminer,Beenden,Terminar,Termina,Terminar,Afronden
+Your effort,Votre effort,Deine Anstrengung,Tu esfuerzo,Il tuo sforzo,O seu esforço,Jouw inspanning
+Skip,Passer,Überspringen,Saltar,Salta,Saltar,Overslaan
++1 min,+1 min,+1 min,+1 min,+1 min,+1 min,+1 min
+Speed,Vitesse,Tempo,Velocidad,Velocità,Velocidade,Snelheid
+Cadence,Cadence,Trittfrequenz,Cadencia,Cadenza,Cadência,Cadans
+Start pedalling to begin,Pédalez pour commencer,"Tritt in die Pedale, um zu starten",Pedalea para empezar,Pedala per iniziare,Pedale para começar,Begin te trappen om te starten
+Paused · Start pedalling to resume,En pause · Pédalez pour reprendre,"Pausiert · Tritt in die Pedale, um fortzufahren",En pausa · Pedalea para reanudar,In pausa · Pedala per riprendere,Em pausa · Pedale para retomar,Gepauzeerd · Trap om verder te gaan
+Your power meter went quiet,Votre capteur de puissance ne répond plus,Dein Powermeter sendet nichts mehr,Tu potenciómetro dejó de enviar datos,Il misuratore di potenza non trasmette più,O seu medidor de potência deixou de enviar dados,Je vermogensmeter zendt niets meer
+%s reconnected.,%s reconnecté.,%s wieder verbunden.,%s reconectado.,%s riconnesso.,%s reconectado.,%s opnieuw verbonden.
+Continue,Continuer,Weiter,Continuar,Continua,Continuar,Doorgaan
+Reconnect,Reconnecter,Neu verbinden,Reconectar,Riconnetti,Reconectar,Opnieuw verbinden
+on feel,au ressenti,nach Gefühl,a sensaciones,a sensazione,por sensação,op gevoel
+target %d W,cible %d W,Ziel %d W,objetivo %d W,obiettivo %d W,alvo %d W,doel %d W
+Workout complete.,Séance terminée.,Workout abgeschlossen.,Entrenamiento completado.,Allenamento completato.,Treino concluído.,Training voltooid.
+Route complete.,Parcours terminé.,Strecke abgeschlossen.,Ruta completada.,Percorso completato.,Percurso concluído.,Route voltooid.
+%s · %s done,%s · %s parcourus,%s · %s geschafft,%s · %s recorridos,%s · %s percorsi,%s · %s feitos,%s · %s afgelegd
+ %d of %d, %d sur %d, %d von %d, %d de %d, %d di %d, %d de %d, %d van %d
+Next: %s %s at %d W,Suivant : %s %s à %d W,Als Nächstes: %s %s bei %d W,Siguiente: %s %s a %d W,Prossimo: %s %s a %d W,A seguir: %s %s a %d W,Volgende: %s %s op %d W
+Last block,Dernier bloc,Letzter Block,Último bloque,Ultimo blocco,Último bloco,Laatste blok
+free ride,sortie libre,freie Fahrt,rodaje libre,uscita libera,pedal livre,vrije rit
+Next: %s free ride,Suivant : %s sortie libre,Als Nächstes: %s freie Fahrt,Siguiente: %s rodaje libre,Prossimo: %s uscita libera,A seguir: %s pedal livre,Volgende: %s vrije rit
+%d:%02d free ride,"%d:%02d, sortie libre",%d:%02d freie Fahrt,%d:%02d rodaje libre,%d:%02d uscita libera,%d:%02d pedal livre,%d:%02d vrije rit
+recovery,récupération,Erholung,recuperación,recupero,recuperação,herstel
+easy,facile,locker,suave,facile,leve,rustig
+tempo,tempo,Tempo,tempo,tempo,tempo,tempo
+threshold,seuil,Schwelle,umbral,soglia,limiar,drempel
+anaerobic,anaérobie,anaerob,anaeróbico,anaerobico,anaeróbico,anaeroob
+Real roads with their real gradient. Bring your own as a GPX file.,De vraies routes avec leur vraie pente. Ajoutez les vôtres en fichier GPX.,Echte Straßen mit ihrer echten Steigung. Bring deine eigenen als GPX-Datei mit.,Carreteras reales con su pendiente real. Añade las tuyas como archivo GPX.,Strade vere con la loro vera pendenza. Aggiungi le tue come file GPX.,Estradas reais com a sua inclinação real. Traga as suas como ficheiro GPX.,Echte wegen met hun echte helling. Voeg je eigen toe als GPX-bestand.
+Import GPX,Importer un GPX,GPX importieren,Importar GPX,Importa GPX,Importar GPX,GPX importeren
+%s · %d m climbing · %s,%s · %d m de dénivelé · %s,%s · %d Hm · %s,%s · %d m de desnivel · %s,%s · %d m di dislivello · %s,%s · %d m de subida · %s,%s · %d hm · %s
+bundled,inclus,mitgeliefert,incluida,incluso,incluído,meegeleverd
+imported,importé,importiert,importada,importato,importado,geïmporteerd
+No elevation data: ridden flat,Pas de données d'altitude : roulé à plat,Keine Höhendaten: flach gefahren,Sin datos de altitud: se rueda en llano,Nessun dato di altitudine: percorso in piano,Sem dados de altitude: pedalado em plano,Geen hoogtegegevens: vlak gereden
+Delete %s?,Supprimer %s ?,%s löschen?,¿Borrar %s?,Eliminare %s?,Apagar %s?,%s verwijderen?
+This route can't be read.,Ce parcours est illisible.,Diese Strecke ist unlesbar.,Esta ruta no se puede leer.,Questo percorso è illeggibile.,Este percurso não pode ser lido.,Deze route is onleesbaar.
+%s has no usable track or route points.,%s ne contient aucun point de trace ou de parcours utilisable.,%s hat keine nutzbaren Track- oder Routenpunkte.,%s no tiene puntos de track o ruta utilizables.,%s non ha punti traccia o percorso utilizzabili.,%s não tem pontos de trilho ou percurso utilizáveis.,%s heeft geen bruikbare track- of routepunten.
+Could not save the route: %s,Impossible d'enregistrer le parcours : %s,Strecke konnte nicht gespeichert werden: %s,No se pudo guardar la ruta: %s,Impossibile salvare il percorso: %s,Não foi possível guardar o percurso: %s,Kan de route niet opslaan: %s
+"It has no elevation data, so it will be ridden flat.",Il n'a pas de données d'altitude : il sera roulé à plat.,Sie hat keine Höhendaten und wird daher flach gefahren.,"No tiene datos de altitud, así que se rodará en llano.","Non ha dati di altitudine, quindi sarà percorso in piano.","Não tem dados de altitude, por isso será pedalado em plano.","Er zijn geen hoogtegegevens, dus hij wordt vlak gereden."
+Imported %s.%s,%s importé.%s,%s importiert.%s,%s importado.%s,%s importato.%s,%s importado.%s,%s geïmporteerd.%s
+"Bundled routes © OpenStreetMap contributors (ODbL), routed with BRouter, elevation from SRTM.","Parcours inclus © contributeurs OpenStreetMap (ODbL), itinéraires BRouter, altitude SRTM.","Mitgelieferte Strecken © OpenStreetMap-Mitwirkende (ODbL), geroutet mit BRouter, Höhen von SRTM.","Rutas incluidas © colaboradores de OpenStreetMap (ODbL), trazadas con BRouter, altitud de SRTM.","Percorsi inclusi © contributori OpenStreetMap (ODbL), tracciati con BRouter, altitudine da SRTM.","Percursos incluídos © colaboradores do OpenStreetMap (ODbL), traçados com BRouter, altitude do SRTM.","Meegeleverde routes © OpenStreetMap-bijdragers (ODbL), gerouteerd met BRouter, hoogte van SRTM."
+Search by name or goal,Chercher par nom ou objectif,Nach Name oder Ziel suchen,Buscar por nombre u objetivo,Cerca per nome o obiettivo,Procurar por nome ou objetivo,Zoeken op naam of doel
+All goals,Tous les objectifs,Alle Ziele,Todos los objetivos,Tutti gli obiettivi,Todos os objetivos,Alle doelen
+Any length,Toutes durées,Jede Länge,Cualquier duración,Qualsiasi durata,Qualquer duração,Elke duur
+Up to 30 min,30 min max,Bis 30 min,Hasta 30 min,Fino a 30 min,Até 30 min,Tot 30 min
+Up to 45 min,45 min max,Bis 45 min,Hasta 45 min,Fino a 45 min,Até 45 min,Tot 45 min
+30-60 min,30-60 min,30-60 min,30-60 min,30-60 min,30-60 min,30-60 min
+60-90 min,60-90 min,60-90 min,60-90 min,60-90 min,60-90 min,60-90 min
+Over 90 min,Plus de 90 min,Über 90 min,Más de 90 min,Oltre 90 min,Mais de 90 min,Meer dan 90 min
+Any TSS,Tout TSS,Jeder TSS,Cualquier TSS,Qualsiasi TSS,Qualquer TSS,Elke TSS
+TSS up to 50,TSS jusqu'à 50,TSS bis 50,TSS hasta 50,TSS fino a 50,TSS até 50,TSS tot 50
+TSS up to 75,TSS jusqu'à 75,TSS bis 75,TSS hasta 75,TSS fino a 75,TSS até 75,TSS tot 75
+TSS up to 100,TSS jusqu'à 100,TSS bis 100,TSS hasta 100,TSS fino a 100,TSS até 100,TSS tot 100
+TSS up to 150,TSS jusqu'à 150,TSS bis 150,TSS hasta 150,TSS fino a 150,TSS até 150,TSS tot 150
+Any effort,Tout effort,Jede Intensität,Cualquier esfuerzo,Qualsiasi sforzo,Qualquer esforço,Elke inspanning
+moderate,modéré,mittel,moderado,moderato,moderado,gemiddeld
+hard,difficile,hart,duro,duro,duro,zwaar
+very hard,très difficile,sehr hart,muy duro,molto duro,muito duro,zeer zwaar
+Sort: %s,Tri : %s,Sortierung: %s,Orden: %s,Ordine: %s,Ordem: %s,Sorteren: %s
+default,par défaut,Standard,por defecto,predefinito,padrão,standaard
+shortest,plus courtes,kürzeste,más cortos,più brevi,mais curtos,kortste
+longest,plus longues,längste,más largos,più lunghi,mais longos,langste
+hardest,plus dures,härteste,más duros,più duri,mais duros,zwaarste
+most TSS,TSS le plus élevé,höchster TSS,más TSS,TSS più alto,mais TSS,meeste TSS
+Reset filters,Réinitialiser,Filter zurücksetzen,Quitar filtros,Azzera filtri,Limpar filtros,Filters wissen
+%d workout,%d séance,%d Workout,%d entrenamiento,%d allenamento,%d treino,%d training
+%d workouts,%d séances,%d Workouts,%d entrenamientos,%d allenamenti,%d treinos,%d trainingen
+No workout matches these filters.,Aucune séance ne correspond à ces filtres.,Kein Workout passt zu diesen Filtern.,Ningún entrenamiento coincide con estos filtros.,Nessun allenamento corrisponde a questi filtri.,Nenhum treino corresponde a estes filtros.,Geen training past bij deze filters.
+Total time,Durée totale,Gesamtzeit,Tiempo total,Tempo totale,Tempo total,Totale tijd
+Load,Charge,Belastung,Carga,Carico,Carga,Belasting
+Intensity,Intensité,Intensität,Intensidad,Intensità,Intensidade,Intensiteit
+Peak,Pic,Spitze,Pico,Picco,Pico,Piek
+Peak target,Cible maximale,Spitzenziel,Objetivo máximo,Obiettivo massimo,Alvo máximo,Piekdoel
+Name for your version,Nom de votre version,Name deiner Version,Nombre de tu versión,Nome della tua versione,Nome da sua versão,Naam van je versie
+Save as mine,Enregistrer ma version,Als meine speichern,Guardar como mío,Salva come mio,Guardar como meu,Opslaan als de mijne
+%s (mine),%s (ma version),%s (meine),%s (mío),%s (mio),%s (meu),%s (mijn)
+Start workout,Lancer la séance,Workout starten,Empezar entrenamiento,Avvia allenamento,Iniciar treino,Training starten
+%d min,%d min,%d min,%d min,%d min,%d min,%d min
+%d to %d W,de %d à %d W,%d bis %d W,de %d a %d W,da %d a %d W,de %d a %d W,%d tot %d W
+%d:%02d at %s%s,"%d:%02d, %s%s",%d:%02d bei %s%s,%d:%02d a %s%s,%d:%02d a %s%s,%d:%02d a %s%s,%d:%02d op %s%s
+Zone 2,Zone 2,Zone 2,Zona 2,Zona 2,Zona 2,Zone 2
+Duration (min),Durée (min),Dauer (min),Duración (min),Durata (min),Duração (min),Duur (min)
+Intensity (% FTP),Intensité (% FTP),Intensität (% FTP),Intensidad (% FTP),Intensità (% FTP),Intensidade (% FTP),Intensiteit (% FTP)
+Endurance with Surges,Endurance avec accélérations,Ausdauer mit Antritten,Resistencia con aceleraciones,Resistenza con allunghi,Resistência com acelerações,Duur met versnellingen
+Surges,Accélérations,Antritte,Aceleraciones,Allunghi,Acelerações,Versnellingen
+Base between surges (min),Base entre accélérations (min),Basis zwischen Antritten (min),Base entre aceleraciones (min),Base tra allunghi (min),Base entre acelerações (min),Basis tussen versnellingen (min)
+Base (% FTP),Base (% FTP),Basis (% FTP),Base (% FTP),Base (% FTP),Base (% FTP),Basis (% FTP)
+Surge (% FTP),Accélération (% FTP),Antritt (% FTP),Aceleración (% FTP),Allungo (% FTP),Aceleração (% FTP),Versnelling (% FTP)
+Tempo 2x20,Tempo 2x20,Tempo 2x20,Tempo 2x20,Tempo 2x20,Tempo 2x20,Tempo 2x20
+Sets,Séries,Sätze,Series,Serie,Séries,Sets
+Set length (min),Durée d'une série (min),Satzlänge (min),Duración de serie (min),Durata serie (min),Duração da série (min),Setduur (min)
+Rest (min),Récupération (min),Pause (min),Descanso (min),Recupero (min),Descanso (min),Rust (min)
+Sweet Spot 3x12,Sweet Spot 3x12,Sweet Spot 3x12,Sweet Spot 3x12,Sweet Spot 3x12,Sweet Spot 3x12,Sweet Spot 3x12
+Free Ride + Sweet Spot,Sortie libre + Sweet Spot,Freie Fahrt + Sweet Spot,Rodaje libre + Sweet Spot,Uscita libera + Sweet Spot,Pedal livre + Sweet Spot,Vrije rit + Sweet Spot
+Free ride (min),Sortie libre (min),Freie Fahrt (min),Rodaje libre (min),Uscita libera (min),Pedal livre (min),Vrije rit (min)
+The workout needs at least one block.,La séance doit avoir au moins un bloc.,Das Workout braucht mindestens einen Block.,El entrenamiento necesita al menos un bloque.,L'allenamento deve avere almeno un blocco.,O treino precisa de pelo menos um bloco.,De training heeft minstens één blok nodig.
+Give the workout a name.,Donnez un nom à la séance.,Gib dem Workout einen Namen.,Ponle un nombre al entrenamiento.,Dai un nome all'allenamento.,Dê um nome ao treino.,Geef de training een naam.
+A workout lasts 10 hours at most.,Une séance dure 10 heures au plus.,Ein Workout dauert höchstens 10 Stunden.,Un entrenamiento dura 10 horas como máximo.,Un allenamento dura al massimo 10 ore.,Um treino dura no máximo 10 horas.,Een training duurt hooguit 10 uur.
+Sweet Spot,Sweet Spot,Sweet Spot,Sweet Spot,Sweet Spot,Sweet Spot,Sweet Spot
+Threshold 2x20,Seuil 2x20,Schwelle 2x20,Umbral 2x20,Soglia 2x20,Limiar 2x20,Drempel 2x20
+Over-Unders,Sur-sous seuil,Over-Unders,Over-Unders,Over-Under,Over-Unders,Over-Unders
+Cycles per set,Cycles par série,Zyklen pro Satz,Ciclos por serie,Cicli per serie,Ciclos por série,Cycli per set
+Under (% FTP),Sous (% FTP),Unter (% FTP),Por debajo (% FTP),Sotto (% FTP),Abaixo (% FTP),Onder (% FTP)
+Over (% FTP),Sur (% FTP),Über (% FTP),Por encima (% FTP),Sopra (% FTP),Acima (% FTP),Boven (% FTP)
+Fractionné 30/30,Fractionné 30/30,Intervalle 30/30,Intervalos 30/30,Intervalli 30/30,Intervalos 30/30,Intervallen 30/30
+Repetitions,Répétitions,Wiederholungen,Repeticiones,Ripetute,Repetições,Herhalingen
+Work (s),Effort (s),Belastung (s),Esfuerzo (s),Lavoro (s),Esforço (s),Inspanning (s)
+Rest (s),Récupération (s),Pause (s),Descanso (s),Recupero (s),Descanso (s),Rust (s)
+Work (% FTP),Effort (% FTP),Belastung (% FTP),Esfuerzo (% FTP),Lavoro (% FTP),Esforço (% FTP),Inspanning (% FTP)
+Rest (% FTP),Récupération (% FTP),Pause (% FTP),Descanso (% FTP),Recupero (% FTP),Descanso (% FTP),Rust (% FTP)
+Warm-up (min),Échauffement (min),Aufwärmen (min),Calentamiento (min),Riscaldamento (min),Aquecimento (min),Opwarming (min)
+VO2max 5x3,VO2max 5x3,VO2max 5x3,VO2max 5x3,VO2max 5x3,VO2max 5x3,VO2max 5x3
+Work (min),Effort (min),Belastung (min),Esfuerzo (min),Lavoro (min),Esforço (min),Inspanning (min)
+Repetitions per set,Répétitions par série,Wiederholungen pro Satz,Repeticiones por serie,Ripetute per serie,Repetições por série,Herhalingen per set
+Sprints,Sprints,Sprints,Sprints,Sprint,Sprints,Sprints
+Sprint,Sprint,Sprint,Sprint,Sprint,Sprint,Sprint
+Sprint (s),Sprint (s),Sprint (s),Sprint (s),Sprint (s),Sprint (s),Sprint (s)
+Long Climb,Longue montée,Langer Anstieg,Subida larga,Salita lunga,Subida longa,Lange klim
+Climbing,Montée,Klettern,Escalada,Salita,Subida,Klimmen
+Climb (min),Montée (min),Anstieg (min),Subida (min),Salita (min),Subida (min),Klim (min)
+Average (% FTP),Moyenne (% FTP),Durchschnitt (% FTP),Media (% FTP),Media (% FTP),Média (% FTP),Gemiddeld (% FTP)
+Col Simulation,Simulation de col,Pass-Simulation,Simulación de puerto,Simulazione di passo,Simulação de montanha,Colsimulatie
+Steps,Paliers,Stufen,Escalones,Gradini,Degraus,Trappen
+Step (min),Palier (min),Stufe (min),Escalón (min),Gradino (min),Degrau (min),Trap (min)
+First step (% FTP),Premier palier (% FTP),Erste Stufe (% FTP),Primer escalón (% FTP),Primo gradino (% FTP),Primeiro degrau (% FTP),Eerste trap (% FTP)
+Increase per step (%),Hausse par palier (%),Steigerung pro Stufe (%),Aumento por escalón (%),Aumento per gradino (%),Aumento por degrau (%),Verhoging per trap (%)
+Recovery Spin,Récupération active,Lockeres Ausrollen,Rodaje de recuperación,Pedalata di recupero,Pedal de recuperação,Hersteltraining
+Ramp Test,Test rampe,Rampentest,Test de rampa,Test a rampa,Teste em rampa,Ramptest
+FTP test,Test FTP,FTP-Test,Test FTP,Test FTP,Teste FTP,FTP-test
+Increase per minute (%),Hausse par minute (%),Steigerung pro Minute (%),Aumento por minuto (%),Aumento al minuto (%),Aumento por minuto (%),Verhoging per minuut (%)
+Import workout,Importer une séance,Workout importieren,Importar,Importa,Importar treino,Training importeren
+"Build one with New workout, import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.","Créez-en une avec Nouvelle séance, importez un fichier .zwo, .erg, .mrc ou .fit, ou enregistrez votre propre version d'une séance.","Erstelle eines mit Neues Workout, importiere eine .zwo-, .erg-, .mrc- oder .fit-Datei oder speichere deine eigene Version eines Workouts.","Crea uno con Nuevo entrenamiento, importa un archivo .zwo, .erg, .mrc o .fit, o guarda tu propia versión de un entrenamiento.","Creane uno con Nuovo allenamento, importa un file .zwo, .erg, .mrc o .fit, o salva la tua versione di un allenamento.","Crie um com Novo treino, importe um ficheiro .zwo, .erg, .mrc ou .fit, ou guarde a sua versão de um treino.","Maak er een met Nieuwe training, importeer een .zwo-, .erg-, .mrc- of .fit-bestand, of sla je eigen versie van een training op."
+Star a workout to keep it here.,Mettez une étoile à une séance pour la garder ici.,"Markiere ein Workout mit einem Stern, um es hier zu behalten.",Marca un entrenamiento con una estrella para guardarlo aquí.,Metti una stella a un allenamento per tenerlo qui.,Marque um treino com estrela para o manter aqui.,Geef een training een ster om hem hier te bewaren.
+%d block,%d bloc,%d Block,%d bloque,%d blocco,%d bloco,%d blok
+%d blocks,%d blocs,%d Blöcke,%d bloques,%d blocchi,%d blocos,%d blokken
+Nothing is saved until you press Save.,Rien n'est enregistré avant d'appuyer sur Enregistrer.,"Nichts wird gespeichert, bevor du auf Speichern drückst.",No se guarda nada hasta que pulses Guardar.,Nulla viene salvato finché non premi Salva.,Nada é guardado até carregar em Guardar.,Er wordt niets opgeslagen tot je op Opslaan drukt.
+Cancel,Annuler,Abbrechen,Cancelar,Annulla,Cancelar,Annuleren
+Save workout,Enregistrer la séance,Workout speichern,Guardar entrenamiento,Salva allenamento,Guardar treino,Training opslaan
+"This file type can't be imported. Use a .zwo, .erg, .mrc or .fit file.","Ce type de fichier ne peut pas être importé. Utilisez un fichier .zwo, .erg, .mrc ou .fit.","Dieser Dateityp kann nicht importiert werden. Verwende eine .zwo-, .erg-, .mrc- oder .fit-Datei.","Este tipo de archivo no se puede importar. Usa un archivo .zwo, .erg, .mrc o .fit.","Questo tipo di file non si può importare. Usa un file .zwo, .erg, .mrc o .fit.","Este tipo de ficheiro não pode ser importado. Use um ficheiro .zwo, .erg, .mrc ou .fit.","Dit bestandstype kan niet worden geïmporteerd. Gebruik een .zwo-, .erg-, .mrc- of .fit-bestand."
+This file has no timed steps to ride.,Ce fichier n'a aucune étape chronométrée à rouler.,Diese Datei hat keine zeitlich festgelegten Schritte.,Este archivo no tiene pasos con tiempo para rodar.,Questo file non ha passi a tempo da pedalare.,Este ficheiro não tem passos com tempo para pedalar.,Dit bestand heeft geen getimede stappen om te rijden.
+This file is damaged and can't be read.,Ce fichier est endommagé et ne peut pas être lu.,Diese Datei ist beschädigt und kann nicht gelesen werden.,Este archivo está dañado y no se puede leer.,Questo file è danneggiato e non si può leggere.,Este ficheiro está danificado e não pode ser lido.,Dit bestand is beschadigd en kan niet worden gelezen.
+Some parts of the file were left out.,Certaines parties du fichier ont été ignorées.,Einige Teile der Datei wurden ausgelassen.,Se omitieron algunas partes del archivo.,Alcune parti del file sono state tralasciate.,Algumas partes do ficheiro foram ignoradas.,Sommige delen van het bestand zijn weggelaten.
+Watts were converted with your FTP of %d W.,Les watts ont été convertis avec votre FTP de %d W.,Watt wurden mit deiner FTP von %d W umgerechnet.,Los vatios se convirtieron con tu FTP de %d W.,I watt sono stati convertiti con la tua FTP di %d W.,Os watts foram convertidos com o seu FTP de %d W.,Watt is omgerekend met je FTP van %d W.
+Some steps had no time and were given a 5-minute length.,Certaines étapes n'avaient pas de durée et durent 5 minutes.,Einige Schritte hatten keine Dauer und dauern nun 5 Minuten.,Algunos pasos no tenían duración y ahora duran 5 minutos.,Alcuni passi non avevano durata e ora durano 5 minuti.,Alguns passos não tinham duração e passaram a durar 5 minutos.,Sommige stappen hadden geen duur en duren nu 5 minuten.
+Some steps had no power target and are ridden at 50 % FTP.,Certaines étapes n'avaient pas de cible de puissance et se roulent à 50 % FTP.,Einige Schritte hatten kein Leistungsziel und werden mit 50 % FTP gefahren.,Algunos pasos no tenían objetivo de potencia y se ruedan al 50 % FTP.,Alcuni passi non avevano un obiettivo di potenza e si pedalano al 50 % FTP.,Alguns passos não tinham alvo de potência e são pedalados a 50 % FTP.,Sommige stappen hadden geen vermogensdoel en worden op 50 % FTP gereden.
+Favourites,Favoris,Favoriten,Favoritos,Preferiti,Favoritos,Favorieten
+My workouts,Mes séances,Meine Workouts,Mis entrenamientos,I miei allenamenti,Os meus treinos,Mijn trainingen
+Library,Bibliothèque,Bibliothek,Biblioteca,Libreria,Biblioteca,Bibliotheek
+Ironman,Ironman,Ironman,Ironman,Ironman,Ironman,Ironman
+Any race,Toute course,Jedes Rennen,Cualquier carrera,Qualsiasi gara,Qualquer prova,Elke wedstrijd
+Imported,Importée,Importiert,Importado,Importato,Importado,Geïmporteerd
+Custom,Personnalisée,Eigenes,Personalizado,Personalizzato,Personalizado,Aangepast
+New workout,Nouvelle séance,Neues Workout,Nuevo,Nuovo,Novo treino,Nieuwe training
+Edit workout,Modifier la séance,Workout bearbeiten,Editar entrenamiento,Modifica allenamento,Editar treino,Training bewerken
+My workout,Ma séance,Mein Workout,Mi entrenamiento,Il mio allenamento,O meu treino,Mijn training
+Edit,Modifier,Bearbeiten,Editar,Modifica,Editar,Bewerken
+Edit a copy,Modifier une copie,Kopie bearbeiten,Editar una copia,Modifica una copia,Editar uma cópia,Kopie bewerken
+%s (copy),%s (copie),%s (Kopie),%s (copia),%s (copia),%s (cópia),%s (kopie)
+Steady,Constant,Konstant,Constante,Costante,Constante,Constant
+Ramp,Rampe,Rampe,Rampa,Rampa,Rampa,Oplopend
+Add steady,Ajouter constant,Konstant hinzufügen,Añadir constante,Aggiungi costante,Adicionar constante,Constant toevoegen
+Add ramp,Ajouter une rampe,Rampe hinzufügen,Añadir rampa,Aggiungi rampa,Adicionar rampa,Oplopend toevoegen
+Add free ride,Ajouter sortie libre,Freie Fahrt hinzufügen,Añadir rodaje libre,Aggiungi uscita libera,Adicionar pedal livre,Vrije rit toevoegen
+Repeat,Répéter,Wiederholen,Repetir,Ripeti,Repetir,Herhalen
+Ungroup,Dégrouper,Gruppe auflösen,Desagrupar,Separa,Desagrupar,Groep opheffen
+Move up,Monter,Nach oben,Subir,Sposta su,Mover para cima,Omhoog
+Move down,Descendre,Nach unten,Bajar,Sposta giù,Mover para baixo,Omlaag
+Duplicate,Dupliquer,Duplizieren,Duplicar,Duplica,Duplicar,Dupliceren
+Repeat with the next block,Répéter avec le bloc suivant,Mit dem nächsten Block wiederholen,Repetir con el bloque siguiente,Ripeti con il blocco successivo,Repetir com o bloco seguinte,Herhalen met het volgende blok
+Discard your changes to this workout?,Abandonner vos modifications de cette séance ?,Deine Änderungen an diesem Workout verwerfen?,¿Descartar los cambios de este entrenamiento?,Scartare le modifiche a questo allenamento?,Descartar as alterações a este treino?,Je wijzigingen aan deze training weggooien?
+First Sweet Spot,Premier Sweet Spot,Erster Sweet Spot,Primer Sweet Spot,Primo Sweet Spot,Primeiro Sweet Spot,Eerste Sweet Spot
+First Threshold,Premier seuil,Erste Schwelle,Primer umbral,Prima soglia,Primeiro limiar,Eerste drempel
+First VO2max,Premier VO2max,Erstes VO2max,Primer VO2max,Primo VO2max,Primeiro VO2max,Eerste VO2max
+First Climb,Première montée,Erster Anstieg,Primera subida,Prima salita,Primeira subida,Eerste klim
+Ironman Race Pace,Allure de course Ironman,Ironman-Renntempo,Ritmo de carrera Ironman,Ritmo gara Ironman,Ritmo de prova Ironman,Ironman-wedstrijdtempo
+Triathlon,Triathlon,Triathlon,Triatlón,Triathlon,Triatlo,Triatlon
+70.3 Race Pace,Allure de course 70.3,70.3-Renntempo,Ritmo de carrera 70.3,Ritmo gara 70.3,Ritmo de prova 70.3,70.3-wedstrijdtempo
+TT Race Efforts,Efforts de course CLM,Zeitfahr-Renneinheiten,Esfuerzos de contrarreloj,Sforzi da cronometro,Esforços de contrarrelógio,Tijdritinspanningen
+Race Week Openers,Déblocage semaine de course,Vorbelastung Rennwoche,Activación semana de carrera,Attivazione settimana di gara,Ativação semana de prova,Openers wedstrijdweek
+Another app holds the trainer. You ride on its power; ERG comes back when it lets go.,Une autre application contrôle le home trainer. Vous roulez sur sa puissance ; l'ERG revient quand elle le libère.,"Eine andere App steuert den Trainer. Du fährst mit ihrer Leistung; ERG kommt zurück, wenn sie ihn freigibt.",Otra app controla el rodillo. Ruedas con su potencia; ERG vuelve cuando lo libere.,Un'altra app controlla il rullo. Pedali con la sua potenza; l'ERG torna quando lo rilascia.,Outra app controla o rolo. Pedala com a potência dela; o ERG volta quando ela o largar.,Een andere app bestuurt de trainer. Je rijdt op zijn vermogen; ERG komt terug als hij loslaat.
+ERG is back: %s is yours again.,L'ERG est de retour : %s est à nouveau à vous.,ERG ist zurück: %s gehört wieder dir.,ERG ha vuelto: %s vuelve a ser tuyo.,L'ERG è tornato: %s è di nuovo tuo.,O ERG voltou: %s é seu outra vez.,ERG is terug: %s is weer van jou.
+Speed up to %d–%d km/h,Accélérez jusqu'à %d–%d km/h,Beschleunige auf %d–%d km/h,Acelera hasta %d–%d km/h,Accelera fino a %d–%d km/h,Acelere até %d–%d km/h,Versnel tot %d–%d km/u
+Stop pedalling,Arrêtez de pédaler,Hör auf zu treten,Deja de pedalear,Smetti di pedalare,Pare de pedalar,Stop met trappen
+Calibration done,Étalonnage terminé,Kalibrierung fertig,Calibración hecha,Calibrazione completata,Calibração concluída,Kalibratie klaar
+Calibration failed. Try again.,L'étalonnage a échoué. Réessayez.,Kalibrierung fehlgeschlagen. Versuch es erneut.,La calibración falló. Inténtalo de nuevo.,Calibrazione non riuscita. Riprova.,A calibração falhou. Tente de novo.,Kalibratie mislukt. Probeer opnieuw.
+This trainer can't be calibrated from the app. Use its maker's app.,Ce home trainer ne peut pas être étalonné depuis l'application. Utilisez l'application de son fabricant.,Dieser Trainer kann nicht in der App kalibriert werden. Nutze die App des Herstellers.,Este rodillo no se puede calibrar desde la app. Usa la app de su fabricante.,Questo rullo non si può calibrare dall'app. Usa l'app del produttore.,Este rolo não pode ser calibrado na app. Use a app do fabricante.,Deze trainer kan niet vanuit de app worden gekalibreerd. Gebruik de app van de fabrikant.
+Show all devices,Afficher tous les appareils,Alle Geräte anzeigen,Mostrar todos los dispositivos,Mostra tutti i dispositivi,Mostrar todos os dispositivos,Alle apparaten tonen
+Supported trainers,Home trainers compatibles,Unterstützte Trainer,Rodillos compatibles,Rulli supportati,Rolos suportados,Ondersteunde trainers
+Trainer details,Détails du home trainer,Trainer-Details,Detalles del rodillo,Dettagli del rullo,Detalhes do rolo,Trainerdetails
+Calibrate,Étalonner,Kalibrieren,Calibrar,Calibra,Calibrar,Kalibreren
+Runs a spin-down so your trainer reads power right.,Lance un spin-down pour que votre home trainer mesure bien la puissance.,"Führt einen Spin-down aus, damit dein Trainer die Leistung richtig misst.",Hace un spin-down para que tu rodillo mida bien la potencia.,Esegue uno spin-down perché il rullo misuri bene la potenza.,Faz um spin-down para que o seu rolo meça bem a potência.,Voert een spin-down uit zodat je trainer het vermogen juist meet.
+"The rider and bike weight your trainer assumes, so climbs feel right for your real weight.","Le poids cycliste et vélo que suppose votre home trainer, pour que les montées collent à votre vrai poids.","Das Fahrer- und Radgewicht, das dein Trainer annimmt, damit sich Anstiege für dein echtes Gewicht richtig anfühlen.","El peso de ciclista y bici que supone tu rodillo, para que las subidas se sientan bien con tu peso real.","Il peso di ciclista e bici che il rullo presume, perché le salite rispecchino il tuo peso reale.","O peso de ciclista e bicicleta que o seu rolo assume, para que as subidas correspondam ao seu peso real.","Het renner- en fietsgewicht dat je trainer aanneemt, zodat klimmen klopt met je echte gewicht."
+Steeper roads are capped at this grade.,Les routes plus raides sont plafonnées à cette pente.,Steilere Straßen werden auf diese Steigung begrenzt.,Las carreteras más empinadas se limitan a esta pendiente.,Le strade più ripide sono limitate a questa pendenza.,As estradas mais íngremes ficam limitadas a esta inclinação.,Steilere wegen worden begrensd op deze helling.
+"Wake it by turning the pedals, then pick it from the list.","Réveillez-le en tournant les pédales, puis choisissez-le dans la liste.","Wecke ihn durch Treten, dann wähle ihn aus der Liste.",Despiértalo girando los pedales y elígelo de la lista.,"Sveglialo girando i pedali, poi sceglilo dall'elenco.",Acorde-o rodando os pedais e escolha-o na lista.,Maak hem wakker door te trappen en kies hem dan uit de lijst.
+Search by brand or model,Rechercher par marque ou modèle,Nach Marke oder Modell suchen,Buscar por marca o modelo,Cerca per marca o modello,Procurar por marca ou modelo,Zoeken op merk of model
+"No trainer matches. If yours has Bluetooth FTMS, it should work.","Aucun home trainer ne correspond. Si le vôtre a le Bluetooth FTMS, il devrait fonctionner.","Kein Trainer passt. Wenn deiner Bluetooth FTMS hat, sollte er funktionieren.","Ningún rodillo coincide. Si el tuyo tiene Bluetooth FTMS, debería funcionar.","Nessun rullo corrisponde. Se il tuo ha Bluetooth FTMS, dovrebbe funzionare.","Nenhum rolo corresponde. Se o seu tiver Bluetooth FTMS, deverá funcionar.","Geen trainer gevonden. Als de jouwe Bluetooth FTMS heeft, zou hij moeten werken."
+Tested,Testé,Getestet,Probado,Testato,Testado,Getest
+Should work,Devrait fonctionner,Sollte funktionieren,Debería funcionar,Dovrebbe funzionare,Deverá funcionar,Zou moeten werken
+Power only,Puissance seule,Nur Leistung,Solo potencia,Solo potenza,Só potência,Alleen vermogen
+Not supported,Non compatible,Nicht unterstützt,No compatible,Non supportato,Não suportado,Niet ondersteund
+"Bluetooth FTMS: ERG, level and simulation should all work.","Bluetooth FTMS : ERG, niveau et simulation devraient tous fonctionner.","Bluetooth FTMS: ERG, Stufe und Simulation sollten alle funktionieren.","Bluetooth FTMS: ERG, nivel y simulación deberían funcionar.","Bluetooth FTMS: ERG, livello e simulazione dovrebbero funzionare tutti.","Bluetooth FTMS: ERG, nível e simulação deverão funcionar.","Bluetooth FTMS: ERG, niveau en simulatie zouden allemaal moeten werken."
+Bluetooth FTMS once its firmware is up to date in the maker's app.,Bluetooth FTMS une fois son firmware à jour dans l'application du fabricant.,"Bluetooth FTMS, sobald die Firmware in der Hersteller-App aktuell ist.",Bluetooth FTMS una vez actualizado su firmware en la app del fabricante.,Bluetooth FTMS dopo aver aggiornato il firmware nell'app del produttore.,Bluetooth FTMS depois de atualizar o firmware na app do fabricante.,Bluetooth FTMS zodra de firmware is bijgewerkt in de app van de fabrikant.
+Bluetooth FTMS. Virtual shifting is on by default for the Zwift Cog.,Bluetooth FTMS. Les vitesses virtuelles sont activées par défaut pour le Zwift Cog.,Bluetooth FTMS. Virtuelles Schalten ist beim Zwift Cog standardmäßig an.,Bluetooth FTMS. Los cambios virtuales están activados por defecto para el Zwift Cog.,Bluetooth FTMS. Il cambio virtuale è attivo di default per lo Zwift Cog.,Bluetooth FTMS. As mudanças virtuais estão ativas por padrão no Zwift Cog.,Bluetooth FTMS. Virtueel schakelen staat standaard aan voor de Zwift Cog.
+Reads power and cadence over Bluetooth; you set the resistance yourself.,Lit la puissance et la cadence en Bluetooth ; vous réglez la résistance vous-même.,Liest Leistung und Trittfrequenz über Bluetooth; den Widerstand stellst du selbst ein.,Lee potencia y cadencia por Bluetooth; tú ajustas la resistencia.,Legge potenza e cadenza via Bluetooth; la resistenza la regoli tu.,Lê potência e cadência por Bluetooth; a resistência ajusta-a você.,Leest vermogen en cadans via Bluetooth; de weerstand stel je zelf in.
+Sends power over Bluetooth but can't be controlled: you set the resistance yourself.,Envoie la puissance en Bluetooth mais ne peut pas être piloté : vous réglez la résistance vous-même.,"Sendet Leistung über Bluetooth, ist aber nicht steuerbar: den Widerstand stellst du selbst ein.",Envía potencia por Bluetooth pero no se puede controlar: tú ajustas la resistencia.,Invia la potenza via Bluetooth ma non si può controllare: la resistenza la regoli tu.,Envia potência por Bluetooth mas não pode ser controlado: a resistência ajusta-a você.,Stuurt vermogen via Bluetooth maar is niet bestuurbaar: de weerstand stel je zelf in.
+No electronics. Add a Bluetooth power meter to ride with power.,Aucune électronique. Ajoutez un capteur de puissance Bluetooth pour rouler avec la puissance.,"Keine Elektronik. Füge ein Bluetooth-Powermeter hinzu, um mit Leistung zu fahren.",Sin electrónica. Añade un potenciómetro Bluetooth para rodar con potencia.,Nessuna elettronica. Aggiungi un misuratore di potenza Bluetooth per pedalare con la potenza.,Sem eletrónica. Adicione um medidor de potência Bluetooth para pedalar com potência.,Geen elektronica. Voeg een Bluetooth-vermogensmeter toe om met vermogen te rijden.
+"Ramp test over. Cool down, then press Finish.","Test rampe terminé. Récupérez, puis appuyez sur Terminer.",Rampentest vorbei. Roll aus und drücke dann Beenden.,Test de rampa terminado. Suelta piernas y pulsa Terminar.,"Test a rampa finito. Defatica, poi premi Termina.",Teste em rampa terminado. Recupere e carregue em Terminar.,Ramptest voorbij. Rij uit en druk dan op Afronden.
+Estimated FTP %d W,FTP estimée %d W,Geschätzte FTP %d W,FTP estimado %d W,FTP stimata %d W,FTP estimado %d W,Geschatte FTP %d W
+75 %% of your best minute (%d W),75 %% de votre meilleure minute (%d W),75 %% deiner besten Minute (%d W),75 %% de tu mejor minuto (%d W),75 %% del tuo minuto migliore (%d W),75 %% do seu melhor minuto (%d W),75 %% van je beste minuut (%d W)
+%+d W from your current FTP (%d W),%+d W par rapport à votre FTP actuelle (%d W),%+d W gegenüber deiner aktuellen FTP (%d W),%+d W respecto a tu FTP actual (%d W),%+d W rispetto alla FTP attuale (%d W),%+d W face ao seu FTP atual (%d W),%+d W ten opzichte van je huidige FTP (%d W)
+Use as FTP,Utiliser comme FTP,Als FTP übernehmen,Usar como FTP,Usa come FTP,Usar como FTP,Als FTP gebruiken
+FTP set to %d W,FTP réglée à %d W,FTP auf %d W gesetzt,FTP fijado en %d W,FTP impostata a %d W,FTP definido para %d W,FTP ingesteld op %d W
+More numbers,Plus de chiffres,Mehr Zahlen,Más datos,Altri numeri,Mais números,Meer cijfers
+Your FTP is still the default,Votre FTP est encore celle par défaut,Deine FTP ist noch der Standardwert,Tu FTP sigue siendo el de por defecto,La tua FTP è ancora quella predefinita,O seu FTP ainda é o padrão,Je FTP staat nog op de standaardwaarde
+Ramp test (20 min),Test rampe (20 min),Rampentest (20 min),Test de rampa (20 min),Test a rampa (20 min),Teste em rampa (20 min),Ramptest (20 min)
+Later,Plus tard,Später,Más tarde,Più tardi,Mais tarde,Later
+Summit,Sommet,Gipfel,Cima,Vetta,Cume,Top
+Camera,Caméra,Kamera,Cámara,Telecamera,Câmara,Camera
+Time of day,Moment de la journée,Tageszeit,Hora del día,Ora del giorno,Hora do dia,Tijd van de dag
+Morning,Matin,Morgen,Mañana,Mattina,Manhã,Ochtend
+Golden hour,Heure dorée,Goldene Stunde,Hora dorada,Ora dorata,Hora dourada,Gouden uur
+Night,Nuit,Nacht,Noche,Notte,Noite,Nacht
+On feel,Au ressenti,Nach Gefühl,A sensaciones,A sensazione,Por sensação,Op gevoel
+Ride by effort,Roulez à l'effort,Fahr nach Gefühl,Rueda por esfuerzo,Pedala a sensazione,Pedale pelo esforço,Rij op inspanning
+%s left,%s restants,noch %s,quedan %s,%s rimanenti,faltam %s,nog %s
+%s · new best!,%s · nouveau record !,%s · neue Bestzeit!,%s · ¡nuevo récord!,%s · nuovo record!,%s · novo recorde!,%s · nieuw record!
+%s · best %s,%s · record %s,%s · Bestzeit %s,%s · récord %s,%s · record %s,%s · recorde %s,%s · record %s
+HR %d–%d bpm,FC %d–%d bpm,HF %d–%d bpm,FC %d–%d bpm,FC %d–%d bpm,FC %d–%d bpm,HS %d–%d bpm
+%s to the top · %d m to climb · %s,%s jusqu'au sommet · %d m à monter · %s,%s bis zum Gipfel · %d Hm zu klettern · %s,%s hasta la cima · %d m por subir · %s,%s alla vetta · %d m da salire · %s,%s até ao cume · %d m para subir · %s,%s tot de top · %d m te klimmen · %s
+"Time of day must be morning, golden hour or night.","Le moment de la journée doit être matin, heure dorée ou nuit.","Die Tageszeit muss Morgen, goldene Stunde oder Nacht sein.","La hora del día debe ser mañana, hora dorada o noche.","L'ora del giorno deve essere mattina, ora dorata o notte.","A hora do dia deve ser manhã, hora dourada ou noite.","De tijd van de dag moet ochtend, gouden uur of nacht zijn."
+Far,Loin,Fern,Lejos,Lontana,Longe,Ver
+Close-up,Gros plan,Nah,Primer plano,Primo piano,Grande plano,Dichtbij
+Side,Côté,Seite,Lateral,Laterale,Lateral,Zijkant
+First person,Première personne,Ego-Perspektive,Primera persona,Prima persona,Primeira pessoa,Eerste persoon
+Back view,Vue de face,Frontansicht,Vista frontal,Vista frontale,Vista frontal,Vooraanzicht
+Helicopter,Hélicoptère,Hubschrauber,Helicóptero,Elicottero,Helicóptero,Helikopter
+Try the demo,Essayer la démo,Demo ausprobieren,Probar la demo,Prova la demo,Experimentar a demo,Probeer de demo
+Install Roulibrr as an app: open your browser menu and choose Install.,Installez Roulibrr comme une app : ouvrez le menu du navigateur et choisissez Installer.,Installiere Roulibrr als App: Öffne das Browsermenü und wähle Installieren.,Instala Roulibrr como app: abre el menú del navegador y elige Instalar.,Installa Roulibrr come app: apri il menu del browser e scegli Installa.,Instale o Roulibrr como app: abra o menu do navegador e escolha Instalar.,Installeer Roulibrr als app: open het browsermenu en kies Installeren.
+"15 minutes on the simulated trainer, pedalling on its own.","15 minutes sur le home trainer simulé, qui pédale tout seul.","15 Minuten auf dem simulierten Trainer, der von selbst tritt.","15 minutos en el rodillo simulado, que pedalea solo.","15 minuti sul rullo simulato, che pedala da solo.","15 minutos no rolo simulado, que pedala sozinho.","15 minuten op de gesimuleerde trainer, die vanzelf trapt."
+Nothing is saved.,Rien n'est enregistré.,Nichts wird gespeichert.,No se guarda nada.,Nulla viene salvato.,Nada é guardado.,Er wordt niets opgeslagen.
+Start demo,Lancer la démo,Demo starten,Empezar demo,Avvia demo,Iniciar demo,Demo starten
+Graphics & display,Graphismes et affichage,Grafik & Anzeige,Gráficos y pantalla,Grafica e schermo,Gráficos e ecrã,Grafisch & scherm
+Pick for this computer,Choisir pour cet ordinateur,Für diesen Computer wählen,Elegir para este ordenador,Scegli per questo computer,Escolher para este computador,Kies voor deze computer
+FPS counter,Compteur d'images/s,FPS-Anzeige,Contador de FPS,Contatore FPS,Contador de FPS,FPS-teller
+Full screen,Plein écran,Vollbild,Pantalla completa,Schermo intero,Ecrã inteiro,Volledig scherm
+Numbers (up to 4),Chiffres (4 au plus),Werte (bis zu 4),Datos (hasta 4),Dati (fino a 4),Números (até 4),Cijfers (maximaal 4)
+Look,Style,Stil,Estilo,Stile,Estilo,Stijl
+Save image,Enregistrer l'image,Bild speichern,Guardar imagen,Salva immagine,Guardar imagem,Afbeelding opslaan
+Could not make the image.,Impossible de créer l'image.,Bild konnte nicht erstellt werden.,No se pudo crear la imagen.,Impossibile creare l'immagine.,Não foi possível criar a imagem.,Kan de afbeelding niet maken.
+Done,Terminé,Fertig,Hecho,Fatto,Concluído,Klaar
+Share,Partager,Teilen,Compartir,Condividi,Partilhar,Delen
+%d fps,%d im/s,%d fps,%d fps,%d fps,%d fps,%d fps
+Keys,Touches,Tasten,Teclas,Tasti,Teclas,Toetsen
+Running at %d fps. Drop to %s graphics?,%d images/s. Passer en graphismes %s ?,Läuft mit %d fps. Auf %s-Grafik wechseln?,Funciona a %d fps. ¿Bajar a gráficos %s?,Gira a %d fps. Passare a grafica %s?,A %d fps. Baixar para gráficos %s?,Draait op %d fps. Omlaag naar %s grafisch?
+Keep,Garder,Behalten,Mantener,Mantieni,Manter,Houden
+Drop to %s,Passer en %s,Auf %s wechseln,Bajar a %s,Passa a %s,Baixar para %s,Omlaag naar %s
+Demo finished · %d fps on average at %s graphics,Démo terminée · %d images/s en moyenne en graphismes %s,Demo beendet · %d fps im Schnitt mit %s-Grafik,Demo terminada · %d fps de media con gráficos %s,Demo finita · %d fps in media con grafica %s,Demo terminada · %d fps em média com gráficos %s,Demo klaar · gemiddeld %d fps op %s grafisch
+Low,Bas,Niedrig,Bajo,Bassa,Baixo,Laag
+Medium,Moyen,Mittel,Medio,Media,Médio,Gemiddeld
+High,Élevé,Hoch,Alto,Alta,Alto,Hoog
+Normalized power,Puissance normalisée,Normalisierte Leistung,Potencia normalizada,Potenza normalizzata,Potência normalizada,Genormaliseerd vermogen
+Average heart rate,Fréquence cardiaque moyenne,Ø Herzfrequenz,Frecuencia cardiaca media,Frequenza cardiaca media,Frequência cardíaca média,Gemiddelde hartslag
+Average cadence,Cadence moyenne,Ø Trittfrequenz,Cadencia media,Cadenza media,Cadência média,Gemiddelde cadans
+Max power,Puissance max,Maximalleistung,Potencia máx.,Potenza max,Potência máx.,Max. vermogen
+Dark,Sombre,Dunkel,Oscuro,Scuro,Escuro,Donker
+Light,Clair,Hell,Claro,Chiaro,Claro,Licht
+Chart,Graphique,Diagramm,Gráfico,Grafico,Gráfico,Grafiek
+Hold to finish,Maintenez pour terminer,Halten zum Beenden,Mantén para terminar,Tieni premuto per terminare,Mantenha para terminar,Ingedrukt houden om te stoppen
+Pause or resume the ride,Mettre en pause ou reprendre la sortie,Fahrt pausieren oder fortsetzen,Pausar o reanudar la salida,Metti in pausa o riprendi l'uscita,Pausar ou retomar a pedalada,Rit pauzeren of hervatten
+Start a new lap,Commencer un nouveau tour,Neue Runde beginnen,Empezar una vuelta nueva,Inizia un nuovo giro,Iniciar uma nova volta,Nieuwe ronde starten
+"Harder: gear up, more effort or +","Plus dur : vitesse supérieure, plus d'effort ou +","Schwerer: hochschalten, mehr Anstrengung oder +","Más duro: subir marcha, más esfuerzo o +","Più duro: rapporto più lungo, più sforzo o +","Mais duro: subir mudança, mais esforço ou +","Zwaarder: opschakelen, meer inspanning of +"
+"Easier: gear down, less effort or −","Plus facile : vitesse inférieure, moins d'effort ou −","Leichter: runterschalten, weniger Anstrengung oder −","Más fácil: bajar marcha, menos esfuerzo o −","Più facile: rapporto più corto, meno sforzo o −","Mais fácil: baixar mudança, menos esforço ou −","Lichter: terugschakelen, minder inspanning of −"
+Next camera view,Vue de caméra suivante,Nächste Kameraansicht,Siguiente vista de cámara,Vista successiva,Vista de câmara seguinte,Volgende camerastand
+Show or hide this list,Afficher ou masquer cette liste,Diese Liste ein- oder ausblenden,Mostrar u ocultar esta lista,Mostra o nascondi questo elenco,Mostrar ou ocultar esta lista,Deze lijst tonen of verbergen
+You can have at most %d profiles.,Vous pouvez avoir au plus %d profils.,Du kannst höchstens %d Profile haben.,Puedes tener como máximo %d perfiles.,Puoi avere al massimo %d profili.,Pode ter no máximo %d perfis.,Je kunt hooguit %d profielen hebben.
+A name must be 1 to %d characters.,Un nom doit faire de 1 à %d caractères.,Ein Name muss 1 bis %d Zeichen lang sein.,Un nombre debe tener de 1 a %d caracteres.,Un nome deve avere da 1 a %d caratteri.,Um nome deve ter de 1 a %d caracteres.,Een naam moet 1 tot %d tekens lang zijn.
+%s is already used by another profile.,%s est déjà utilisé par un autre profil.,%s wird schon von einem anderen Profil verwendet.,%s ya lo usa otro perfil.,%s è già usato da un altro profilo.,%s já é usado por outro perfil.,%s wordt al door een ander profiel gebruikt.
+Switch,Changer,Wechseln,Cambiar,Cambia,Trocar,Wisselen
+Who's riding?,Qui roule ?,Wer fährt?,¿Quién rueda?,Chi pedala?,Quem pedala?,Wie rijdt er?
+Name,Nom,Name,Nombre,Nome,Nome,Naam
+Delete %s? Their rides and settings are deleted too.,Supprimer %s ? Ses sorties et réglages seront aussi supprimés.,%s löschen? Die Fahrten und Einstellungen werden ebenfalls gelöscht.,¿Borrar %s? Sus salidas y ajustes también se borrarán.,Eliminare %s? Anche le sue uscite e impostazioni saranno eliminate.,Apagar %s? As pedaladas e definições também serão apagadas.,%s verwijderen? De ritten en instellingen worden ook verwijderd.
+Sprint,Sprint,Sprint,Sprint,Sprint,Sprint,Sprint
+%d m sprint in %d m,Sprint de %d m dans %d m,%d-m-Sprint in %d m,Sprint de %d m en %d m,Sprint di %d m tra %d m,Sprint de %d m daqui a %d m,Sprint van %d m over %d m
+rival %d m ahead,rival %d m devant,Rivale %d m vorn,rival %d m por delante,rivale %d m davanti,rival %d m à frente,rivaal %d m voor
+you lead by %d m,vous menez de %d m,du führst mit %d m,vas %d m por delante,sei avanti di %d m,vai %d m à frente,je leidt met %d m
+level with the rival,à hauteur du rival,gleichauf mit dem Rivalen,a la par con el rival,alla pari con il rivale,lado a lado com o rival,gelijk met de rivaal
+%d m sprint · %d m to go · %s · %s,Sprint de %d m · encore %d m · %s · %s,%d-m-Sprint · noch %d m · %s · %s,Sprint de %d m · faltan %d m · %s · %s,Sprint di %d m · mancano %d m · %s · %s,Sprint de %d m · faltam %d m · %s · %s,Sprint van %d m · nog %d m · %s · %s
+You won by %.1f s,Vous gagnez de %.1f s,Du gewinnst mit %.1f s,Ganaste por %.1f s,Hai vinto di %.1f s,Ganhou por %.1f s,Je won met %.1f s
+Rival won by %.1f s,Le rival gagne de %.1f s,Der Rivale gewinnt mit %.1f s,El rival ganó por %.1f s,Il rivale ha vinto di %.1f s,O rival ganhou por %.1f s,Rivaal won met %.1f s
+Dead heat with the rival,Égalité avec le rival,Totes Rennen mit dem Rivalen,Empate con el rival,Pari con il rivale,Empate com o rival,Gelijkspel met de rivaal
+new best!,nouveau record !,neue Bestzeit!,¡nuevo récord!,nuovo record!,novo recorde!,nieuw record!
+%s · %d W average · %d W peak,%s · %d W de moyenne · %d W au max,%s · %d W im Schnitt · %d W Spitze,%s · %d W de media · %d W de pico,%s · %d W di media · %d W di picco,%s · %d W de média · %d W de pico,%s · %d W gemiddeld · %d W piek
+Smart trainer,Home trainer connecté,Smart-Trainer,Rodillo inteligente,Rullo smart,Rolo inteligente,Slimme trainer
+Ride controller,Commande de guidon,Lenker-Controller,Mando de manillar,Comando al manubrio,Comando de guiador,Stuurbediening
+Unknown device,Appareil inconnu,Unbekanntes Gerät,Dispositivo desconocido,Dispositivo sconosciuto,Dispositivo desconhecido,Onbekend apparaat
+My devices,Mes appareils,Meine Geräte,Mis aparatos,I miei dispositivi,Meus aparelhos,Mijn apparaten
+Connecting...,Connexion...,Verbinde...,Conectando...,Connessione...,A conectar...,Verbinden...
+No devices found,Aucun appareil trouvé,Keine Geräte gefunden,No se encontraron dispositivos,Nessun dispositivo trovato,Nenhum dispositivo encontrado,Geen apparaten gevonden
+Search again,Rechercher à nouveau,Erneut suchen,Buscar de nuevo,Cerca di nuovo,Procurar de novo,Opnieuw zoeken
+"For devices that don't show up, for example on a Chromebook.","Pour les appareils qui n'apparaissent pas, par exemple sur un Chromebook.","Für Geräte, die nicht erscheinen, zum Beispiel auf einem Chromebook.","Para dispositivos que no aparecen, por ejemplo en un Chromebook.","Per i dispositivi che non compaiono, ad esempio su un Chromebook.","Para dispositivos que não aparecem, por exemplo num Chromebook.","Voor apparaten die niet verschijnen, bijvoorbeeld op een Chromebook."
+Wake it: turn the pedals or put on the strap.,Réveillez-le : tournez les pédales ou mettez la ceinture.,Wecke es: Tritt in die Pedale oder leg den Gurt an.,Despiértalo: gira los pedales o ponte la banda.,Sveglialo: gira i pedali o indossa la fascia.,Acorde-o: rode os pedais ou coloque a cinta.,Maak hem wakker: trap of doe de band om.
+Close other apps that may be connected to it.,Fermez les autres applis qui y sont peut-être connectées.,"Schließe andere Apps, die damit verbunden sein könnten.",Cierra otras apps que puedan estar conectadas a él.,Chiudi altre app che potrebbero essere connesse.,Feche outras apps que possam estar ligadas a ele.,Sluit andere apps die ermee verbonden kunnen zijn.
+Try the Show all devices switch below.,Essayez l'option Afficher tous les appareils ci-dessous.,Probiere unten den Schalter Alle Geräte anzeigen.,Prueba el interruptor Mostrar todos los dispositivos de abajo.,Prova l'opzione Mostra tutti i dispositivi qui sotto.,Experimente a opção Mostrar todos os dispositivos abaixo.,Probeer hieronder de schakelaar Alle apparaten tonen.
+"%s is not a trainer, heart rate strap or controller.","%s n'est ni un home trainer, ni une ceinture cardio, ni une commande.",%s ist weder Trainer noch Herzfrequenzgurt noch Controller.,"%s no es un rodillo, una banda cardiaca ni un mando.","%s non è né un rullo, né una fascia cardio, né un comando.","%s não é um rolo, uma cinta cardíaca nem um comando.","%s is geen trainer, hartslagband of bediening."
+My rider,Mon cycliste,Mein Fahrer,Mi ciclista,Il mio ciclista,O meu ciclista,Mijn renner
+Credits,Crédits,Mitwirkende,Créditos,Riconoscimenti,Créditos,Credits
+Reduce motion,Réduire les animations,Bewegung reduzieren,Reducir movimiento,Riduci animazioni,Reduzir movimento,Minder beweging
+Reduce motion must be on or off.,Réduire les animations doit être activé ou désactivé.,Bewegung reduzieren muss an oder aus sein.,Reducir movimiento debe estar activado o desactivado.,Riduci animazioni deve essere attivo o disattivo.,Reduzir movimento deve estar ligado ou desligado.,Minder beweging moet aan of uit zijn.
+Head,Tête,Kopf,Cabeza,Testa,Cabeça,Hoofd
+Glasses,Lunettes,Brille,Gafas,Occhiali,Óculos,Bril
+Jersey,Maillot,Trikot,Maillot,Maglia,Camisola,Shirt
+Pattern,Motif,Muster,Estampado,Motivo,Padrão,Patroon
+Shorts,Cuissard,Hose,Culote,Pantaloncini,Calções,Broek
+Shoes,Chaussures,Schuhe,Zapatillas,Scarpe,Sapatos,Schoenen
+Skin,Peau,Haut,Piel,Pelle,Pele,Huid
+Bike,Vélo,Rad,Bici,Bici,Bicicleta,Fiets
+Bike colour,Couleur du vélo,Radfarbe,Color de la bici,Colore della bici,Cor da bicicleta,Fietskleur
+Road helmet,Casque route,Rennradhelm,Casco de carretera,Casco da strada,Capacete de estrada,Racehelm
+Aero helmet,Casque aéro,Aerohelm,Casco aero,Casco aero,Capacete aero,Aerohelm
+Urban helmet,Casque urbain,Stadthelm,Casco urbano,Casco urbano,Capacete urbano,Stadshelm
+Cycling cap,Casquette cycliste,Radmütze,Gorra ciclista,Cappellino da ciclismo,Boné de ciclismo,Wielerpetje
+Beanie,Bonnet,Mütze,Gorro,Berretto,Gorro,Muts
+None,Aucun,Keine,Ninguno,Nessuno,Nenhum,Geen
+Sport glasses,Lunettes sport,Sportbrille,Gafas deportivas,Occhiali sportivi,Óculos desportivos,Sportbril
+Round glasses,Lunettes rondes,Runde Brille,Gafas redondas,Occhiali tondi,Óculos redondos,Ronde bril
+Blue,Bleu,Blau,Azul,Blu,Azul,Blauw
+Red,Rouge,Rot,Rojo,Rosso,Vermelho,Rood
+Yellow,Jaune,Gelb,Amarillo,Giallo,Amarelo,Geel
+Green,Vert,Grün,Verde,Verde,Verde,Groen
+Black,Noir,Schwarz,Negro,Nero,Preto,Zwart
+White,Blanc,Weiß,Blanco,Bianco,Branco,Wit
+Pink,Rose,Rosa,Rosa,Rosa,Rosa,Roze
+Orange,Orange,Orange,Naranja,Arancione,Laranja,Oranje
+Plain,Uni,Uni,Liso,Tinta unita,Liso,Effen
+Hoops,Cerclé,Ringel,Aros,Cerchi,Riscas,Ringen
+Stripe,Bande,Streifen,Franja,Fascia,Faixa,Streep
+Navy,Marine,Marine,Marino,Blu navy,Azul-marinho,Marine
+Grey,Gris,Grau,Gris,Grigio,Cinzento,Grijs
+Fair,Claire,Hell,Clara,Chiara,Clara,Licht
+Tan,Hâlée,Gebräunt,Bronceada,Abbronzata,Bronzeada,Getint
+Brown,Brune,Braun,Morena,Scura,Morena,Bruin
+Deep,Foncée,Dunkel,Oscura,Molto scura,Escura,Donker
+Generic bike,Vélo générique,Standardrad,Bici genérica,Bici generica,Bicicleta genérica,Standaardfiets
+Bikes,Vélos,Räder,Bicis,Bici,Bicicletas,Fietsen
+Only the generic bike is bundled; it was made for Roulibrr.,Seul le vélo générique est fourni ; il a été créé pour Roulibrr.,Nur das Standardrad ist enthalten; es wurde für Roulibrr erstellt.,Solo se incluye la bici genérica; se hizo para Roulibrr.,È inclusa solo la bici generica; è stata creata per Roulibrr.,Só a bicicleta genérica está incluída; foi feita para o Roulibrr.,Alleen de standaardfiets is meegeleverd; die is voor Roulibrr gemaakt.
+Rider and app,Cycliste et appli,Fahrer und App,Ciclista y app,Ciclista e app,Ciclista e app,Renner en app
+Rider skeleton (human template),Squelette du cycliste (modèle humain),Fahrerskelett (menschliche Vorlage),Esqueleto del ciclista (plantilla humana),Scheletro del ciclista (modello umano),Esqueleto do ciclista (modelo humano),Rennerskelet (menselijk sjabloon)
+Olive,Mate,Oliv,Oliva,Olivastra,Oliva,Olijf
+Select,Choisir,Auswählen,Elegir,Scegli,Escolher,Kiezen
+Move,Se déplacer,Bewegen,Mover,Sposta,Mover,Bewegen
+Esc,Échap,Esc,Esc,Esc,Esc,Esc
+Enter,Entrée,Enter,Intro,Invio,Enter,Enter
+Profile reset,Profil réinitialisé,Profil zurückgesetzt,Perfil restablecido,Profilo ripristinato,Perfil reposto,Profiel teruggezet
+Unfinished ride,Sortie inachevée,Unvollendete Fahrt,Salida sin terminar,Uscita non finita,Pedalada inacabada,Onvoltooide rit
+OK,OK,OK,OK,OK,OK,OK
+Barlow fonts,Polices Barlow,Barlow-Schriften,Fuentes Barlow,Font Barlow,Fontes Barlow,Barlow-lettertypen
+Quality,Qualité,Qualität,Calidad,Qualità,Qualidade,Kwaliteit
+Best quality this computer runs smoothly,La meilleure qualité fluide sur cet ordinateur,"Beste Qualität, die auf diesem Computer flüssig läuft",La mejor calidad que este ordenador mueve con fluidez,La migliore qualità fluida su questo computer,A melhor qualidade fluida neste computador,De beste kwaliteit die deze computer vloeiend draait
+Delete profile,Supprimer le profil,Profil löschen,Borrar perfil,Elimina profilo,Apagar perfil,Profiel verwijderen
+Settings,Réglages,Einstellungen,Ajustes,Impostazioni,Definições,Instellingen
+Pick before you start · hides when you pedal,Choisissez avant de partir · disparaît quand vous pédalez,Vor dem Start wählen · verschwindet beim Treten,Elige antes de salir · se oculta al pedalear,Scegli prima di partire · si nasconde quando pedali,Escolha antes de começar · esconde-se ao pedalar,Kies voor je vertrekt · verdwijnt als je trapt
+FTP %d,FTP %d,FTP %d,FTP %d,FTP %d,FTP %d,FTP %d
+Add rider,Ajouter un cycliste,Fahrer hinzufügen,Añadir ciclista,Aggiungi ciclista,Adicionar ciclista,Renner toevoegen
+Manage profiles,Gérer les profils,Profile verwalten,Gestionar perfiles,Gestisci profili,Gerir perfis,Profielen beheren
+New rider,Nouveau cycliste,Neuer Fahrer,Nuevo ciclista,Nuovo ciclista,Novo ciclista,Nieuwe renner
+Add a profile for someone who rides on this trainer.,Ajoutez un profil pour quelqu'un qui roule sur ce home trainer.,"Füge ein Profil für jemanden hinzu, der auf diesem Trainer fährt.",Añade un perfil para alguien que rueda en este rodillo.,Aggiungi un profilo per chi pedala su questo rullo.,Adicione um perfil para quem pedala neste rolo.,Voeg een profiel toe voor iemand die op deze trainer rijdt.
+Rider name,Nom du cycliste,Name des Fahrers,Nombre del ciclista,Nome del ciclista,Nome do ciclista,Naam renner
+Colour,Couleur,Farbe,Color,Colore,Cor,Kleur
+FTP (optional),FTP (facultatif),FTP (optional),FTP (opcional),FTP (facoltativa),FTP (opcional),FTP (optioneel)
+Weight (optional),Poids (facultatif),Gewicht (optional),Peso (opcional),Peso (facoltativo),Peso (opcional),Gewicht (optioneel)
+Don't know your FTP? Leave it empty and take the ramp test later to measure it.,Vous ne connaissez pas votre FTP ? Laissez vide et faites le test rampe plus tard pour la mesurer.,Du kennst deine FTP nicht? Lass das Feld leer und miss sie später mit dem Rampentest.,¿No sabes tu FTP? Déjalo vacío y haz el test de rampa más tarde para medirlo.,Non conosci la tua FTP? Lascia vuoto e fai il test a rampa più tardi per misurarla.,Não sabe o seu FTP? Deixe vazio e faça o teste em rampa mais tarde para o medir.,Weet je je FTP niet? Laat het leeg en meet hem later met de ramptest.
+Save rider,Enregistrer le cycliste,Fahrer speichern,Guardar ciclista,Salva ciclista,Guardar ciclista,Renner opslaan
+Scan,Rechercher,Suchen,Buscar,Cerca,Procurar,Zoeken
+Scanning for Bluetooth devices...,Recherche d'appareils Bluetooth...,Suche nach Bluetooth-Geräten...,Buscando dispositivos Bluetooth...,Ricerca di dispositivi Bluetooth...,A procurar dispositivos Bluetooth...,Zoeken naar Bluetooth-apparaten...
+"Wake your devices by turning the pedals, then turn on Scan.","Réveillez vos appareils en tournant les pédales, puis activez Rechercher.","Wecke deine Geräte durch Treten, dann schalte Suchen ein.",Despierta tus dispositivos girando los pedales y activa Buscar.,"Sveglia i dispositivi girando i pedali, poi attiva Cerca.",Acorde os dispositivos rodando os pedais e ative Procurar.,Maak je apparaten wakker door te trappen en zet dan Zoeken aan.
+Grade difficulty,Difficulté des pentes,Steigungsstärke,Dificultad de pendiente,Difficoltà pendenze,Dificuldade das subidas,Hellingszwaarte
+Trainer mass,Masse du home trainer,Trainermasse,Masa del rodillo,Massa del rullo,Massa do rolo,Trainermassa
+Max grade,Pente maximale,Max. Steigung,Pendiente máx.,Pendenza max,Inclinação máx.,Max. helling
+Off,Désactivé,Aus,Desactivado,Disattivato,Desligado,Uit
+Switch rider,Changer de cycliste,Fahrer wechseln,Cambiar de ciclista,Cambia ciclista,Trocar de ciclista,Renner wisselen
+Stored only on this device.,Enregistré uniquement sur cet appareil.,Nur auf diesem Gerät gespeichert.,Guardado solo en este dispositivo.,Salvato solo su questo dispositivo.,Guardado apenas neste dispositivo.,Alleen op dit apparaat opgeslagen.
+Take the FTP test,Faire le test FTP,FTP-Test machen,Hacer el test FTP,Fai il test FTP,Fazer o teste FTP,FTP-test doen
+FTP sets every workout target,La FTP fixe chaque cible d'entraînement,Die FTP bestimmt jedes Trainingsziel,El FTP fija cada objetivo de entrenamiento,La FTP fissa ogni obiettivo di allenamento,O FTP define cada alvo de treino,FTP bepaalt elk trainingsdoel
+optional,facultatif,optional,opcional,facoltativo,opcional,optioneel
+Targets at %d W FTP. Every number below follows your FTP.,Cibles pour une FTP de %d W. Tous les chiffres ci-dessous suivent votre FTP.,Ziele bei %d W FTP. Alle Zahlen unten folgen deiner FTP.,Objetivos con un FTP de %d W. Todos los números de abajo siguen tu FTP.,Obiettivi con FTP di %d W. Tutti i numeri qui sotto seguono la tua FTP.,Alvos para um FTP de %d W. Todos os números abaixo seguem o seu FTP.,Doelen bij %d W FTP. Alle cijfers hieronder volgen je FTP.
+Adjust,Réglages,Anpassen,Ajustar,Regola,Ajustar,Aanpassen
+Blocks,Blocs,Blöcke,Bloques,Blocchi,Blocos,Blokken
+Graphics,Graphismes,Grafik,Gráficos,Grafica,Gráficos,Grafisch
+Trainer / power,Home trainer / puissance,Trainer / Leistung,Rodillo / potencia,Rullo / potenza,Rolo / potência,Trainer / vermogen
+Controller,Manette,Controller,Mando,Comando,Comando,Bediening
+Change,Changer,Ändern,Cambiar,Cambia,Mudar,Wijzigen
+Use the simulated trainer,Utiliser le home trainer simulé,Simulierten Trainer verwenden,Usar el rodillo simulado,Usa il rullo simulato,Usar o rolo simulado,Gesimuleerde trainer gebruiken
+Pick a trainer,Choisir un home trainer,Trainer wählen,Elegir un rodillo,Scegli un rullo,Escolher um rolo,Kies een trainer
+Pick a heart rate strap,Choisir une ceinture cardio,Herzfrequenzgurt wählen,Elegir una banda cardiaca,Scegli una fascia cardio,Escolher uma cinta cardíaca,Kies een hartslagband
+Pick a controller,Choisir une manette,Controller wählen,Elegir un mando,Scegli un comando,Escolher um comando,Kies een bediening
+More filters,Plus de filtres,Mehr Filter,Más filtros,Altri filtri,Mais filtros,Meer filters
+More filters (%d),Plus de filtres (%d),Mehr Filter (%d),Más filtros (%d),Altri filtri (%d),Mais filtros (%d),Meer filters (%d)
+%d × %s,%d × %s,%d × %s,%d × %s,%d × %s,%d × %s,%d × %s
+Each device shows in the tile it fits; pick it to connect. %d found nearby.,Chaque appareil s'affiche dans la case qui lui correspond ; choisissez-le pour le connecter. %d trouvés à proximité.,Jedes Gerät erscheint in seiner Kachel; wähle es zum Verbinden. %d in der Nähe gefunden.,Cada dispositivo aparece en la casilla que le corresponde; elígelo para conectarlo. %d encontrados cerca.,Ogni dispositivo appare nel riquadro adatto; sceglilo per connetterlo. %d trovati nelle vicinanze.,Cada dispositivo aparece no quadro certo; escolha-o para o conectar. %d encontrados perto.,Elk apparaat verschijnt in de tegel die past; kies het om te verbinden. %d in de buurt gevonden.
+Last used,Dernier utilisé,Zuletzt verwendet,Último usado,Ultimo usato,Último usado,Laatst gebruikt
+%d more,%d de plus,%d weitere,%d más,altri %d,mais %d,nog %d
+trainer mass %s · max grade %d %%,masse du home trainer %s · pente max %d %%,Trainermasse %s · max. Steigung %d %%,masa del rodillo %s · pendiente máx. %d %%,massa del rullo %s · pendenza max %d %%,massa do rolo %s · inclinação máx. %d %%,trainermassa %s · max. helling %d %%
+Next,Suivant,Weiter,Siguiente,Avanti,Seguinte,Volgende
+Step %d of %d,Étape %d sur %d,Schritt %d von %d,Paso %d de %d,Passo %d di %d,Passo %d de %d,Stap %d van %d
+Measure your FTP,Mesurez votre FTP,Miss deine FTP,Mide tu FTP,Misura la tua FTP,Meça o seu FTP,Meet je FTP
+Your FTP sets your training zones. A 20-minute ramp test measures it; you can take it later from Workouts.,Votre FTP fixe vos zones d'entraînement. Un test rampe de 20 minutes la mesure ; vous pourrez le faire plus tard depuis Séances.,Deine FTP bestimmt deine Trainingszonen. Ein 20-minütiger Rampentest misst sie; du kannst ihn später unter Workouts machen.,Tu FTP fija tus zonas de entrenamiento. Un test de rampa de 20 minutos lo mide; puedes hacerlo más tarde desde Entrenamientos.,La tua FTP fissa le zone di allenamento. Un test a rampa di 20 minuti la misura; puoi farlo più tardi da Allenamenti.,O seu FTP define as zonas de treino. Um teste em rampa de 20 minutos mede-o; pode fazê-lo mais tarde em Treinos.,Je FTP bepaalt je trainingszones. Een ramptest van 20 minuten meet hem; je kunt hem later doen vanuit Trainingen.
+Setting up,Préparation,Vorbereitung,Preparando,Preparazione,A preparar,Voorbereiden
+Loading scenery,Chargement du décor,Landschaft wird geladen,Cargando el paisaje,Caricamento del paesaggio,A carregar a paisagem,Landschap laden
+Getting the riders ready,Préparation des cyclistes,Fahrer werden vorbereitet,Preparando a los ciclistas,Preparazione dei ciclisti,A preparar os ciclistas,Renners klaarmaken
+Building the road,Construction de la route,Straße wird gebaut,Construyendo la carretera,Costruzione della strada,A construir a estrada,Weg aanleggen
+Almost there,Presque prêt,Fast fertig,Ya casi,Quasi pronto,Quase pronto,Bijna klaar
+Show or hide the debug view,Afficher ou masquer la vue de débogage,Debug-Ansicht ein- oder ausblenden,Mostrar u ocultar la vista de depuración,Mostra o nascondi la vista di debug,Mostrar ou ocultar a vista de depuração,Debugweergave tonen of verbergen
+Virtual shifting on,Vitesses virtuelles activées,Virtuelles Schalten an,Cambios virtuales activados,Cambio virtuale attivo,Mudanças virtuais ligadas,Virtueel schakelen aan
+Virtual shifting off: %s,Vitesses virtuelles désactivées : %s,Virtuelles Schalten aus: %s,Cambios virtuales desactivados: %s,Cambio virtuale disattivo: %s,Mudanças virtuais desligadas: %s,Virtueel schakelen uit: %s
+no controllable trainer,aucun home trainer pilotable,kein steuerbarer Trainer,ningún rodillo controlable,nessun rullo controllabile,nenhum rolo controlável,geen bestuurbare trainer
+ERG on,ERG activé,ERG an,ERG activado,ERG attivo,ERG ligado,ERG aan
+switch off,interrupteur coupé,ausgeschaltet,apagado,spento,desligado,uitgeschakeld
+Import map pack,Importer une carte,Kartenpaket importieren,Importar paquete de mapas,Importa pacchetto mappe,Importar pacote de mapas,Kaartpakket importeren
+Map packs,Cartes,Kartenpakete,Paquetes de mapas,Pacchetti mappe,Pacotes de mapas,Kaartpakketten
+real terrain,relief réel,echtes Gelände,relieve real,rilievo reale,relevo real,echt terrein
+Maps,Cartes,Karten,Mapas,Mappe,Mapas,Kaarten
+%s is not a usable map pack.,%s n'est pas une carte utilisable.,%s ist kein nutzbares Kartenpaket.,%s no es un paquete de mapas utilizable.,%s non è un pacchetto mappe utilizzabile.,%s não é um pacote de mapas utilizável.,%s is geen bruikbaar kaartpakket.
+%s needs a newer version of Roulibrr.,%s demande une version plus récente de Roulibrr.,%s braucht eine neuere Version von Roulibrr.,%s necesita una versión más reciente de Roulibrr.,%s richiede una versione più recente di Roulibrr.,%s precisa de uma versão mais recente do Roulibrr.,%s heeft een nieuwere versie van Roulibrr nodig.
+Could not save the map pack: %s,Impossible d'enregistrer la carte : %s,Kartenpaket konnte nicht gespeichert werden: %s,No se pudo guardar el paquete de mapas: %s,Impossibile salvare il pacchetto mappe: %s,Não foi possível guardar o pacote de mapas: %s,Kan het kaartpakket niet opslaan: %s
+Imported the map pack %s.,Carte %s importée.,Kartenpaket %s importiert.,Paquete de mapas %s importado.,Pacchetto mappe %s importato.,Pacote de mapas %s importado.,Kaartpakket %s geïmporteerd.
+Its elevation comes from the map pack.,Son altitude vient de la carte.,Die Höhen stammen aus dem Kartenpaket.,Su altitud viene del paquete de mapas.,L'altitudine viene dal pacchetto mappe.,A altitude vem do pacote de mapas.,De hoogte komt uit het kaartpakket.

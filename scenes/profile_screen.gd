@@ -5,7 +5,6 @@ extends Control
 
 const FIELDS := ["weight_kg", "ftp_w", "max_hr"]
 const UNITS := {"ftp_w": "W", "max_hr": "bpm"}  # the weights take the rider's unit, see _refresh
-const LANGUAGES := ["auto", "en", "fr"]
 
 var _inputs := {}
 var _error: Label
@@ -84,12 +83,11 @@ func _rider_card(list: VBoxContainer) -> void:
 	prefs.add_child(languages)
 	UI.label(languages, "Language", "MutedLabel")
 	var language := OptionButton.new()
-	language.add_item("Automatic")
-	language.add_item("English")
-	language.add_item("Français")
-	language.selected = LANGUAGES.find(Profile.data.language)
+	for name in RiderProfile.LANGUAGES.values():
+		language.add_item(name)
+	language.selected = RiderProfile.LANGUAGES.keys().find(Profile.data.language)
 	language.item_selected.connect(func(i):
-		Profile.set_value("language", LANGUAGES[i])
+		Profile.set_value("language", RiderProfile.LANGUAGES.keys()[i])
 		UI.go(get_tree(), "profile_screen"))  # rebuilds every label in the new language
 	languages.add_child(language)
 	_error = UI.error_label(list)

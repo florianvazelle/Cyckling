@@ -1,5 +1,5 @@
 extends RefCounted
-## French translation: every interface string has a French row, and French text comes out where expected.
+## Translations: every interface string has a row in every language, and French text comes out where expected.
 
 const CSV := "res://assets/i18n/strings.csv"
 ## Literals the patterns catch that never reach the screen as words (theme variations, keys, file names, units).
@@ -18,15 +18,19 @@ const PATTERNS := [
 ]
 
 
-static func french_keys() -> Dictionary:
-	var keys := {}
+## {language code: {key: text}} for every column of the CSV, empty cells left out.
+static func translations() -> Dictionary:
+	var by_lang := {}
 	var file := FileAccess.open(CSV, FileAccess.READ)
-	file.get_csv_line()  # header
+	var header := file.get_csv_line()
+	for c in range(1, header.size()):
+		by_lang[header[c]] = {}
 	while not file.eof_reached():
 		var row := file.get_csv_line()
-		if row.size() >= 2 and row[1] != "":
-			keys[row[0]] = row[1]
-	return keys
+		for c in range(1, mini(row.size(), header.size())):
+			if row[c] != "":
+				by_lang[header[c]][row[0]] = row[c]
+	return by_lang
 
 
 ## Needs a translation when it has a word of 3+ letters with a lower-case letter, once format codes are removed.
@@ -81,19 +85,23 @@ static func _const_strings(path: String, name: String) -> Array:
 	return RegEx.create_from_string('"([^"]*)"').search_all(block.get_string(1)).map(func(m): return m.get_string(1))
 
 
-func test_every_string_has_french(t) -> void:
-	var keys := french_keys()
-	var missing := ui_strings().filter(func(s): return not keys.has(s))
-	t.check(missing.is_empty(), "%d strings without French:\n%s" % [missing.size(), "\n".join(missing)])
+func test_every_string_has_every_language(t) -> void:
+	var by_lang := translations()
+	t.check(by_lang.keys() == RiderProfile.LANGUAGES.keys().slice(2), "CSV columns match RiderProfile.LANGUAGES")
+	var strings := ui_strings()
+	for lang in by_lang:
+		var missing := strings.filter(func(s): return not by_lang[lang].has(s))
+		t.check(missing.is_empty(), "%d strings without %s:\n%s" % [missing.size(), lang, "\n".join(missing)])
 
 
-func test_french_keeps_placeholders(t) -> void:
+func test_translations_keep_placeholders(t) -> void:
 	var codes := RegEx.create_from_string("%[-+0-9.]*[dsfx%]")
-	var keys := french_keys()
-	for key in keys:
-		var a := codes.search_all(key).map(func(m): return m.get_string())
-		var b := codes.search_all(keys[key]).map(func(m): return m.get_string())
-		t.check(a == b, "placeholders differ for '%s'" % key)
+	var by_lang := translations()
+	for lang in by_lang:
+		for key in by_lang[lang]:
+			var a := codes.search_all(key).map(func(m): return m.get_string())
+			var b := codes.search_all(by_lang[lang][key]).map(func(m): return m.get_string())
+			t.check(a == b, "%s placeholders differ for '%s'" % [lang, key])
 
 
 func test_french_output(t) -> void:

@@ -27,7 +27,7 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 &nbsp;
 <a href="#install"><img alt="Packaged for NixOS" src="docs/badges/packaged-for-nixos.png" height="60" /></a>
 
-<sub><b>English</b> · Français in the app</sub>
+<sub>In the app: <b>English</b> · Français · Deutsch · Español · Italiano · Português · Nederlands</sub>
 
 <br/>
 
@@ -195,5 +195,8 @@ Bug reports, ideas and pull requests are welcome. For anything big, open an
 issue first.
 [`openspec/`](openspec/) holds the change proposals.
 
-To translate, add a column to
-[`assets/i18n/strings.csv`](assets/i18n/strings.csv).
+To add a language, add a column to
+[`assets/i18n/strings.csv`](assets/i18n/strings.csv), add its code and name to
+`LANGUAGES` in [`scripts/rider_profile.gd`](scripts/rider_profile.gd), and its
+`.translation` file to `locale/translations` in `project.godot`. To fix a
+translation, edit its cell in the CSV.

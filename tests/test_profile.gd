@@ -74,7 +74,7 @@ func test_imperial_display(t) -> void:
 func test_language_setting(t) -> void:
 	var p := _fresh(t)
 	t.check(p.data.language == "auto", "automatic by default")
-	t.check(p.set_value("language", "de") != "", "unknown language refused")
+	t.check(p.set_value("language", "xx") != "", "unknown language refused")
 	t.check(p.set_value("language", "fr") == "" and TranslationServer.get_locale() == "fr", "French applied")
 	p.load_profile()
 	t.check(p.data.language == "fr", "kept after reload")
