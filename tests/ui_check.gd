@@ -20,6 +20,7 @@ func _initialize() -> void:
 	await _recovery_modal()
 	await _ride_modes()
 	await _home_pill()
+	await _workout_editor_keys()
 	await _rider_button()  # last: it changes scene
 	print("%d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -91,6 +92,59 @@ func _key(action: String) -> void:
 	up.pressed = false
 	Input.parse_input_event(up)
 	await process_frame
+
+
+## Keys alone build a workout in the editor: arrows reach "Add steady", Tab reaches every control, Enter saves.
+func _workout_editor_keys() -> void:
+	WorkoutLibrary.store_path = DIR + "/workouts.json"  # never the rider's own workouts
+	DirAccess.make_dir_recursive_absolute(DIR)
+	JsonFile.write(WorkoutLibrary.store_path, {})
+	load("res://scenes/workout_editor.gd").pending = {"name": "Keys", "segments": []}  # untyped: it names autoloads
+	var editor = load("res://scenes/workout_editor.tscn").instantiate()
+	editor.size = Vector2(1280, 720)
+	root.add_child(editor)
+	for i in 3:
+		await process_frame
+	editor._slots["add/steady"].grab_focus()
+	await process_frame
+	for n in 3:  # add a block, then arrow back down to the add button
+		await _key("ui_accept")
+		for step in 40:
+			if editor._slots["add/steady"].has_focus():
+				break
+			await _key("ui_down")
+	check(editor._items.size() == 3, "3 blocks added with arrows and Enter: %d" % editor._items.size())
+	editor._slots["0/-1/min"].value = 7
+	check(editor._items[0].duration == 420, "the minutes field changes the block: %d s" % editor._items[0].duration)
+	var seen := {}
+	for step in 120:  # one Tab cycle visits every control
+		var focus: Control = editor.get_viewport().gui_get_focus_owner()
+		if focus:
+			seen[focus] = true
+		await _key("ui_focus_next")
+	var missed: Array = editor._slots.keys().filter(func(k):
+		var c: Control = editor._slots[k]
+		return not seen.has(c) and not (c is SpinBox and seen.has(c.get_line_edit())))
+	check(missed.is_empty(), "Tab reaches every editor control, missed %s" % [missed])
+	for step in 120:
+		if editor._slots.has("0/-1/group") and editor._slots["0/-1/group"].has_focus():
+			break
+		await _key("ui_focus_next")
+	await _key("ui_accept")
+	check(editor._items.size() == 2 and editor._items[0].get("times", 0) == 2, "the first two blocks repeat together")
+	var save: Button = editor.find_children("Main", "Button", true, false)[0]
+	for step in 120:
+		if save.has_focus():
+			break
+		await _key("ui_focus_next")
+	await _key("ui_accept")
+	await create_timer(0.6).timeout
+	var built: Array = WorkoutLibrary.entries().filter(func(e): return e.get("built", false))
+	check(built.size() == 1 and built[0].layout == [{"start": 0, "count": 2, "times": 2}] and built[0].segments.size() == 5,
+		"saved with its group: %s" % [built])
+	await create_timer(1.0).timeout  # UI.go back to the workouts screen
+	if is_instance_valid(editor):
+		editor.free()
 
 
 ## On a menu screen the first button has focus, Down moves it and Enter presses it. Outside one (the ride HUD)

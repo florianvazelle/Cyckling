@@ -31,6 +31,9 @@ var _message: Label
 var _start: Button
 var _page_scroll: ScrollContainer  # small windows: one scroll for the list and the details under it
 
+## Set by the workout editor on its way back: the workout to open, in My workouts.
+static var open_id := ""
+
 
 func _ready() -> void:
 	var compact := UI.is_compact(get_viewport().get_visible_rect().size)
@@ -41,6 +44,7 @@ func _ready() -> void:
 	subtitle.size_flags_horizontal = SIZE_EXPAND_FILL
 	subtitle.size_flags_vertical = SIZE_SHRINK_CENTER
 	subtitle.visible = not compact
+	UI.button(top, "New workout", _edit.bind({"name": tr("My workout"), "segments": []}))
 	UI.button(top, "Import workout", func(): FilePicker.open_bytes(self, WorkoutImport.EXTENSIONS, _preview))
 	_message = UI.error_label(box)
 	_message.visible = false
@@ -74,7 +78,13 @@ func _ready() -> void:
 	_list.add_theme_constant_override("separation", 6)
 	left.add_child(_list)
 	_start = UI.footer(box, UI.go.bind(get_tree(), "main_menu"), "Start workout", _ride).get_node("Main")
-	_open_first()
+	var back_to := WorkoutLibrary.entries().filter(func(e): return e.id == open_id)
+	open_id = ""
+	if back_to.is_empty():
+		_open_first()
+	else:
+		_pick_tab(WorkoutLibrary.TABS.find("My workouts"))
+		_open(back_to[0])
 
 
 func _scroll(parent: Control) -> ScrollContainer:
@@ -204,7 +214,7 @@ func _refresh_list() -> void:
 	var list := WorkoutLibrary.sort(WorkoutLibrary.filter(in_tab, f), WorkoutLibrary.SORTS[_sort.selected])
 	_count.text = (tr("%d workout") if list.size() == 1 else tr("%d workouts")) % list.size()
 	if in_tab.is_empty():
-		var empty := UI.label(_list, "Import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.", "MutedLabel")
+		var empty := UI.label(_list, "Build one with New workout, import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.", "MutedLabel")
 		if _tab == "Favourites":
 			empty.text = "Star a workout to keep it here."
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -298,10 +308,16 @@ func _open(entry: Dictionary) -> void:
 	UI.label(body, "Blocks", "MutedLabel")
 	_blocks = VBoxContainer.new()
 	body.add_child(_blocks)
-	if entry.source == "import":
-		UI.button(body, "Delete", func(): UI.confirm(self, tr("Delete %s?") % entry.name, "Delete", func():
+	var own := UI.row(body, 8)
+	if entry.source == "import":  # the rider's own: edited in place
+		UI.button(own, "Edit", func(): _edit({"id": entry.id, "name": entry.name, "segments": entry.segments,
+			"layout": entry.get("layout", [])}))
+		UI.button(own, "Delete", func(): UI.confirm(self, tr("Delete %s?") % entry.name, "Delete", func():
 			WorkoutLibrary.delete_import(entry.id)
 			_open_first()))
+	else:  # library and variants: the blocks at the parameters shown, saved as a new workout
+		UI.button(own, "Edit a copy", func(): _edit({"name": tr("%s (copy)") % tr(entry.name),
+			"segments": WorkoutLibrary.segments(entry, _params)}))
 	var variant := BoxContainer.new()  # an HBoxContainer can't turn vertical
 	variant.add_theme_constant_override("separation", 8)
 	body.add_child(variant)
@@ -399,8 +415,13 @@ func _preview(file_name: String, bytes: PackedByteArray) -> void:
 	m.add_button("Cancel", "normal", Callable())
 	m.add_button("Save workout", "primary", func():
 		var id := WorkoutLibrary.save_import(name_edit.text.strip_edges() if name_edit.text.strip_edges() else r.name, r.segments)
-		_pick_tab(WorkoutLibrary.TABS.find("My imports"))
+		_pick_tab(WorkoutLibrary.TABS.find("My workouts"))
 		_open(WorkoutLibrary.entries().filter(func(e): return e.id == id)[0]))
+
+
+func _edit(pending: Dictionary) -> void:
+	WorkoutEditor.pending = pending
+	UI.go(get_tree(), "workout_editor")
 
 
 func _ride() -> void:

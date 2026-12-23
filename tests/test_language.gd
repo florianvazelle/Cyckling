@@ -4,7 +4,8 @@ extends RefCounted
 const CSV := "res://assets/i18n/strings.csv"
 ## Literals the patterns catch that never reach the screen as words (theme variations, keys, file names, units).
 const NOT_TEXT := ["MutedLabel", "SectionLabel", "title", "application/gpx+xml", "%.1f mph",
-	"ride-%04d-%02d-%02d-%02d%02d.%s", "warn", "library", "variant", "gear", "effort", "intensity", "erg", "unknown", "rpm"]
+	"ride-%04d-%02d-%02d-%02d%02d.%s", "warn", "library", "variant", "gear", "effort", "intensity", "erg", "unknown", "rpm",
+	"free", "steady", "ramp"]  # workout editor block kinds
 ## The first string literal of a call or assignment that puts text on screen, or of an explicit translation.
 const PATTERNS := [
 	'(?:\\btr|TranslationServer\\.translate)\\("((?:[^"\\\\]|\\\\.)*)"',

@@ -544,7 +544,7 @@ def wrow(name, info, colour, sel=False, star=False):
 dot = lambda c: f'<span style="width: 10px; height: 10px; background: {c}"></span>'
 blocks = "".join(f'<span style="display: flex; align-items: center; gap: 8px; font-size: 16px"><span style="display: flex; gap: 2px">{"".join(dot(c) for c in cs)}</span>{t}</span>' for cs, t in [(["#3D8FD6"], "10:00 at 100 to 140 W"), (["#3FB36B"], "5:00 at 160 W"), (["#EF8A3A", "#8A8F98"], "3 × 1:00 at 220 W, 2:00 at 110 W"), (["#8A8F98"], "5:00 at 120 to 90 W")])
 stepper = lambda label, v: f'<div style="display: flex; align-items: center; gap: 12px"><span style="width: 96px; font-size: 16px">{label}</span><span style="box-sizing: border-box; width: 92px; height: 44px; display: flex; align-items: center; padding: 0 12px; background: {BG}; border-radius: 6px">{v}</span><span style="display: flex; flex-direction: column; color: {MUTED}; font-size: 12px; line-height: 14px">˄<br>˅</span></div>'
-write("Workouts.dc.html", menu("Workouts", f'''<div style="display: flex; align-items: center; justify-content: space-between">{muted("Targets at 200 W FTP. Every number below follows your FTP.")}{btn("Import workout")}</div>
+write("Workouts.dc.html", menu("Workouts", f'''<div style="display: flex; align-items: center; justify-content: space-between">{muted("Targets at 200 W FTP. Every number below follows your FTP.")}<div style="display: flex; gap: 8px">{btn("New workout", "WorkoutEditor.dc.html")}{btn("Import workout")}</div></div>
 <div style="flex: 1; min-height: 0; display: flex; gap: 22px">
 <div style="flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px">
 <label style="box-sizing: border-box; height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: {BG}; border-radius: 6px; color: {MUTED}">Search by name or goal<span style="color: {TEXT}">{icon("search", 24)}</span></label>
@@ -559,9 +559,10 @@ write("Workouts.dc.html", menu("Workouts", f'''<div style="display: flex; align-
 <svg role="img" aria-label="Workout chart" width="442" height="90" viewBox="0 0 442 90"><text x="4" y="12" fill="{MUTED}" font-size="12" font-family="Barlow">FTP 200 W</text><line x1="0" y1="18" x2="442" y2="18" stroke="{MUTED}" stroke-dasharray="4 4"></line><path d="M0 90 L0 56 L152 44 L152 90 Z" fill="#3D8FD6"></path><rect x="152" y="40" width="76" height="50" fill="#3FB36B"></rect><rect x="228" y="12" width="16" height="78" fill="#EF8A3A"></rect><rect x="244" y="44" width="38" height="46" fill="#8A8F98"></rect><rect x="282" y="12" width="16" height="78" fill="#EF8A3A"></rect><rect x="298" y="44" width="38" height="46" fill="#8A8F98"></rect><rect x="336" y="12" width="16" height="78" fill="#EF8A3A"></rect><path d="M352 90 L352 44 L442 52 L442 90 Z" fill="#8A8F98"></path></svg>
 <div style="display: flex; justify-content: space-between">{"".join(muted(t, 12) for t in ["0:00", "7:15", "14:30", "21:45", "29:00"])}</div>
 {muted("Adjust")}{stepper("Repetitions", "3")}{stepper("Work (% FTP)", "110")}{muted("Blocks")}{blocks}
+<div style="display: flex; gap: 8px">{btn("Edit a copy", "WorkoutEditor.dc.html")}</div>
 <div style="display: flex; gap: 8px"><label style="box-sizing: border-box; flex: 1; height: 44px; display: flex; align-items: center; padding: 0 14px; background: {BG}; border-radius: 6px; color: {MUTED}">Name for your version</label>{btn("Save as mine")}</div>
 </div>
-</div>''', width=1200, band=imp("UiTitleBand", 1200, 60, title="Workouts", width=1200, tabs="Favourites 0|My imports 0|Library 22", tab=2),
+</div>''', width=1200, band=imp("UiTitleBand", 1200, 60, title="Workouts", width=1200, tabs="Favourites 0|My workouts 0|Library 22", tab=2),
     footer=imp("UiFooter", 1200, 48, width=1200, main="Start workout", main_href="RideWorkout.dc.html"),
     logic='''  constructor(props) { super(props); this.state = { more: false }; }
   renderVals() {
@@ -597,6 +598,42 @@ write("Credits.dc.html", menu("Credits", f'''{section("Bikes")}{muted("Only the 
 {credit("Rider skeleton (Human template)", "Scott Petrovic, Mesh2Motion · CC0 1.0", "https://github.com/scottpetrovic/mesh2motion-app")}
 {credit("Barlow fonts", "The Barlow Project Authors · SIL OFL 1.1", "https://github.com/jpt/barlow")}
 {credit("Godot Engine", "Godot Engine contributors · MIT", "https://godotengine.org")}'''))
+
+# Workout editor: one row per block, repeat groups, live totals; wide and 800x480 (593x356 logical)
+def ed_spin(v, w=110):
+    return f'<span style="box-sizing: border-box; width: {w}px; height: 44px; display: inline-flex; align-items: center; justify-content: space-between; padding: 0 8px 0 12px; background: {BG}; border-radius: 6px; font-size: 16px">{v}<span style="display: flex; flex-direction: column; color: {MUTED}; font-size: 11px; line-height: 13px">˄<br>˅</span></span>'
+def ed_kind(k, w=120):
+    return f'<span style="box-sizing: border-box; width: {w}px; height: 44px; display: inline-flex; align-items: center; justify-content: space-between; padding: 0 10px 0 14px; background: {RAISED}; border-radius: 3px; {D}; font-size: 19px">{k}<span style="color: {MUTED}">{icon("chevron-down", 18)}</span></span>'
+def ed_actions(group=True):
+    names = [("chevron-up", "Move up"), ("chevron-down", "Move down"), ("copy", "Duplicate")] + ([("list", "Repeat with the next block")] if group else []) + [("trash", "Delete")]
+    return "".join(btn("", kind="square", ic=n, aria=t) for n, t in names)
+def ed_row(kind, m, sec, pcts, watts, group=True, compact=False):
+    sw = 96 if compact else 110
+    fields = ed_kind(kind) + ed_spin(f"{m} min", sw) + ed_spin(f"{sec} s", sw) + "".join(ed_spin(f"{p} %", sw) for p in pcts) + (muted(watts) if watts else "")
+    if compact:
+        return f'<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">{fields}</div><div style="display: flex; gap: 4px">{ed_actions(group)}</div></div>'
+    return f'<div style="display: flex; align-items: center; gap: 6px">{fields}<span style="flex: 1"></span>{ed_actions(group)}</div>'
+def ed_group(times, rows):
+    return f'<div style="box-sizing: border-box; padding: 11px 14px; background: {PANEL}; border-radius: 6px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; gap: 8px">{section("Repeat")}{ed_spin("× " + str(times), 96)}<span style="flex: 1"></span>{btn("Ungroup")}</div>{rows}</div>'
+ED_CHART = '<svg role="img" aria-label="Workout chart" width="{w}" height="{h}" viewBox="0 0 900 90" preserveAspectRatio="none" style="display: block"><line x1="0" y1="30" x2="900" y2="30" stroke="#98A6C0" stroke-dasharray="4 4"></line><path d="M0 90 L0 60 L80 50 L80 90 Z" fill="#3D8FD6"></path><rect x="80" y="36" width="96" height="54" fill="#3FB36B"></rect><rect x="176" y="57" width="32" height="33" fill="#8A8F98"></rect><rect x="208" y="36" width="96" height="54" fill="#3FB36B"></rect><rect x="304" y="57" width="32" height="33" fill="#8A8F98"></rect><rect x="336" y="36" width="96" height="54" fill="#3FB36B"></rect><rect x="432" y="57" width="32" height="33" fill="#8A8F98"></rect><path d="M464 90 L464 51 L504 63 L504 90 Z" fill="#8A8F98"></path></svg>'
+ed_stats = lambda size: "".join(f'<div style="display: flex; flex-direction: column">{muted(c)}<span><span style="{D}; font-size: {size}px">{v}</span> {muted(u)}</span></div>' for c, v, u in [("Time", "1:03:00", ""), ("Load", "68", "TSS"), ("Intensity", "0.81", "IF")])
+ed_wide_rows = (ed_row("Ramp", 10, 0, [50, 75], "100 to 150 W")
+    + ed_group(3, ed_row("Steady", 12, 0, [90], "180 W", False) + ed_row("Steady", 4, 0, [55], "110 W", False))
+    + ed_row("Ramp", 5, 0, [65, 45], "130 to 90 W", False)
+    + f'<div style="display: flex; gap: 8px">{btn("Add steady")}{btn("Add ramp")}{btn("Add free ride")}</div>')
+write("WorkoutEditor.dc.html", menu("New workout", f'''<div style="display: flex; align-items: flex-end; gap: 16px">{field("Name", "Sweet Spot 3x12 (copy)")}<div style="display: flex; gap: 18px">{ed_stats(32)}</div></div>
+{ED_CHART.format(w=900, h=90)}
+<div style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px">{ed_wide_rows}</div>''', width=900,
+    band=imp("UiTitleBand", 900, 60, title="New workout", width=900),
+    footer=imp("UiFooter", 900, 48, width=900, main="Save", main_href="Workouts.dc.html")))
+ed_compact_rows = ed_row("Ramp", 10, 0, [50, 75], "", compact=True) + ed_group(3, ed_row("Steady", 12, 0, [90], "180 W", False, True))
+write("WorkoutEditorCompact.dc.html", page("New workout, 800×480", f'''<div style="position: relative; width: 593px; height: 356px; overflow: hidden; font-family: 'Barlow', sans-serif; color: {TEXT}; background: {BG}">
+<div style="position: absolute; left: 16px; top: 12px; width: 561px; height: 40px; display: flex; align-items: center; padding-left: 20px; box-sizing: border-box; background: {BRAND}; clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 4px 100%)"><span style="{D}; font-size: 26px; text-transform: uppercase; color: {TEXT}">New workout</span></div>
+<div style="position: absolute; left: 16px; top: 62px; width: 561px; height: 228px; overflow: hidden; display: flex; flex-direction: column; gap: 8px">
+{field("Name", "Sweet Spot 3x12 (copy)")}<div style="display: flex; gap: 18px">{ed_stats(22)}</div>{ED_CHART.format(w=561, h=40)}{ed_compact_rows}
+</div>
+<div style="position: absolute; left: 16px; top: 300px; display: flex; align-items: center; gap: 12px">{btn("Back", "Workouts.dc.html")}{btn("Save", "Workouts.dc.html", "primary")}</div>
+</div>''', w=593, h=356))
 
 # Ride HUD screens
 def ride(title, mode="riding", metrics=None, workout=False, extra="", grade=None):
