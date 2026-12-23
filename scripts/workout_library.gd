@@ -5,7 +5,7 @@ class_name WorkoutLibrary
 const TEMPLATES_PATH := "res://data/workouts.json"
 const EFFORTS := ["easy", "moderate", "hard", "very hard"]
 const SORTS := ["default", "shortest", "longest", "hardest", "most TSS"]
-const TABS := ["Favourites", "My imports", "Library"]
+const TABS := ["Favourites", "My workouts", "Library"]
 const RACES := ["Ironman", "70.3", "TT"]
 
 static var store_path := "user://workouts.json"
@@ -128,8 +128,10 @@ static func entries() -> Array:
 			if s.get("free", false) == true:
 				block.free = true  # a free ride block: ridden on gears
 			return block)
-		var entry := {"id": i.id, "name": i.name, "goal": "Imported", "template": "", "params": {}, "segments": blocks,
-			"favorite": i.id in store.favorites, "source": "import", "race": []}
+		var built: bool = i.get("built", false) == true  # made in the workout editor rather than read from a file
+		var entry := {"id": i.id, "name": i.name, "goal": "Custom" if built else "Imported", "template": "", "params": {},
+			"segments": blocks, "favorite": i.id in store.favorites, "source": "import", "race": [], "built": built,
+			"layout": i.get("layout", []).map(func(g): return {"start": int(g.start), "count": int(g.count), "times": int(g.times)})}
 		entry.merge(metrics(blocks))
 		list.append(entry)
 	return list
@@ -149,11 +151,11 @@ static func segments(entry: Dictionary, params: Variant = null) -> Array:
 	return expand(template(entry.template), entry.params if params == null else params)
 
 
-## tab is one of TABS. My imports holds the rider's own workouts: imports and saved variants.
+## tab is one of TABS. My workouts holds the rider's own workouts: imports, built ones and saved variants.
 static func in_tab(list: Array, tab: String) -> Array:
 	match tab:
 		"Favourites": return list.filter(func(e): return e.favorite)
-		"My imports": return list.filter(func(e): return e.source != "library")
+		"My workouts": return list.filter(func(e): return e.source != "library")
 	return list.filter(func(e): return e.source == "library")
 
 
@@ -207,6 +209,26 @@ static func save_import(name: String, blocks: Array) -> String:
 	store.imports.append({"id": id, "name": name, "segments": blocks})
 	JsonFile.write(store_path, store)
 	return id
+
+
+## Stores a workout built in the editor: its flat blocks, as an import, and its repeat groups for editing again.
+static func save_built(name: String, segments: Array, layout: Array) -> String:
+	var store := _store()
+	var id := "built-%d-%d" % [Time.get_unix_time_from_system(), store.imports.size()]
+	store.imports.append({"id": id, "name": name, "segments": segments, "layout": layout, "built": true})
+	JsonFile.write(store_path, store)
+	return id
+
+
+## Replaces the rider's own workout (imported or built) in place: same id, so favourites and selection follow.
+static func update_own(id: String, name: String, segments: Array, layout: Array) -> void:
+	var store := _store()
+	for i in store.imports:
+		if i.id == id:
+			i.name = name
+			i.segments = segments
+			i.layout = layout
+	JsonFile.write(store_path, store)
 
 
 static func delete_import(id: String) -> void:

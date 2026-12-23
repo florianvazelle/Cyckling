@@ -226,6 +226,9 @@ Rest (min),Récupération (min)
 Sweet Spot 3x12,Sweet Spot 3x12
 Free Ride + Sweet Spot,Sortie libre + Sweet Spot
 Free ride (min),Sortie libre (min)
+The workout needs at least one block.,La séance doit avoir au moins un bloc.
+Give the workout a name.,Donnez un nom à la séance.
+A workout lasts 10 hours at most.,Une séance dure 10 heures au plus.
 Sweet Spot,Sweet Spot
 Threshold 2x20,Seuil 2x20
 Over-Unders,Sur-sous seuil
@@ -259,7 +262,7 @@ Ramp Test,Test rampe
 FTP test,Test FTP
 Increase per minute (%),Hausse par minute (%)
 Import workout,Importer une séance
-"Import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.","Importez un fichier .zwo, .erg, .mrc ou .fit, ou enregistrez votre propre version d'une séance."
+"Build one with New workout, import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.","Créez-en une avec Nouvelle séance, importez un fichier .zwo, .erg, .mrc ou .fit, ou enregistrez votre propre version d'une séance."
 Star a workout to keep it here.,Mettez une étoile à une séance pour la garder ici.
 %d block,%d bloc
 %d blocks,%d blocs
@@ -274,11 +277,30 @@ Watts were converted with your FTP of %d W.,Les watts ont été convertis avec v
 Some steps had no time and were given a 5-minute length.,Certaines étapes n'avaient pas de durée et durent 5 minutes.
 Some steps had no power target and are ridden at 50 % FTP.,Certaines étapes n'avaient pas de cible de puissance et se roulent à 50 % FTP.
 Favourites,Favoris
-My imports,Mes imports
+My workouts,Mes séances
 Library,Bibliothèque
 Ironman,Ironman
 Any race,Toute course
 Imported,Importée
+Custom,Personnalisée
+New workout,Nouvelle séance
+Edit workout,Modifier la séance
+My workout,Ma séance
+Edit,Modifier
+Edit a copy,Modifier une copie
+%s (copy),%s (copie)
+Steady,Constant
+Ramp,Rampe
+Add steady,Ajouter constant
+Add ramp,Ajouter une rampe
+Add free ride,Ajouter sortie libre
+Repeat,Répéter
+Ungroup,Dégrouper
+Move up,Monter
+Move down,Descendre
+Duplicate,Dupliquer
+Repeat with the next block,Répéter avec le bloc suivant
+Discard your changes to this workout?,Abandonner vos modifications de cette séance ?
 First Sweet Spot,Premier Sweet Spot
 First Threshold,Premier seuil
 First VO2max,Premier VO2max

@@ -68,20 +68,20 @@ The workouts screen SHALL show a filterable list next to a detail panel. Goal an
 - **THEN** the block list scrolls and "Start workout" stays visible
 
 ### Requirement: Library tabs with counts
-The workouts screen SHALL show three tabs above the filters: Favourites (every favourited workout), My imports (imported workouts and the rider's saved variants) and Library (the built-in templates). Each tab SHALL show how many workouts it holds, without filters applied. The filters and the result count SHALL apply within the chosen tab. The screen SHALL open on Library.
+The workouts screen SHALL show three tabs above the filters: Favourites (every favourited workout), My workouts (imported workouts, workouts built in the editor and the rider's saved variants) and Library (the built-in templates). Each tab SHALL show how many workouts it holds, without filters applied. The filters and the result count SHALL apply within the chosen tab. The screen SHALL open on Library.
 
 #### Scenario: Counts
-- **GIVEN** 2 favourites, 1 imported workout and 1 saved variant
+- **GIVEN** 2 favourites, 1 imported workout, 1 built workout and 1 saved variant
 - **WHEN** the rider opens the workouts screen
-- **THEN** the tabs read "Favourites 2", "My imports 2" and "Library" with the number of built-in templates
+- **THEN** the tabs read "Favourites 2", "My workouts 3" and "Library" with the number of built-in templates
 
 #### Scenario: Favourite from the library
 - **WHEN** the rider stars a workout in the Library tab
 - **THEN** the Favourites count goes up by one and the workout is listed in the Favourites tab
 
 #### Scenario: Empty tab
-- **WHEN** the rider opens My imports with nothing imported or saved
-- **THEN** the list says how to add one ("Import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.")
+- **WHEN** the rider opens My workouts with nothing imported, built or saved
+- **THEN** the list says how to add one ("Build one with New workout, import a .zwo, .erg, .mrc or .fit file, or save your own version of a workout.")
 
 ### Requirement: Beginner "First …" workouts
 The library SHALL include beginner templates named "First …" for at least Sweet Spot, Threshold, VO2max and Climbing. Each SHALL have a lower intensity factor and peak target, and a warm-up at least as long and starting no higher, than the workout it is based on.

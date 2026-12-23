@@ -261,7 +261,7 @@ func test_tabs_and_race_filter(t) -> void:
 	WorkoutLibrary.save_import("Coach", [{"duration": 600, "from": 60.0, "to": 60.0}])
 	var all := WorkoutLibrary.entries()
 	t.check(WorkoutLibrary.in_tab(all, "Favourites").size() == 2, "2 favourites")
-	t.check(WorkoutLibrary.in_tab(all, "My imports").size() == 2, "import and variant under My imports")
+	t.check(WorkoutLibrary.in_tab(all, "My workouts").size() == 2, "import and variant under My workouts")
 	t.check(WorkoutLibrary.in_tab(all, "Library").size() == WorkoutLibrary.templates().size(), "templates under Library")
 	for race in WorkoutLibrary.RACES:
 		var tagged := WorkoutLibrary.filter(all, {"race": race})
@@ -339,3 +339,24 @@ func test_free_ride_wave(t) -> void:
 	var tops := Array(points).slice(1, points.size() - 1).map(func(p): return p.y)
 	t.check(tops.max() - tops.min() > 5.0, "the top ripples: %.1f px" % (tops.max() - tops.min()))
 	t.check(absf((tops.max() + tops.min()) / 2.0 - 100.0 * (1.0 - 50.0 / 150.0)) < 1.0, "around 50 %")
+
+
+func test_built_workout_saved_and_updated(t) -> void:
+	t.clean(DIR)
+	WorkoutLibrary.store_path = DIR + "/workouts.json"
+	JsonFile.write(WorkoutLibrary.store_path, {"favorites": [], "variants": [], "imports": [
+		{"id": "import-1", "name": "Old", "segments": [{"duration": 60, "from": 90.0, "to": 90.0}]}]})  # before the editor
+	var old := WorkoutLibrary.entries().filter(func(e): return e.id == "import-1")
+	t.check(old.size() == 1 and not old[0].built and old[0].layout == [] and old[0].goal == "Imported", "old import loads")
+	var flat := WorkoutEdit.flatten([{"times": 2, "blocks": [{"kind": "steady", "duration": 300, "from": 105.0, "to": 105.0}]}])
+	var id := WorkoutLibrary.save_built("Mine", flat.segments, flat.layout)
+	WorkoutLibrary.set_favorite(id, true)
+	var mine: Dictionary = WorkoutLibrary.entries().filter(func(e): return e.id == id)[0]
+	t.check(mine.built and mine.goal == "Custom" and mine.layout == flat.layout and mine.duration == 600, "built: %s" % [mine])
+	WorkoutLibrary.update_own(id, "Mine v2", [{"duration": 120, "from": 60.0, "to": 60.0}], [])
+	var again: Array = WorkoutLibrary.entries().filter(func(e): return e.id == id)
+	t.check(again.size() == 1 and again[0].name == "Mine v2" and again[0].favorite and again[0].duration == 120,
+		"same id, favourite kept, new blocks")
+	WorkoutLibrary.update_own("import-1", "Old edited", [{"duration": 60, "from": 95.0, "to": 95.0}], [])
+	var edited: Dictionary = WorkoutLibrary.entries().filter(func(e): return e.id == "import-1")[0]
+	t.check(edited.name == "Old edited" and edited.segments[0].from == 95.0 and edited.goal == "Imported", "an import edits in place")
