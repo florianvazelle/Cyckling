@@ -102,21 +102,15 @@ static func theme() -> Theme:
 	for state in ["font_pressed_color", "font_hover_pressed_color", "icon_pressed_color", "icon_hover_pressed_color"]:
 		t.set_color(state, "Chip", C.on_accent)
 	t.set_color("font_hover_color", "Chip", C.text)
-	t.set_type_variation("Avatar", "Button")
-	_buttons(t, "Avatar", C.brand, C.on_accent)
-	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var s: StyleBoxFlat = t.get_stylebox(state, "Avatar")
-		s.set_corner_radius_all(MIN_TOUCH / 2 + (3 if state == "focus" else 0))  # the ring sits 3 px outside
-		s.set_content_margin_all(0)  # the minimum size alone makes it a circle
-		s.anti_aliasing = true
 	t.set_type_variation("RiderTile", "Button")  # its fill is the rider's colour, see paint_tile()
 	t.set_font("font", "RiderTile", font(DISPLAY_FONT))
-	t.set_font_size("font_size", "RiderTile", 72)
 	var tile_ring := _outline(14)
 	tile_ring.border_color = C.text
 	tile_ring.set_border_width_all(4)
 	tile_ring.set_expand_margin_all(8)
 	t.set_stylebox("focus", "RiderTile", tile_ring)
+	t.set_type_variation("Avatar", "RiderTile")  # the small tile among Home's buttons, with their focus ring
+	t.set_stylebox("focus", "Avatar", _outline(3))
 	t.set_type_variation("MainMenuButton", "Button")
 	_buttons(t, "MainMenuButton", C.brand_dark, C.text, SLANT)
 	t.set_type_variation("MenuPrimary", "Button")
@@ -860,15 +854,18 @@ static func chip(parent: Control, text: String, on: bool, on_toggled: Callable) 
 
 
 ## A rider's square tile: mark (their initial, or "+") on fill, with title and detail lines under it, both already
-## translated where they are UI text. fill null makes the faint "add" tile. Returns the square button.
-static func rider_tile(parent: Control, mark: String, fill: Variant, title: String, detail: String, pressed: Callable) -> Button:
+## translated where they are UI text. fill null makes the faint "add" tile. The letter and corners scale with side.
+## Returns the square button.
+static func rider_tile(parent: Control, mark: String, fill: Variant, title: String, detail: String, pressed: Callable,
+		side := 132) -> Button:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
 	parent.add_child(column)
 	var node := Button.new()
 	node.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	node.theme_type_variation = "RiderTile"
-	node.custom_minimum_size = Vector2(132, 132)
+	node.custom_minimum_size = Vector2(side, side)
+	node.add_theme_font_size_override("font_size", roundi(side * 0.545))
 	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	node.focus_mode = Control.FOCUS_NONE
 	paint_tile(node, mark, fill)
@@ -892,8 +889,10 @@ static func paint_tile(node: Button, mark: String, fill: Variant) -> void:
 	node.text = mark
 	var colour: Color = fill if fill != null else Color(C.raised, 0.45)
 	for state in ["normal", "hover", "pressed", "disabled"]:
-		node.add_theme_stylebox_override(state, box(colour.darkened(0.15) if state == "pressed" else colour,
-			NONE if fill != null else C.border, 10))
+		var s := box(colour.darkened(0.15) if state == "pressed" else colour, NONE if fill != null else C.border,
+			roundi(node.custom_minimum_size.x * 0.076))
+		s.set_content_margin_all(0)  # text margins would stretch a small tile out of square
+		node.add_theme_stylebox_override(state, s)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
 		node.add_theme_color_override(state, ink_on(colour) if fill != null else C.muted)
 
@@ -920,28 +919,11 @@ static func initials(rider_name: String) -> String:
 	return "".join(words.map(func(w: String): return w[0])).to_upper()
 
 
-## The round button with the rider's initials, on their colour when fill is given; hovering it shows the full name.
-static func avatar(parent: Control, rider_name: String, pressed: Callable, fill: Variant = null) -> Button:
-	var node := Button.new()
-	node.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	node.text = initials(rider_name)
+## The rider's tile at button size, with their initials on their colour; hovering it shows the full name.
+static func avatar(parent: Control, rider_name: String, pressed: Callable, fill: Color) -> Button:
+	var node := rider_tile(parent, initials(rider_name), fill, "", "", pressed, MIN_TOUCH)
 	node.tooltip_text = rider_name
 	node.theme_type_variation = "Avatar"
-	if fill != null:
-		for state in ["normal", "hover", "pressed"]:
-			var round: StyleBoxFlat = theme().get_stylebox(state, "Avatar").duplicate()
-			round.bg_color = fill.darkened(0.15) if state == "pressed" else fill
-			node.add_theme_stylebox_override(state, round)
-		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			node.add_theme_color_override(state, ink_on(fill))
-	node.custom_minimum_size = Vector2(MIN_TOUCH, MIN_TOUCH)
-	node.focus_mode = Control.FOCUS_NONE  # arrow keys drive the simulated trainer
-	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # a column would stretch it into a pill
-	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	node.pressed.connect(pressed)
-	_feedback(node)
-	parent.add_child(node)
-	_menu_focus(node)
 	return node
 
 

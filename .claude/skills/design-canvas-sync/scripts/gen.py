@@ -17,10 +17,10 @@ BLOB = {"world": "70d32193744fbdee74dd2b2b036b179a", "home": "88fef2530a90fe780a
   "down": "efd440c3819566af00a91b07ad4a7e78", "pageup": "a28ad626ba8641872312189354ed5cf1", "pagedown": "e8fa99a54d920e49431d3229ce797456",
   "space": "8bafa0a06a0deb9e96c839e38bf5d072", "l": "bc9043807f529026001f75978cd998bb", "v": "3032d45f20ced869c10008dabde88527",
   "question": "47dbf1a78e92888dca752489b3e0425d"}
-SHOTS = {"main": "049cb2a7414b5db3fb88d4dfc47351b3", "main_demo": "cb62e64a8a2746454e918d3d48ffd201", "main_recovery": "ec4362f06b8b9f0dab2b994e36f4134a",
-  "credits": "464c5915b17ca57d194bb31bba0012fc", "profile_picker": "e055830f258668655a90da1d0cc41cee", "picker_new": "68c89004883da11f9d98fb1d51afc8db",
-  "profile_screen": "48ffb9852fd88e3db00866fabd73caf7", "profile_sound": "2a267153bc1ec3c6ca063e6a3220563b", "profile_graphics": "0ae0828f3175fd91a0c7384c98328922",
-  "profile_delete": "3d30da3f7fa461038cbd14f169f088c3", "devices_screen": "af6d18a94a44520316c9f4b615e079f4", "devices_picker": "ca5101bb9838d67dde5ced815708ef63",
+SHOTS = {"main": "f595e2dadfa4594399ca203792814307", "main_demo": "1875d36a601f144b308ac708e8aa894a", "main_recovery": "79092a27136d89ba2aca55503ee8cc31",
+  "credits": "464c5915b17ca57d194bb31bba0012fc", "profile_picker": "e055830f258668655a90da1d0cc41cee", "picker_new": "8f8a3c16ad5303c01d40f20efcef74c2",
+  "profile_screen": "ddb456186d327ca084522a9de86a3d6b", "profile_sound": "2a267153bc1ec3c6ca063e6a3220563b", "profile_graphics": "0ae0828f3175fd91a0c7384c98328922",
+  "profile_delete": "c51c51137300bd1a18a452ead7c004c3", "devices_screen": "af6d18a94a44520316c9f4b615e079f4", "devices_picker": "ca5101bb9838d67dde5ced815708ef63",
   "workouts_screen": "7ac532a396732922414842f576b9e906", "supported_trainers": "c275f8ec2d5fdaa21e8739c362f4055f", "routes_screen": "9295b11c3cf29ec1420a118cbb260046",
   "history_screen": "a033dfd52fc9d5915934b26ab4424ca3", "history_delete": "42bd4104c87fbe07c2d9e9a1928c9b39", "report": "982316525898bd3a5dfb3b6f88b022ab",
   "report_discard": "cfd90f19e28d7aefd7c799cf6e975fdc", "ride_before": "53270d66a887ff7fabfcfc4bc05306a3", "ride_climb": "6209c196a9b5c31ab38fc2c0c718103d",
@@ -440,7 +440,7 @@ write("Home.dc.html", page("Home", f'''<div style="position: relative; width: 12
 </nav>
 <div style="position: absolute; right: 24px; top: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
 <a href="SettingsDevices.dc.html" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 6px; border-radius: 22px; background: rgba(14, 23, 41, 0.85); color: {MUTED}; {D}; font-size: 19px">{icon("trainer", 20)}NO TRAINER CONNECTED ›</a>
-<div style="display: flex; gap: 8px; align-items: center">{btn("Profile", "SettingsProfile.dc.html")}{btn("Devices", "SettingsDevices.dc.html")}<a href="Profiles.dc.html" aria-label="Who's riding? Flo" style="width: 44px; height: 44px; border-radius: 22px; background: #FFE02A; color: {BG}; display: flex; align-items: center; justify-content: center; {D}; font-size: 19px">F</a></div>
+<div style="display: flex; gap: 8px; align-items: center">{btn("Profile", "SettingsProfile.dc.html")}{btn("Devices", "SettingsDevices.dc.html")}<a href="Profiles.dc.html" aria-label="Who's riding? Flo" style="width: 44px; height: 44px; border-radius: 3px; background: #FFE02A; color: {BG}; display: flex; align-items: center; justify-content: center; {D}; font-size: 24px">F</a></div>
 </div>
 <div style="position: absolute; left: 24px; top: 668px; display: flex; align-items: center; gap: 6px"><img src="/_blob/{BLOB["enter"]}" alt="Enter" style="width: 30px; height: 30px">{muted("Select")}</div>
 <div style="position: absolute; right: 24px; top: 652px; display: flex; align-items: center; gap: 12px">{btn("Try the demo", "HomeDemo.dc.html")}{btn("Credits", "Credits.dc.html")}{muted("v0.1.0")}</div>
@@ -453,7 +453,7 @@ write("HomeRecovery.dc.html", overlay("Home", modal_imp("Unfinished ride", "An u
 
 # Profiles (Who's riding?)
 def tile(letter, colour, name, detail, href, focus=False, add=False, size=132):
-    sq_st = f"width: {size}px; height: {size}px; border-radius: 10px; display: flex; align-items: center; justify-content: center; {D}; font-size: {72 if size > 100 else 34}px"
+    sq_st = f"width: {size}px; height: {size}px; border-radius: {round(size * 0.076)}px; display: flex; align-items: center; justify-content: center; {D}; font-size: {round(size * 0.545)}px"
     if add:
         sq_st += f"; box-sizing: border-box; background: rgba(30, 50, 83, 0.45); border: 2px solid {BORDER}; color: {MUTED}"
     else:
@@ -470,14 +470,14 @@ write("Profiles.dc.html", menu("Who's riding?", f'''<div style="flex: 1; display
 
 swatches = "".join(f'<button aria-label="Colour {i + 1}" style="width: 44px; height: 44px; border-radius: 22px; background: {c}; {"box-shadow: inset 0 0 0 2px " + TEXT if i == 2 else ""}"></button>' for i, c in enumerate(["#FFE02A", "#469C3D", "#3390DB", "#E68A2E", "#DE4A3D", "#A57FE0"]))
 write("AddProfile.dc.html", overlay("Profiles", modal_frame("New rider", f'''<p style="margin: 0; font-size: 16px">Add a profile for someone who rides on this trainer.</p>
-<div style="display: flex; gap: 16px; align-items: flex-end"><span style="width: 84px; height: 84px; border-radius: 10px; background: #3390DB; color: {BG}; display: flex; align-items: center; justify-content: center; {D}; font-size: 52px">?</span>{field("Name", placeholder="Rider name")}</div>
+<div style="display: flex; gap: 16px; align-items: flex-end"><span style="width: 84px; height: 84px; border-radius: 6px; background: #3390DB; color: {BG}; display: flex; align-items: center; justify-content: center; {D}; font-size: 46px">?</span>{field("Name", placeholder="Rider name")}</div>
 {muted("Colour")}<div style="display: flex; gap: 12px">{swatches}</div>
 <div style="height: 1px; background: {BORDER}"></div>
 <div style="display: flex; gap: 24px">{field("FTP (optional)", placeholder="200", unit="W")}{field("Weight (optional)", placeholder="75", unit="kg")}</div>
 {muted("Don't know your FTP? Leave it empty and take the ramp test later to measure it.")}''', btn("Cancel", "Profiles.dc.html") + btn("Save rider", "Home.dc.html", "primary")), "New rider"))
 
 # Settings — Profile (three tabs)
-rider_tab = f'''<div style="display: flex; align-items: center; gap: 12px"><span style="width: 52px; height: 52px; border-radius: 10px; background: #FFE02A; color: {BG}; display: flex; align-items: center; justify-content: center; {D}; font-size: 34px">F</span>
+rider_tab = f'''<div style="display: flex; align-items: center; gap: 12px"><span style="width: 52px; height: 52px; border-radius: 4px; background: #FFE02A; color: {BG}; display: flex; align-items: center; justify-content: center; {D}; font-size: 28px">F</span>
 <div style="flex: 1; display: flex; flex-direction: column">{section("Rider")}{muted("Stored only on this device.")}</div>{btn("Switch rider", "Profiles.dc.html")}</div>
 {field("Name", value="Flo")}
 <div style="display: flex; gap: 12px">{field("Rider weight", "64.0", unit="kg")}{field("Bike weight", "8.0", unit="kg")}</div>

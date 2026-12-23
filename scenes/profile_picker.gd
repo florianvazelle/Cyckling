@@ -1,6 +1,6 @@
 extends Control
 ## "Who's riding?": picks the active profile, or adds one. Opened at launch with 2+ profiles or as the first-run tour's
-## first step (no Back then), and by the round rider button on Home.
+## first step (no Back then), and by the rider's tile on Home.
 
 
 func _ready() -> void:
@@ -21,24 +21,21 @@ func _ready() -> void:
 	tiles.add_theme_constant_override("h_separation", 28)
 	tiles.add_theme_constant_override("v_separation", 20)
 	room.add_child(tiles)
-	var small := UI.is_compact(get_viewport().get_visible_rect().size)
+	var side := 88 if UI.is_compact(get_viewport().get_visible_rect().size) else 132
 	var made: Array[Button] = []
 	for i in Profile.profiles.size():
 		var p: Dictionary = Profile.profiles[i]
 		var tile := UI.rider_tile(tiles, p.name.left(1).to_upper(), UI.RIDER_COLOURS[Profile.colour_of(i) % UI.RIDER_COLOURS.size()],
 			p.name, tr("FTP %d") % Profile.value_of(p.id, "ftp_w"), func():
 				Profile.use_profile(p.id)
-				_leave())
+				_leave(), side)
 		if p.id == Profile.active_id:
 			tile.name = "Main"  # focused first, so Enter keeps the current rider
 		made.append(tile)
 	if Profile.profiles.size() < RiderProfile.MAX_PROFILES:
-		made.append(UI.rider_tile(tiles, "+", null, tr("Add rider"), "", _new_rider))
+		made.append(UI.rider_tile(tiles, "+", null, tr("Add rider"), "", _new_rider, side))
 	for tile in made:
 		tile.get_parent().add_theme_constant_override("separation", 12)  # the name clears the focus ring
-		if small:
-			tile.custom_minimum_size = Vector2(88, 88)
-			tile.add_theme_font_size_override("font_size", 52)
 	if FirstRunTour.step:  # the tour's first step: no way out but a rider, so no Back and no Esc
 		var step := UI.label(column, "", "MutedLabel")
 		step.text = FirstRunTour.progress("account")
@@ -77,9 +74,7 @@ func _new_rider() -> void:
 	m.body.move_child(holder, m.buttons.get_index())
 	var pick := {"colour": Profile.profiles.size() % UI.RIDER_COLOURS.size()}  # a dictionary, so the lambdas share it
 	var top := UI.row(form, 16)
-	var preview := UI.rider_tile(top, "?", UI.RIDER_COLOURS[pick.colour], "", "", func(): pass)
-	preview.custom_minimum_size = Vector2(84, 84)
-	preview.add_theme_font_size_override("font_size", 52)
+	var preview := UI.rider_tile(top, "?", UI.RIDER_COLOURS[pick.colour], "", "", func(): pass, 84)
 	preview.mouse_filter = MOUSE_FILTER_IGNORE
 	preview.focus_mode = FOCUS_NONE
 	var name_input := UI.field(top, "Name", "Rider name", "")

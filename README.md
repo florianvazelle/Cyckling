@@ -46,7 +46,10 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 
 - **Free rides** through a 3D world with your rider on the road
 - **Real routes**: Alpe d'Huez, Mont Ventoux, Lac d'Annecy and Chianti
+- **Import** your own `.gpx` routes
+- **Map packs** with the real terrain and roads around a route
 - **Climb bests** and an elevation profile with the route map
+- **Sprints** against a rival on route rides
 - The ride **starts on your first pedal strokes**
 - **Auto-pause** and auto-resume, and **resume after a crash** where you left off
 
@@ -55,8 +58,11 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 
 ### Workouts
 
-- **22 workouts**, from Zone 2 to threshold and sweet spot
-- **ERG mode** holds the target power for you
+- **23 workouts**, from Zone 2 to threshold and sweet spot
+- **Workout editor**: build your own with steady, ramp and free ride blocks
+  and repeats, or edit a copy of any workout
+- **FTP ramp test** that estimates your FTP
+- **ERG mode** holds the target power for you, or switch it off and use the gears
 - **Import** `.zwo`, `.erg`, `.mrc` and `.fit` workouts
 - A workout chart coloured by zone
 - **Favourites** with a star
@@ -85,7 +91,7 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 - Ride **history** and a **ride report** after every ride
 - Export as **.fit** (for Strava, Garmin and others) or **.gpx**
 - A **ride card** image to share
-- Rider **profiles**
+- Up to 5 rider **profiles**, in metric or imperial units
 - No account, no ads, no analytics, no network
 - **Graphics presets**, dynamic resolution and an FPS counter
 
@@ -102,11 +108,14 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/workouts.jpg" alt="Workouts: search, goal and length filters, the list with mini charts, and the selected workout's chart and blocks" /><br/><sub><b>Workouts</b></sub></td>
-<td width="50%"><img src="docs/screenshots/ride-report.jpg" alt="Ride report: distance, moving time, average power and training load, then the power and heart rate chart" /><br/><sub><b>Ride report</b></sub></td>
+<td width="50%"><img src="docs/screenshots/workout-editor.jpg" alt="Workout editor: the name, total time, load and intensity, the live chart, and a row per block with a repeat group" /><br/><sub><b>Workout editor</b></sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/ride-report.jpg" alt="Ride report: distance, moving time, average power and training load, then the power and heart rate chart" /><br/><sub><b>Ride report</b></sub></td>
 <td width="50%"><img src="docs/screenshots/devices.jpg" alt="Devices: trainer, heart rate and controller tiles with Reconnect, and the Scan switch" /><br/><sub><b>Devices</b></sub></td>
-<td width="50%"><img src="docs/screenshots/profile.jpg" alt="Profile: the rider's name, weights, FTP, units and language" /><br/><sub><b>Profile</b></sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/screenshots/profile.jpg" width="50%" alt="Profile: the rider's name, weights, FTP, units and language" /><br/><sub><b>Profile</b></sub></td>
 </tr>
 </table>
 
@@ -170,6 +179,15 @@ godot --headless --export-release Linux build/linux/roulibrr.x86_64
 The presets are `Web`, `Linux`, `Windows`, `macOS` and `Android`.
 [`.github/workflows/build.yml`](.github/workflows/build.yml) builds all of
 them on every push.
+
+Map packs (`.ridepack`) are built on a computer, then imported from the Routes
+screen (not on the web). The builder needs Rust, and downloads OpenStreetMap
+and Copernicus data; the app itself stays offline.
+
+```sh
+cargo run --release --manifest-path native/ridepack/Cargo.toml -- \
+  build --departement haute_savoie --out haute-savoie.ridepack
+```
 
 ## Contributing
 

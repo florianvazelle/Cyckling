@@ -46,9 +46,7 @@ func _rider_card(list: VBoxContainer) -> void:
 	var head := UI.row(list, 12)
 	var index := Profile.profiles.map(func(p): return p.id).find(Profile.active_id)
 	var tile := UI.rider_tile(head, Profile.active_name().left(1).to_upper(),
-		UI.RIDER_COLOURS[Profile.colour_of(index) % UI.RIDER_COLOURS.size()], "", "", func(): pass)
-	tile.custom_minimum_size = Vector2(52, 52)
-	tile.add_theme_font_size_override("font_size", 34)
+		UI.RIDER_COLOURS[Profile.colour_of(index) % UI.RIDER_COLOURS.size()], "", "", func(): pass, 52)
 	tile.mouse_filter = MOUSE_FILTER_IGNORE
 	tile.focus_mode = FOCUS_NONE
 	var titles := VBoxContainer.new()

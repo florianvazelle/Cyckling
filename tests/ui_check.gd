@@ -229,15 +229,19 @@ func _write_unfinished(recorder: RideRecorder) -> void:
 	file.close()
 
 
-## Home's round button shows the rider's initials and opens "Who's riding?".
+## Home's rider tile shows the rider's initials and opens "Who's riding?".
 func _rider_button() -> void:
 	var menu := await _open_menu()
 	var profile := root.get_node("Profile")
 	var avatar: Button = menu.find_children("*", "Button", true, false).filter(
 			func(b): return b.theme_type_variation == "Avatar").front()
-	check(avatar != null and avatar.text == UI.initials(profile.active_name()), "the round button shows the initials")
+	check(avatar != null and avatar.text == UI.initials(profile.active_name()), "the tile shows the initials")
 	check(avatar.tooltip_text == profile.active_name(), "hovering it shows the full name")
-	check(is_equal_approx(avatar.size.x, avatar.size.y), "it is round, not a pill: %s" % avatar.size)
+	check(is_equal_approx(avatar.size.x, avatar.size.y), "it is square: %s" % avatar.size)
+	var holder := Control.new()
+	menu.add_child(holder)
+	var small := UI.rider_tile(holder, "F", UI.RIDER_COLOURS[0], "", "", func(): pass, 52)
+	check(small.get_combined_minimum_size() == Vector2(52, 52), "Profile's tile is square: %s" % small.get_combined_minimum_size())
 	avatar.pressed.emit()
 	await create_timer(1.0).timeout
 	check(current_scene != null and current_scene.name == "ProfilePicker", "pressing it opens Who's riding?")
