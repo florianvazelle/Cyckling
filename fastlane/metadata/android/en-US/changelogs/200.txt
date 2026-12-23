@@ -1,0 +1,6 @@
+- Cyckling is now Roulibrr
+- Offline map packs with real terrain around routes
+- Workout editor, and free ride blocks in library workouts
+- Virtual shifting on by default, ERG switch in workouts
+- Grade readout on the lap card, workout name on the loading screen
+- Removed the cookie reward

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.0] - 2026-12-23
+
+### Changed
+- Cyckling is now Roulibrr, with a new "R" icon. On Android it is a new app:
+  uninstall Cyckling, then install Roulibrr (rides saved on the phone are not
+  carried over). In Obtainium, add the app again from the renamed repository.
+- Virtual shifting is on by default; workouts can switch ERG off.
+
+### Added
+- Offline map packs with real terrain around routes.
+- Workout editor to build and edit your own workouts.
+- Free ride blocks in library workouts.
+- Grade readout on the lap card in free and route rides.
+- Workout name on the loading screen.
+- F3 debug view.
+
+### Removed
+- The cookie reward at the end of rides.
+
 ## [0.1.2] - 2026-12-19
 
 ### Changed
@@ -25,6 +44,7 @@
 
 - First release.
 
+[0.2.0]: https://github.com/florianvazelle/Roulibrr/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/florianvazelle/Roulibrr/compare/0.1.1...0.1.2
 [0.1.1]: https://github.com/florianvazelle/Roulibrr/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/florianvazelle/Roulibrr/releases/tag/0.1.0
