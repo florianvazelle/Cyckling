@@ -3,6 +3,7 @@
 /android/
 build/
 native/ble/target/
+native/ridepack/target/
 native/android-ble/build/
 native/android-ble/.gradle/
 native/android-ble/local.properties

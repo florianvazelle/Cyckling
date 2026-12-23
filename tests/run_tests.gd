@@ -19,6 +19,7 @@ func _init() -> void:
 	var script_errors := ScriptErrors.new()
 	OS.add_logger(script_errors)
 	TranslationServer.set_locale("en")  # assertions are in English whatever the machine's language
+	RidePacks.dir = "user://test/no-packs"  # never the rider's own map packs; tests that need one set it
 	for file in DirAccess.get_files_at("res://tests"):
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
 			continue

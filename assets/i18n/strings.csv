@@ -548,3 +548,12 @@ Virtual shifting off: %s,Vitesses virtuelles désactivées : %s
 no controllable trainer,aucun home trainer pilotable
 ERG on,ERG activé
 switch off,interrupteur coupé
+Import map pack,Importer une carte
+Map packs,Cartes
+real terrain,relief réel
+Maps,Cartes
+%s is not a usable map pack.,%s n'est pas une carte utilisable.
+%s needs a newer version of Cyckling.,%s demande une version plus récente de Cyckling.
+Could not save the map pack: %s,Impossible d'enregistrer la carte : %s
+Imported the map pack %s.,Carte %s importée.
+Its elevation comes from the map pack.,Son altitude vient de la carte.

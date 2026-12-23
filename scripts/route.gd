@@ -4,6 +4,7 @@ extends RefCounted
 
 const STEP := 10.0
 const SMOOTH_HALF_WINDOW := 4  # 9 samples, about 90 m
+const SMOOTH_HALF_WINDOW_PACK := 20  # map pack heights on a road along a valley side are noisier: about 410 m
 const MAX_GRADE := 25.0
 const EARTH_RADIUS := 6371000.0
 const GENERATED_BASE := 200.0  # generated hills swing about ±60 m around this, so the altitude shown is never negative
@@ -19,11 +20,13 @@ var distance := 0.0
 var ascent := 0.0
 var ascent_to := PackedFloat32Array()  # metres climbed from the start to each sample
 var has_elevation := true
+var elevation_source := "gpx"  # "pack" when filled from map pack heights, "none" when flat
 var _climbs = null  # cached by climbs()
 
 
 ## Parses GPX track or route points; returns null when the file has fewer than 2 usable points.
-static func from_gpx(text: String, fallback_name := "Imported route") -> Route:
+## heights(lat, lon) -> metres or NAN fills the elevation when no point has any (map packs).
+static func from_gpx(text: String, fallback_name := "Imported route", heights := Callable()) -> Route:
 	var parser := XMLParser.new()
 	if text.is_empty() or parser.open_buffer(text.to_utf8_buffer()) != OK:
 		return null
@@ -52,15 +55,25 @@ static func from_gpx(text: String, fallback_name := "Imported route") -> Route:
 				reading = ""
 			XMLParser.NODE_ELEMENT_END:
 				reading = ""
-	return from_points(points, route_name if route_name else fallback_name)
+	return from_points(points, route_name if route_name else fallback_name, heights)
 
 
-static func from_points(points: Array, route_name: String) -> Route:
+static func from_points(points: Array, route_name: String, heights := Callable()) -> Route:
 	if points.size() < 2:
 		return null
 	var r := Route.new()
 	r.name = route_name
+	if heights.is_valid() and points.all(func(p): return p[2] == null):
+		for p in points:
+			var h: float = heights.call(p[0], p[1])
+			if not is_nan(h):
+				p[2] = h
+		if points.any(func(p): return p[2] != null):
+			r.elevation_source = "pack"
 	r.has_elevation = _fill_elevation(points)
+	if not r.has_elevation:
+		r.elevation_source = "none"
+	var smooth := SMOOTH_HALF_WINDOW_PACK if r.elevation_source == "pack" else SMOOTH_HALF_WINDOW
 	var cumulative := [0.0]
 	for i in range(1, points.size()):
 		cumulative.append(cumulative[i - 1] + haversine(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]))
@@ -82,7 +95,7 @@ static func from_points(points: Array, route_name: String) -> Route:
 		r.lon.append(lerpf(points[j][1], points[j + 1][1], t))
 		raw.append(lerpf(points[j][2], points[j + 1][2], t))
 	for i in count:
-		var half := mini(SMOOTH_HALF_WINDOW, mini(i, count - 1 - i))  # symmetric, so ends and straight slopes are kept
+		var half := mini(smooth, mini(i, count - 1 - i))  # symmetric, so ends and straight slopes are kept
 		var sum := 0.0
 		for k in range(i - half, i + half + 1):
 			sum += raw[k]

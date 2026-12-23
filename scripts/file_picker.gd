@@ -48,6 +48,22 @@ static func open_text(parent: Node, extension: String, on_text: Callable) -> voi
 	dialog.popup_centered_ratio(0.6)
 
 
+## on_path receives (file_name, path): for files too big to hold in memory, like map packs. Not on the web, where the
+## browser gives no path.
+static func open_path(parent: Node, extension: String, on_path: Callable) -> void:
+	var dialog := FileDialog.new()
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.use_native_dialog = true
+	dialog.filters = PackedStringArray(["*.%s" % extension])
+	dialog.file_selected.connect(func(path: String):
+		on_path.call(path.get_file(), path)
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	parent.add_child(dialog)
+	dialog.popup_centered_ratio(0.6)
+
+
 ## on_bytes receives (file_name, PackedByteArray). extensions are like ["zwo", "fit"].
 static func open_bytes(parent: Node, extensions: Array, on_bytes: Callable) -> void:
 	if OS.has_feature("web"):

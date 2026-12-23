@@ -5,6 +5,8 @@ extends Node
 ## Desktop: godot -- --bench=low   Web: index.html?bench=low
 ## Screenshots instead of a ride: godot -- --bench=high --shots=<dir> [--route=chianti] [--at=3000] [--view=0]
 ## [--times=morning,golden,night] saves one PNG per time of day at that spot, without the HUD.
+## --packs=<dir> rides with the map packs in that folder (none by default, so runs compare); --route may also be the
+## absolute path of a .gpx file.
 ## --hud=1 keeps the HUD and starts recording (to a test file, discarded after); --to=<m> rides there after the
 ## first shot, to catch HUD cards such as a new area's name.
 
@@ -48,12 +50,22 @@ func _ready() -> void:
 			_shot[arg.get_slice("=", 0).trim_prefix("--")] = arg.get_slice("=", 1)
 	if not _shot.is_empty() and not _shot.has("shots"):
 		_shot = {}
-	var route: String = _shot.get("route", ROUTE)
+	var route: String = ROUTE
+	RidePacks.dir = "user://tests/no-packs"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--route="):
+			route = arg.trim_prefix("--route=")
+		if arg.begins_with("--packs="):
+			RidePacks.dir = arg.trim_prefix("--packs=")
+	RidePacks._changed()
 	Demo.prepare("free", get_node("/root/Trainer"))
 	Demo.active = false  # a demo ride starts recording by itself; the bench must never write rides or bests
 	ClimbBests.dir = "user://tests/bench"  # and a teleporting ride's climb and sprint times are never bests
 	DirAccess.make_dir_recursive_absolute(ClimbBests.dir)
-	if route != "generated":
+	if route.ends_with(".gpx"):
+		RouteLibrary.selected = RouteLibrary.load_file(route)
+		RouteLibrary.selected_id = ""
+	elif route != "generated":
 		RouteLibrary.selected = RouteLibrary.load_route(route)
 		RouteLibrary.selected_id = route
 	UI.go.call_deferred(get_tree(), "free_ride")
@@ -108,7 +120,7 @@ func _screenshots(world: Node) -> void:
 		get_node("/root/Profile").data.time_of_day = times[k + 1]
 		world.apply_time_of_day()
 	if _shot_frame % 20 == 0 and k < times.size():
-		var path := "%s/%s_%s_%s_v%s.png" % [_shot.shots, _shot.get("route", ROUTE), preset, times[k], _shot.get("view", "0")]
+		var path := "%s/%s_%s_%s_v%s.png" % [_shot.shots, _shot.get("route", ROUTE).get_file().get_basename(), preset, times[k], _shot.get("view", "0")]
 		get_viewport().get_texture().get_image().save_png(path)
 		print("SHOT " + path)
 	if k + 1 >= times.size() and _shot_frame % 20 == 0:

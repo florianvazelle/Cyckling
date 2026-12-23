@@ -8,6 +8,7 @@ const CHUNK_SAMPLES := Areas.CHUNK_SAMPLES
 const KEEP_BEHIND := 1
 ## The backdrop ring stands this far inside the camera's far plane, behind every distant peak (Scenery.PEAK_MARGIN).
 const BACKDROP_INSET := 50.0
+const FAR_KEEP := 300.0  # far ground tiles are freed this far past the far plane, so one at the edge isn't rebuilt
 const RIDGE_EASE := 10.0  # seconds for the backdrop to turn from rolling hills to mountains, or back
 const ROAD_HALF_WIDTH := 3.0
 const ROAD_COLOR := Color(0.3, 0.3, 0.3)
@@ -35,6 +36,7 @@ var _areas: Array[String]  # one per chunk
 var generated := false
 var distance := 0.0
 var speed := 0.0
+var _far := {}  # Vector2i -> far ground tile (FarGround), or null where no pack has it
 var _chunks := {}
 var _near := {}  # chunk index -> whether it has full detail
 var _meshes := {}
@@ -254,6 +256,25 @@ func _place(snap: bool, delta := 0.0) -> void:
 		elif _near.get(c) != Scenery.near(c, current):
 			_near[c] = Scenery.near(c, current)
 			_set_detail(_chunks[c], _near[c])
+	if Terrain.has_real(route):
+		_place_far(snap)
+
+
+## Real ground out to the far plane round the camera: every tile at once on a snap, then one a frame.
+func _place_far(snap: bool) -> void:
+	for key in FarGround.keys_near(_camera.global_position, _camera.far):
+		if not _far.has(key):
+			_far[key] = FarGround.build(route, _areas, key, _terrain)
+			if _far[key]:
+				add_child(_far[key])
+			if not snap:
+				break
+	var around := FarGround.keys_near(_camera.global_position, _camera.far + FAR_KEEP)
+	for key in _far.keys():
+		if key not in around:
+			if _far[key]:
+				_far[key].queue_free()
+			_far.erase(key)
 
 
 ## The area at a distance along the route.
@@ -661,7 +682,7 @@ func _place_area(chunk: Node3D, area_name: String, a: int, b: int, rng: RandomNu
 		var transforms: Array[Transform3D] = []
 		var count := rng.randi_range(area.peaks[0], area.peaks[1])
 		for peak in Scenery.peaks(route, a, b, rng, count, Graphics.current().far):
-			if keep.call(peak[0]):
+			if keep.call(peak[0]) and Terrain.cover(route, int(peak[0])) < 0.5:  # real mountains replace them
 				transforms.append(peak[1])
 		_add_multimesh(chunk, "peak", transforms)
 
@@ -728,7 +749,8 @@ func _grid(st: SurfaceTool, a: int, b: int, columns: Array, base := 0, colors :=
 		var i := a + p / n
 		var u: float = (columns[p % n][0] - columns[0][0]) / width
 		st.set_uv(Vector2(u, i * route.step / width))  # square texels, continuous from chunk to chunk
-		st.set_uv2(Vector2(absf(columns[p % n][0]) / Terrain.COLUMNS[-1], 0.0))  # how far out, for the terrain's edge fade
+		# How far out, for the terrain's edge fade; none where the far ground (real terrain) carries on past the edge.
+		st.set_uv2(Vector2(absf(columns[p % n][0]) / Terrain.COLUMNS[-1] * (1.0 - Terrain.cover(route, i)), 0.0))
 		if colors.is_valid():
 			st.set_color(colors.call(i, columns[p % n][0]))
 		st.add_vertex(points[p])

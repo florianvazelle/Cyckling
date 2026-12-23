@@ -14,11 +14,19 @@ const NEAR := 90.0  # beyond this, hills grow with distance, for a deeper horizo
 ## per metre from 6 m off it, so a hairpin's upper road always sits on a slope.
 const OTHER_ROAD := 20.0
 const GAP := 0.5
+## Real ground from map packs (real-terrain): the gap between the pack's heights and the route's own elevation is
+## smoothed over OFFSET_HALF samples each way and taken out, so the real ground meets the road; coverage fades in and
+## out over COVER_HALF samples where the route enters or leaves the packs; DETAIL is the noise on top of the 90 m grid.
+const OFFSET_HALF := 50  # about 500 m
+const COVER_HALF := 10  # about 200 m
+const DETAIL := 3.0
 
 static var _route: Route  # the route the caches below belong to
 static var _noise: FastNoiseLite
 static var _cells := {}  # Vector2i of a 20 m cell -> sample indices in it
 static var _clear := {}  # Vector2i(sample, side) -> clearance
+static var _offset := PackedFloat32Array()  # per sample: pack height minus route elevation, smoothed; empty with no pack
+static var _cover := PackedFloat32Array()  # per sample: 0 off the packs, 1 well inside them
 
 
 ## Height of the ground above the road at sample i (negative below it), at a lateral offset (positive is right).
@@ -38,6 +46,13 @@ static func height(route: Route, areas: Array[String], i: int, offset: float) ->
 	var hill := n * (rise if n > 0.0 else fall)
 	hill *= smoothstep(HILLS, FULL, reach) * (1.0 + maxf(reach - NEAR, 0.0) / 200.0)
 	var h := lerpf(ditch, hill, smoothstep(DITCH, HILLS + 3.0, reach))
+	if not _offset.is_empty() and _cover[i] > 0.0 and reach > HILLS:
+		var real := _real(route, i, at)
+		if not is_nan(real):
+			# Past NEAR, FarGround carries the real ground on and the strip dives under it: its wide columns, fanned
+			# from one part of a hairpin climb, would otherwise span another part and pass over its road.
+			var target := real + n * DETAIL if reach <= NEAR else real - FarGround.SINK
+			h = lerpf(h, target, smoothstep(HILLS, FULL, reach) * _cover[i])
 	if reach > clearance(route, i, signf(offset)):
 		h = minf(h, _below_other_roads(route, i, at))
 	return h
@@ -86,3 +101,67 @@ static func _prepare(route: Route) -> void:
 		if not _cells.has(cell):
 			_cells[cell] = []
 		_cells[cell].append(j)
+	_prepare_real(route)
+
+
+## The real ground at a local point, relative to the road at sample i; NAN where no pack has it.
+static func _real(route: Route, i: int, at: Vector3) -> float:
+	return pack_height(route, at) - _offset[i] - route.ele[i]
+
+
+## The map packs' height at a local point (m above sea level); NAN where no pack has it.
+static func pack_height(route: Route, at: Vector3) -> float:
+	var metres_per_degree := Route.EARTH_RADIUS * PI / 180.0
+	var lat := route.lat[0] - at.z / metres_per_degree
+	var lon := route.lon[0] + at.x / (cos(deg_to_rad(route.lat[0])) * metres_per_degree)
+	return RidePacks.height_at(lat, lon)
+
+
+## True when map packs cover some of the route, so its ground follows real heights.
+static func has_real(route: Route) -> bool:
+	_prepare(route)
+	return not _offset.is_empty()
+
+
+## How much of the ground at sample i follows map packs: 0 off them (or with none), 1 well inside them.
+static func cover(route: Route, i: int) -> float:
+	_prepare(route)
+	return 0.0 if _cover.is_empty() else _cover[i]
+
+
+## Add to a pack height to get local y, with the real ground fitted to the road at sample j (needs has_real).
+static func real_base(route: Route, j: int) -> float:
+	_prepare(route)
+	return route.pos[j].y - route.ele[j] - _offset[j]
+
+
+static func _prepare_real(route: Route) -> void:
+	_offset = PackedFloat32Array()
+	_cover = PackedFloat32Array()
+	var count := route.pos.size()
+	if route.lat.size() != count or count == 0:  # the generated road has no coordinates
+		return
+	var raw := PackedFloat32Array()
+	var found := false
+	for k in count:
+		raw.append(RidePacks.height_at(route.lat[k], route.lon[k]) - route.ele[k])
+		found = found or not is_nan(raw[k])
+	if not found:
+		return
+	_offset.resize(count)
+	_cover.resize(count)
+	# Running sums make both windows O(count), even on a 200 km route.
+	var sum := PackedFloat64Array([0.0])
+	var known := PackedInt32Array([0])
+	for k in count:
+		var ok := not is_nan(raw[k])
+		sum.append(sum[k] + (raw[k] if ok else 0.0))
+		known.append(known[k] + (1 if ok else 0))
+	for k in count:
+		var a := maxi(k - OFFSET_HALF, 0)
+		var b := mini(k + OFFSET_HALF + 1, count)
+		var n := known[b] - known[a]
+		_offset[k] = (sum[b] - sum[a]) / n if n > 0 else 0.0
+		var ca := maxi(k - COVER_HALF, 0)
+		var cb := mini(k + COVER_HALF + 1, count)
+		_cover[k] = smoothstep(0.0, 1.0, float(known[cb] - known[ca]) / (cb - ca))
