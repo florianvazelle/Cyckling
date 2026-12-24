@@ -11,6 +11,7 @@
 - [x] 2.2 Cut ways at 1° tile edges and write `roads/<tile>.bin` per tile plus `roads/coarse.bin` (classes 0–1). Verify with unit tests that a road over 46° N gives the same cut point in both tiles, and that a primary road appears in the coarse and the fine graph along the same points.
 - [x] 2.3 Write `shade/<tile>.bin` (`RPS1`, 256² grey hillshade) from each heights tile, and `road_tiles` in the manifest with format 2. Remove `roads.bin`. Verify that a Haute-Savoie build lists exactly the expected entries (test on the entry names).
 - [x] 2.4 Update `native/ridepack/FORMAT.md` to version 2 and the builder's size report (heights, shading, roads, towns). Verify that `cargo test` passes and the documented layout matches a built pack's `unzip -l`.
+- [x] 2.5 Compact graph encoding (`RPG2`): varints, zigzag deltas, one class | flags byte, headers before shapes, lengths recomputed on decode instead of stored. Verify that decoded lengths equal the built ones (unit test), the router tests pass, and the fixture and a Haute-Savoie build shrink.
 
 ## 3. Router GDExtension (`native/router`)
 

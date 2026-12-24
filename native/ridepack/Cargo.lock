@@ -756,6 +756,7 @@ name = "ridepack"
 version = "0.1.0"
 dependencies = [
  "osmpbf",
+ "rayon",
  "serde_json",
  "tempfile",
  "tiff",

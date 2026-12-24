@@ -4,7 +4,7 @@ class_name RidePacks
 
 const FORMAT := 2  # format 1 packs (no road graphs) still give heights
 const MAGIC := "RPH1"
-const GRAPH_MAGIC := "RPG1"
+const GRAPH_MAGIC := "RPG2"
 
 static var dir := "user://packs"
 static var _packs = null  # cached list(), null when stale

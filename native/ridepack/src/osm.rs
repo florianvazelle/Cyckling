@@ -1,6 +1,7 @@
 //! Roads and towns from an OpenStreetMap PBF extract, written as road graphs (graph.rs) and towns.bin (see FORMAT.md).
 
-use osmpbf::{Element, ElementReader};
+use osmpbf::{BlobDecode, BlobReader, Element, PrimitiveBlock};
+use rayon::prelude::*;
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -80,44 +81,57 @@ pub fn classify(tag: &dyn Fn(&str) -> Option<String>, refs: &mut Vec<i64>, track
 }
 
 /// Keeps junctions and way ends, simplifies the shape between them, and numbers the kept nodes.
-pub fn build_roads(ways: &[RawWay], coord: &dyn Fn(i64) -> Option<(i32, i32)>) -> Roads {
-    let mut uses: HashMap<i64, u32> = HashMap::new();
-    for w in ways {
-        for r in &w.refs {
-            *uses.entry(*r).or_default() += 1;
+pub fn build_roads(ways: &[RawWay], coord: &(dyn Fn(i64) -> Option<(i32, i32)> + Sync)) -> Roads {
+    // Every node id once, sorted, with how many times ways use it: a junction is used more than once.
+    let mut all: Vec<i64> = ways.par_iter().flat_map_iter(|w| w.refs.iter().copied()).collect();
+    all.par_sort_unstable();
+    let (mut ids, mut uses) = (Vec::<i64>::new(), Vec::<u32>::new());
+    for id in all {
+        if ids.last() == Some(&id) {
+            *uses.last_mut().unwrap() += 1;
+        } else {
+            ids.push(id);
+            uses.push(1);
         }
     }
-    let mut index: HashMap<i64, u32> = HashMap::new();
-    let mut roads = Roads { nodes: vec![], ways: vec![] };
-    for w in ways {
-        let pts: Vec<(i64, (i32, i32))> = w.refs.iter().filter_map(|r| coord(*r).map(|c| (*r, c))).collect();
-        if pts.len() < 2 {
-            continue;
-        }
-        let mut keep = vec![false; pts.len()];
-        let mut anchor = 0;
-        keep[0] = true;
-        for k in 1..pts.len() {
-            if k == pts.len() - 1 || uses[&pts[k].0] > 1 {
-                keep[k] = true;
-                simplify(&pts, anchor, k, &mut keep);
-                anchor = k;
+    let slot = |id: i64| ids.binary_search(&id).unwrap();
+    // Simplify every way on any core; the kept points come back in way order.
+    let kept: Vec<Vec<(usize, (i32, i32))>> = ways
+        .par_iter()
+        .map(|w| {
+            let pts: Vec<(i64, (i32, i32))> = w.refs.iter().filter_map(|r| coord(*r).map(|c| (*r, c))).collect();
+            if pts.len() < 2 {
+                return vec![];
             }
-        }
-        let mut ids = vec![];
-        for (k, (id, c)) in pts.iter().enumerate() {
-            if keep[k] {
-                let n = *index.entry(*id).or_insert_with(|| {
-                    roads.nodes.push(*c);
-                    roads.nodes.len() as u32 - 1
-                });
-                if ids.last() != Some(&n) {
-                    ids.push(n);
+            let mut keep = vec![false; pts.len()];
+            let mut anchor = 0;
+            keep[0] = true;
+            for k in 1..pts.len() {
+                if k == pts.len() - 1 || uses[slot(pts[k].0)] > 1 {
+                    keep[k] = true;
+                    simplify(&pts, anchor, k, &mut keep);
+                    anchor = k;
                 }
             }
+            pts.iter().zip(keep).filter(|p| p.1).map(|((id, c), _)| (slot(*id), *c)).collect()
+        })
+        .collect();
+    // Number the kept nodes in way order, as they first appear.
+    let mut index = vec![u32::MAX; ids.len()];
+    let mut roads = Roads { nodes: vec![], ways: vec![] };
+    for (w, pts) in ways.iter().zip(kept) {
+        let mut way = vec![];
+        for (k, c) in pts {
+            if index[k] == u32::MAX {
+                roads.nodes.push(c);
+                index[k] = roads.nodes.len() as u32 - 1;
+            }
+            if way.last() != Some(&index[k]) {
+                way.push(index[k]);
+            }
         }
-        if ids.len() >= 2 {
-            roads.ways.push((w.class, w.flags, ids));
+        if way.len() >= 2 {
+            roads.ways.push((w.class, w.flags, way));
         }
     }
     roads
@@ -166,37 +180,52 @@ fn micro(deg: f64) -> i32 {
     (deg * 1e6).round() as i32
 }
 
+/// Calls `f` on every data block of the extract, on all cores, and gives the results back in file order.
+fn par_blocks<T: Send>(path: &Path, f: impl Fn(&PrimitiveBlock) -> T + Sync) -> Result<Vec<T>, String> {
+    let mut out = BlobReader::from_path(path)
+        .map_err(|e| e.to_string())?
+        .enumerate()
+        .par_bridge()
+        .map(|(k, blob)| match blob.map_err(|e| e.to_string())?.decode().map_err(|e| e.to_string())? {
+            BlobDecode::OsmData(block) => Ok(Some((k, f(&block)))),
+            _ => Ok(None),
+        })
+        .filter_map(Result::transpose)
+        .collect::<Result<Vec<_>, String>>()?;
+    out.sort_unstable_by_key(|r| r.0); // par_bridge hands blocks out in any order
+    Ok(out.into_iter().map(|r| r.1).collect())
+}
+
 /// Two passes over the extract: kept ways first, then the coordinates of their nodes and the towns.
 pub fn read(path: &Path, tracks: bool) -> Result<(Roads, Vec<Town>), String> {
-    let mut ways = vec![];
-    ElementReader::from_path(path)
-        .map_err(|e| e.to_string())?
-        .for_each(|el| {
-            if let Element::Way(w) = el {
+    let ways: Vec<RawWay> = par_blocks(path, |block| {
+        block
+            .elements()
+            .filter_map(|el| {
+                let Element::Way(w) = el else { return None };
                 let tags: HashMap<&str, &str> = w.tags().collect();
                 let mut refs: Vec<i64> = w.refs().collect();
-                if let Some((class, flags)) = classify(&|k| tags.get(k).map(|v| v.to_string()), &mut refs, tracks) {
-                    ways.push(RawWay { class, flags, refs });
-                }
-            }
-        })
-        .map_err(|e| e.to_string())?;
+                classify(&|k| tags.get(k).map(|v| v.to_string()), &mut refs, tracks).map(|(class, flags)| RawWay { class, flags, refs })
+            })
+            .collect::<Vec<_>>()
+    })?
+    .into_iter()
+    .flatten()
+    .collect();
     let mut needed: Vec<i64> = ways.iter().flat_map(|w| w.refs.iter().copied()).collect();
-    needed.sort_unstable();
+    needed.par_sort_unstable();
     needed.dedup();
-    let mut coords = vec![(i32::MIN, 0); needed.len()]; // sorted ids and a flat array: far less memory than a map
-    let mut towns = vec![];
-    let mut node = |id: i64, lat: f64, lon: f64, tag: &dyn Fn(&str) -> Option<String>| {
-        if let Ok(k) = needed.binary_search(&id) {
-            coords[k] = (micro(lat), micro(lon));
-        }
-        if let Some(t) = town(tag, lat, lon) {
-            towns.push(t);
-        }
-    };
-    ElementReader::from_path(path)
-        .map_err(|e| e.to_string())?
-        .for_each(|el| match el {
+    let blocks = par_blocks(path, |block| {
+        let (mut found, mut towns) = (vec![], vec![]);
+        let mut node = |id: i64, lat: f64, lon: f64, tag: &dyn Fn(&str) -> Option<String>| {
+            if let Ok(k) = needed.binary_search(&id) {
+                found.push((k, (micro(lat), micro(lon))));
+            }
+            if let Some(t) = town(tag, lat, lon) {
+                towns.push(t);
+            }
+        };
+        block.for_each_element(|el| match el {
             Element::DenseNode(n) => {
                 let tags: Vec<(&str, &str)> = n.tags().collect();
                 node(n.id(), n.lat(), n.lon(), &|k| tags.iter().find(|t| t.0 == k).map(|t| t.1.to_string()))
@@ -206,8 +235,17 @@ pub fn read(path: &Path, tracks: bool) -> Result<(Roads, Vec<Town>), String> {
                 node(n.id(), n.lat(), n.lon(), &|k| tags.iter().find(|t| t.0 == k).map(|t| t.1.to_string()))
             }
             _ => {}
-        })
-        .map_err(|e| e.to_string())?;
+        });
+        (found, towns)
+    })?;
+    let mut coords = vec![(i32::MIN, 0); needed.len()]; // sorted ids and a flat array: far less memory than a map
+    let mut towns = vec![];
+    for (found, t) in blocks {
+        for (k, c) in found {
+            coords[k] = c;
+        }
+        towns.extend(t);
+    }
     let coord = |id: i64| needed.binary_search(&id).ok().map(|k| coords[k]).filter(|c| c.0 != i32::MIN);
     Ok((build_roads(&ways, &coord), towns))
 }

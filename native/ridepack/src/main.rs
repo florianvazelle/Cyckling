@@ -6,6 +6,7 @@ mod graph;
 mod heights;
 mod osm;
 
+use rayon::prelude::*;
 use std::collections::BTreeSet;
 use std::fs::File;
 use std::io::{Read, Write};
@@ -54,10 +55,13 @@ fn build(args: &[String], opt: &dyn Fn(&str) -> Option<String>, out: &Path) -> R
     let name = opt("--name").unwrap_or(default_name);
     let pbf = if source.starts_with("http") { download(&source)?.ok_or(format!("{source} not found"))? } else { PathBuf::from(&source) };
     eprintln!("reading roads and towns from {}", pbf.display());
+    let clock = std::time::Instant::now();
+    let lap = |stage: &str| eprintln!("{stage}: {:.1} s", clock.elapsed().as_secs_f64());
     let (roads, towns) = osm::read(&pbf, !args.iter().any(|a| a == "--no-tracks"))?;
     if roads.nodes.is_empty() {
         return Err("no rideable roads in the extract".into());
     }
+    lap("osm read");
     eprintln!("{} road nodes, {} ways, {} towns", roads.nodes.len(), roads.ways.len(), towns.len());
     let mut tiles = BTreeSet::new();
     let (mut s, mut w, mut n, mut e) = (90.0f64, 180.0f64, -90.0f64, -180.0f64);
@@ -68,17 +72,28 @@ fn build(args: &[String], opt: &dyn Fn(&str) -> Option<String>, out: &Path) -> R
             tiles.insert(((la + dy * TILE_MARGIN).floor() as i32, (lo + dx * TILE_MARGIN).floor() as i32));
         }
     }
-    let mut entries: Vec<(String, Vec<u8>, Vec<u8>)> = vec![];
-    for (k, &(lat, lon)) in tiles.iter().enumerate() {
-        eprintln!("heights {}/{} {}", k + 1, tiles.len(), heights::tile_name(lat, lon));
-        let Some(path) = download(&heights::cog_url(lat, lon))? else { continue }; // no land: Copernicus has no tile
-        let tile = heights::from_cog(&std::fs::read(&path).map_err(|e| e.to_string())?, lat, lon)?;
-        entries.push((heights::tile_name(lat, lon), heights::encode(&tile), heights::shade(&tile, lat, heights::SHADE)));
-    }
-    eprintln!("road graphs");
+    // One tile per core; collect keeps the tiles in order, so the pack doesn't depend on which finishes first.
+    let tiles: Vec<(i32, i32)> = tiles.into_iter().collect();
+    let entries: Vec<(String, Vec<u8>, Vec<u8>)> = tiles
+        .par_iter()
+        .enumerate()
+        .map(|(k, &(lat, lon))| {
+            eprintln!("heights {}/{} {}", k + 1, tiles.len(), heights::tile_name(lat, lon));
+            let Some(path) = download(&heights::cog_url(lat, lon))? else { return Ok(None) }; // no land: Copernicus has no tile
+            let tile = heights::from_cog(&std::fs::read(&path).map_err(|e| e.to_string())?, lat, lon)?;
+            Ok(Some((heights::tile_name(lat, lon), heights::encode(&tile), heights::shade(&tile, lat, heights::SHADE))))
+        })
+        .collect::<Result<Vec<_>, String>>()?
+        .into_iter()
+        .flatten()
+        .collect();
+    lap("heights");
     let (coarse, road_tiles) = graph::build(&roads.nodes, &roads.ways);
+    lap("road graphs");
     let round = |v: f64| (v * 1e4).round() / 1e4;
-    write_pack(out, &name, [round(s), round(w), round(n), round(e)], entries, &coarse, &road_tiles, osm::encode_towns(&towns))
+    write_pack(out, &name, [round(s), round(w), round(n), round(e)], entries, &coarse, &road_tiles, osm::encode_towns(&towns))?;
+    lap("zip");
+    Ok(())
 }
 
 type RoadTiles = std::collections::BTreeMap<(i32, i32), graph::Graph>;
@@ -89,22 +104,31 @@ fn write_pack(out: &Path, name: &str, bounds: [f64; 4], heights: Vec<(String, Ve
     let road_tiles: Vec<String> = roads.keys().map(|&(la, lo)| heights::tile_name(la, lo)).collect();
     let manifest = serde_json::json!({"format": 2, "name": name, "bounds": bounds, "tiles": tiles, "road_tiles": road_tiles, "credits": CREDITS, "built": today()});
     let err = |e: &dyn std::fmt::Display| e.to_string();
-    let mut zip = zip::ZipWriter::new(File::create(out).map_err(|e| err(&e))?);
-    let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated).compression_level(Some(9));
-    let mut put = |path: &str, bytes: &[u8]| -> Result<(), String> {
-        zip.start_file(path, opts).map_err(|e| err(&e))?;
-        zip.write_all(bytes).map_err(|e| err(&e))
-    };
-    put("manifest.json", serde_json::to_string_pretty(&manifest).unwrap().as_bytes())?;
-    for (tile, h, shade) in &heights {
-        put(&format!("heights/{tile}.bin"), h)?;
-        put(&format!("shade/{tile}.bin"), shade)?;
+    let mut files = vec![("manifest.json".to_string(), serde_json::to_string_pretty(&manifest).unwrap().into_bytes())];
+    for (tile, h, shade) in heights {
+        files.push((format!("heights/{tile}.bin"), h));
+        files.push((format!("shade/{tile}.bin"), shade));
     }
-    put("roads/coarse.bin", &coarse.encode())?;
+    files.push(("roads/coarse.bin".into(), coarse.encode()));
     for (name, g) in road_tiles.iter().zip(roads.values()) {
-        put(&format!("roads/{name}.bin"), &g.encode())?;
+        files.push((format!("roads/{name}.bin"), g.encode()));
     }
-    put("towns.bin", &towns)?;
+    files.push(("towns.bin".into(), towns));
+    // Deflate on all cores, each entry into its own one-file ZIP, then copy them raw into the pack in order.
+    let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated).compression_level(Some(9));
+    let parts = files
+        .into_par_iter()
+        .map(|(path, bytes)| {
+            let mut part = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+            part.start_file(path, opts).map_err(|e| err(&e))?;
+            part.write_all(&bytes).map_err(|e| err(&e))?;
+            part.finish_into_readable().map_err(|e| err(&e))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let mut zip = zip::ZipWriter::new(File::create(out).map_err(|e| err(&e))?);
+    for part in parts {
+        zip.merge_archive(part).map_err(|e| err(&e))?;
+    }
     zip.finish().map_err(|e| err(&e))?;
     report(out)
 }

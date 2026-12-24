@@ -64,24 +64,26 @@ Version 1 had a single `roads.bin` (every node of the pack delta-coded from the 
 
 | Bytes | Field |
 |---|---|
-| 4 | magic `RPG1` |
-| 4 | `u32` node count N |
-| 8·N | nodes: `i32` latitude delta, `i32` longitude delta, in microdegrees, each from the previous node of this file (the first from 0) |
-| 4 | `u32` edge count E |
-| E × … | edges |
+| 4 | magic `RPG2` |
+| varint | node count N |
+| N × 2 varints | nodes: zigzag latitude delta, zigzag longitude delta, in microdegrees, each from the previous node of this file (the first from 0) |
+| varint | edge count E |
+| E × … | edge headers |
+| … | edge shapes, in the same order as the headers |
 
-Each edge:
+Each edge header:
 
 | Bytes | Field |
 |---|---|
-| 4 | `u32` from node |
-| 4 | `u32` to node |
-| 1 | `u8` class |
-| 1 | `u8` flags |
-| 4 | `f32` length in metres along the shape |
-| 4 | `u32` shape point count n |
-| 8·n | shape points strictly between the two nodes: `i32` latitude and longitude deltas, each from the previous point (the first from the from node) |
+| varint | zigzag from node minus the previous edge's from node (the first from 0) |
+| varint | zigzag to node minus from node |
+| 1 | class in the low 4 bits, flags in the high 4 bits |
+| varint | shape point count n |
 
+Each edge shape: n × 2 varints, the shape points strictly between the two nodes as zigzag latitude and longitude deltas, each from the previous point (the first from the from node).
+
+- **Varints** are LEB128: 7 bits a byte, low bits first, high bit set on every byte but the last. **Zigzag** maps a signed value v to `(v << 1) ^ (v >> 63)`, so small negatives stay short.
+- **Length** is not stored: the reader sums the haversine distances (Earth radius 6,371,000 m) from the from node through the shape to the to node, in `f64`, as the builder does.
 - **Nodes** are junctions only: the ends of a road and every point two roads share. A road is split into edges there.
 - **Tiles:** a road crossing a whole-degree line is cut there. The cut point, rounded to the microdegree, is written to both tiles, so the router joins tiles by matching node positions. A tile's entry holds every road piece inside it.
 - **Big roads:** `roads/coarse.bin` holds classes 0–1, uncut, at the same points as the tiles.
@@ -89,7 +91,7 @@ Each edge:
 - **Flags:** bit 0 one-way from `from` to `to`, bit 1 bridge, bit 2 tunnel, bit 3 paved.
 - **Left out:** motorway, motorway_link, footway, steps, construction, proposed, `access=private|no`, and `bicycle=no`.
 - **Shape:** simplified with Douglas–Peucker at 5 m. A node shared by two ways, or that ends a way, is always kept.
-- **Checks:** a graph is valid only if every node index is below N and the entry ends exactly after the last edge.
+- **Checks:** a graph is valid only if every node index is below N and the entry ends exactly after the last shape.
 
 ## towns.bin
 

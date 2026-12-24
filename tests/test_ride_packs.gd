@@ -77,9 +77,9 @@ func test_bad_packs_refused(t) -> void:
 		"no manifest": [_zip("a.ridepack", {"heights/N45E006.bin": _tile(4, 4)}), "not a usable"],
 		"newer format": [_zip("b.ridepack", {"manifest.json": JSON.stringify({"format": 3, "name": "X", "tiles": []})}), "newer version"],
 		"missing road tile": [_zip("g.ridepack", {"manifest.json": JSON.stringify({"format": 2, "name": "X", "tiles": [], "road_tiles": ["N45E006"]}),
-			"roads/coarse.bin": "RPG1".to_ascii_buffer()}), "not a usable"],
+			"roads/coarse.bin": "RPG2".to_ascii_buffer()}), "not a usable"],
 		"bad road graph": [_zip("h.ridepack", {"manifest.json": JSON.stringify({"format": 2, "name": "X", "tiles": [], "road_tiles": ["N45E006"]}),
-			"roads/coarse.bin": "RPG1".to_ascii_buffer(), "roads/N45E006.bin": "XXXX".to_ascii_buffer()}), "not a usable"],
+			"roads/coarse.bin": "RPG2".to_ascii_buffer(), "roads/N45E006.bin": "XXXX".to_ascii_buffer()}), "not a usable"],
 		"climbing tile name": [_zip("c.ridepack", {"manifest.json": JSON.stringify({"format": 1, "name": "X", "tiles": ["../x"]}), "heights/../x.bin": _tile(4, 4)}), "not a usable"],
 		"short tile": [_zip("d.ridepack", {"manifest.json": good_manifest, "heights/N45E006.bin": _tile(4, 4, true)}), "not a usable"],
 		"missing tile": [_zip("e.ridepack", {"manifest.json": good_manifest}), "not a usable"],
@@ -105,7 +105,7 @@ func test_roads_towns_shade(t) -> void:
 	var img := RidePacks.shade(pack, "N45E006")
 	t.check(img != null and img.get_width() == 32 and img.get_format() == Image.FORMAT_L8, "shading image")
 	t.check(RidePacks.shade(pack, "N44E006") == null, "no shading outside the pack")
-	t.check(RidePacks.entry(pack, "roads/coarse.bin").slice(0, 4).get_string_from_ascii() == "RPG1", "big-road graph readable")
+	t.check(RidePacks.entry(pack, "roads/coarse.bin").slice(0, 4).get_string_from_ascii() == "RPG2", "big-road graph readable")
 	_uninstall()
 
 

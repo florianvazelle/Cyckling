@@ -1,7 +1,7 @@
 //! Road graphs of pack format 2 (FORMAT.md): junction nodes, and edges that carry the shape between them.
 //! No dependencies: the game's router in native/ble includes this file to decode what the builder encodes.
 
-pub const MAGIC: &[u8; 4] = b"RPG1";
+pub const MAGIC: &[u8; 4] = b"RPG2";
 pub const ONEWAY: u8 = 1;
 pub const PAVED: u8 = 8;
 const DEG: i32 = 1_000_000; // microdegrees in a degree
@@ -72,77 +72,127 @@ impl Graph {
         g
     }
 
+    /// Varints throughout; all edge headers come before all shapes, which deflates about 2% smaller than interleaving them.
     pub fn encode(&self) -> Vec<u8> {
         let mut out = MAGIC.to_vec();
+        let mut shapes = vec![];
         let put = |out: &mut Vec<u8>, prev: &mut (i32, i32), p: (i32, i32)| {
-            out.extend_from_slice(&(p.0 - prev.0).to_le_bytes());
-            out.extend_from_slice(&(p.1 - prev.1).to_le_bytes());
+            varint(out, zigzag(p.0 as i64 - prev.0 as i64));
+            varint(out, zigzag(p.1 as i64 - prev.1 as i64));
             *prev = p;
         };
-        out.extend_from_slice(&(self.nodes.len() as u32).to_le_bytes());
+        varint(&mut out, self.nodes.len() as u64);
         let mut prev = (0, 0);
         for &p in &self.nodes {
             put(&mut out, &mut prev, p);
         }
-        out.extend_from_slice(&(self.edges.len() as u32).to_le_bytes());
+        varint(&mut out, self.edges.len() as u64);
+        let mut prev_from = 0;
         for e in &self.edges {
-            out.extend_from_slice(&e.from.to_le_bytes());
-            out.extend_from_slice(&e.to.to_le_bytes());
-            out.push(e.class);
-            out.push(e.flags);
-            out.extend_from_slice(&e.length.to_le_bytes());
-            out.extend_from_slice(&(e.shape.len() as u32).to_le_bytes());
+            assert!(e.class < 16 && e.flags < 16, "class and flags share one byte");
+            varint(&mut out, zigzag(e.from as i64 - prev_from as i64));
+            varint(&mut out, zigzag(e.to as i64 - e.from as i64));
+            out.push(e.class | e.flags << 4);
+            varint(&mut out, e.shape.len() as u64);
+            prev_from = e.from;
             let mut prev = self.nodes[e.from as usize];
             for &p in &e.shape {
-                put(&mut out, &mut prev, p);
+                put(&mut shapes, &mut prev, p);
             }
         }
+        out.extend(shapes);
         out
     }
 
-    /// None when the bytes are not a whole, consistent graph.
+    /// None when the bytes are not a whole, consistent graph. Lengths are recomputed from the points, as from_runs does.
     pub fn decode(b: &[u8]) -> Option<Graph> {
         if b.get(..4)? != MAGIC {
             return None;
         }
-        let u32_at = |k: usize| b.get(k..k + 4).map(|s| u32::from_le_bytes(s.try_into().unwrap()));
-        let i32_at = |k: usize| u32_at(k).map(|v| v as i32);
-        let mut k = 4;
-        let n = u32_at(k)? as usize;
-        k += 4;
-        if b.len() < k + 8 * n {
-            return None;
-        }
+        let mut r = Reader { b, k: 4 };
+        let n = r.size()?;
         let mut g = Graph { nodes: Vec::with_capacity(n), edges: vec![] };
         let mut prev = (0i32, 0i32);
         for _ in 0..n {
-            prev = (prev.0.wrapping_add(i32_at(k)?), prev.1.wrapping_add(i32_at(k + 4)?));
+            prev = r.point(prev)?;
             g.nodes.push(prev);
-            k += 8;
         }
-        let e = u32_at(k)? as usize;
-        k += 4;
-        g.edges.reserve(e.min(b.len() / 18));
+        let e = r.size()?;
+        let mut heads = Vec::with_capacity(e);
+        let mut from = 0i64;
         for _ in 0..e {
-            let (from, to) = (u32_at(k)?, u32_at(k + 4)?);
-            let (class, flags) = (*b.get(k + 8)?, *b.get(k + 9)?);
-            let length = f32::from_bits(u32_at(k + 10)?);
-            let count = u32_at(k + 14)? as usize;
-            k += 18;
-            if from as usize >= n || to as usize >= n || b.len() < k + 8 * count {
+            from += r.signed()?;
+            let to = from + r.signed()?;
+            let byte = r.byte()?;
+            let count = r.size()?;
+            if from < 0 || to < 0 || from as usize >= n || to as usize >= n {
                 return None;
             }
-            let mut prev = g.nodes[from as usize];
-            let mut shape = Vec::with_capacity(count);
-            for _ in 0..count {
-                prev = (prev.0.wrapping_add(i32_at(k)?), prev.1.wrapping_add(i32_at(k + 4)?));
-                shape.push(prev);
-                k += 8;
-            }
-            g.edges.push(Edge { from, to, class, flags, length, shape });
+            heads.push((from as u32, to as u32, byte, count));
         }
-        (k == b.len()).then_some(g)
+        g.edges.reserve(e);
+        for (from, to, byte, count) in heads {
+            let mut pts = vec![g.nodes[from as usize]];
+            for _ in 0..count {
+                pts.push(r.point(*pts.last().unwrap())?);
+            }
+            pts.push(g.nodes[to as usize]);
+            let length = pts.windows(2).map(|w| metres(w[0], w[1])).sum::<f64>() as f32;
+            let shape = pts[1..pts.len() - 1].to_vec();
+            g.edges.push(Edge { from, to, class: byte & 15, flags: byte >> 4, length, shape });
+        }
+        (r.k == b.len()).then_some(g)
     }
+}
+
+struct Reader<'a> {
+    b: &'a [u8],
+    k: usize,
+}
+
+impl Reader<'_> {
+    fn byte(&mut self) -> Option<u8> {
+        let v = *self.b.get(self.k)?;
+        self.k += 1;
+        Some(v)
+    }
+
+    fn varint(&mut self) -> Option<u64> {
+        let mut v = 0u64;
+        for shift in (0..64).step_by(7) {
+            let byte = self.byte()?;
+            v |= ((byte & 0x7f) as u64) << shift;
+            if byte < 0x80 {
+                return Some(v);
+            }
+        }
+        None
+    }
+
+    /// A count, refused when larger than the bytes could hold, so a bad file cannot ask for a huge allocation.
+    fn size(&mut self) -> Option<usize> {
+        self.varint().filter(|&v| v <= self.b.len() as u64).map(|v| v as usize)
+    }
+
+    fn signed(&mut self) -> Option<i64> {
+        self.varint().map(|v| (v >> 1) as i64 ^ -((v & 1) as i64))
+    }
+
+    fn point(&mut self, prev: (i32, i32)) -> Option<(i32, i32)> {
+        Some(((prev.0 as i64 + self.signed()?) as i32, (prev.1 as i64 + self.signed()?) as i32))
+    }
+}
+
+fn varint(out: &mut Vec<u8>, mut v: u64) {
+    while v >= 0x80 {
+        out.push(v as u8 | 0x80);
+        v >>= 7;
+    }
+    out.push(v as u8);
+}
+
+fn zigzag(v: i64) -> u64 {
+    ((v << 1) ^ (v >> 63)) as u64
 }
 
 /// Cuts a polyline where it crosses whole-degree lines, giving each piece with the tile it lies in.
@@ -217,6 +267,20 @@ mod tests {
         let bin = g.encode();
         assert_eq!(Graph::decode(&bin), Some(g));
         assert_eq!(Graph::decode(&bin[..bin.len() - 1]), None, "truncated");
+        assert_eq!(Graph::decode(&[&bin[..], &[0]].concat()), None, "trailing byte");
+    }
+
+    #[test]
+    fn decoded_lengths_are_the_built_ones() {
+        // Edges going west and south too, so deltas and node steps are negative; one crosses into another tile.
+        let nodes = vec![(45_900_000, 6_100_000), (45_950_123, 6_150_456), (46_100_000, 6_300_000), (45_950_000, 6_400_000), (45_800_001, 5_999_999)];
+        let ways = vec![(0, PAVED | ONEWAY, vec![0, 1, 2]), (9, 0, vec![3, 1, 4, 0]), (4, PAVED, vec![4, 3])];
+        let (coarse, tiles) = build(&nodes, &ways);
+        for g in std::iter::once(&coarse).chain(tiles.values()) {
+            let back = Graph::decode(&g.encode()).unwrap();
+            assert_eq!(back.edges.iter().map(|e| e.length).collect::<Vec<_>>(), g.edges.iter().map(|e| e.length).collect::<Vec<_>>());
+            assert_eq!(&back, g);
+        }
     }
 
     #[test]
