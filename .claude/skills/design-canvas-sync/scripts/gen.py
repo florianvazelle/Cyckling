@@ -21,7 +21,7 @@ SHOTS = {"main": "f595e2dadfa4594399ca203792814307", "main_demo": "1875d36a601f1
   "credits": "464c5915b17ca57d194bb31bba0012fc", "profile_picker": "e055830f258668655a90da1d0cc41cee", "picker_new": "8f8a3c16ad5303c01d40f20efcef74c2",
   "profile_screen": "ddb456186d327ca084522a9de86a3d6b", "profile_sound": "2a267153bc1ec3c6ca063e6a3220563b", "profile_graphics": "0ae0828f3175fd91a0c7384c98328922",
   "profile_delete": "c51c51137300bd1a18a452ead7c004c3", "devices_screen": "af6d18a94a44520316c9f4b615e079f4", "devices_picker": "ca5101bb9838d67dde5ced815708ef63",
-  "workouts_screen": "7ac532a396732922414842f576b9e906", "supported_trainers": "c275f8ec2d5fdaa21e8739c362f4055f", "routes_screen": "9295b11c3cf29ec1420a118cbb260046",
+  "workouts_screen": "7ac532a396732922414842f576b9e906", "supported_trainers": "c275f8ec2d5fdaa21e8739c362f4055f", "routes_screen": "3aab002b704ac66365939f77685d52da", "route_editor": "a4958a1618fa135b6716580b325f9f95",
   "history_screen": "a033dfd52fc9d5915934b26ab4424ca3", "history_delete": "42bd4104c87fbe07c2d9e9a1928c9b39", "report": "982316525898bd3a5dfb3b6f88b022ab",
   "report_discard": "cfd90f19e28d7aefd7c799cf6e975fdc", "ride_before": "53270d66a887ff7fabfcfc4bc05306a3", "ride_climb": "6209c196a9b5c31ab38fc2c0c718103d",
   "ride_flat": "75acc3806acff75d5a79ff919ca10acb", "ride_workout": "690a684061d985237732a69345ca0ab6", "ride_paused": "b0165c123b16165a4fabafbc9b895227",

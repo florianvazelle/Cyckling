@@ -10,7 +10,14 @@
   dbus,
   libGL,
   vulkan-loader,
-  xorg,
+  libx11,
+  libxcursor,
+  libxinerama,
+  libxext,
+  libxrandr,
+  libxrender,
+  libxi,
+  libxfixes,
   libxkbcommon,
   wayland,
   alsa-lib,
@@ -69,14 +76,14 @@ in
     runtimeDependencies = map lib.getLib [
       libGL
       vulkan-loader
-      xorg.libX11
-      xorg.libXcursor
-      xorg.libXinerama
-      xorg.libXext
-      xorg.libXrandr
-      xorg.libXrender
-      xorg.libXi
-      xorg.libXfixes
+      libx11
+      libxcursor
+      libxinerama
+      libxext
+      libxrandr
+      libxrender
+      libxi
+      libxfixes
       libxkbcommon
       wayland
       alsa-lib

@@ -658,23 +658,25 @@ static func menu_button(parent: Control, text: String, pressed: Callable, primar
 		badge.add_theme_color_override("font_color", Color(C.on_accent if primary else C.text, 0.75))
 		badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 22)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ref: WeakRef = weakref(node)  # deferred calls can land after the button is freed (a list rebuilt under the mouse)
 	var lift := func() -> void:
-		if not is_instance_valid(node) or not node.is_inside_tree():
+		var n := ref.get_ref() as Button
+		if n == null or not n.is_inside_tree():
 			return
-		var on := node.has_focus(true) or node.get_global_rect().has_point(node.get_global_mouse_position())
-		node.pivot_offset = node.size / 2.0
-		if node.has_meta("lift"):
-			node.get_meta("lift").kill()
+		var on := n.has_focus(true) or n.get_global_rect().has_point(n.get_global_mouse_position())
+		n.pivot_offset = n.size / 2.0
+		if n.has_meta("lift"):
+			n.get_meta("lift").kill()
 		var scale_to := Vector2(1.06, 1.06) if on else Vector2.ONE
 		var turn := deg_to_rad(-1.5) if on else 0.0
-		if not motion_ok(node):
-			node.scale = Vector2.ONE  # reduce motion: the glow alone marks it
-			node.rotation = 0.0
+		if not motion_ok(n):
+			n.scale = Vector2.ONE  # reduce motion: the glow alone marks it
+			n.rotation = 0.0
 			return
-		var t := tween(node).set_trans(Tween.TRANS_BACK)  # a small overshoot gives it bounce
-		t.tween_property(node, "scale", scale_to, BASE)
-		t.parallel().tween_property(node, "rotation", turn, BASE)
-		node.set_meta("lift", t)
+		var t := tween(n).set_trans(Tween.TRANS_BACK)  # a small overshoot gives it bounce
+		t.tween_property(n, "scale", scale_to, BASE)
+		t.parallel().tween_property(n, "rotation", turn, BASE)
+		n.set_meta("lift", t)
 	for event in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited"]:
 		node.connect(event, func(): lift.call_deferred())
 	node.focus_entered.connect(func(): node.z_index = 1)  # drawn over its neighbours while it grows

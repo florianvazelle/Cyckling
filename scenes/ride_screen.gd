@@ -164,6 +164,7 @@ func _ready() -> void:
 		var profile_row := UI.row(_banner_panel, 12)
 		_banner_column = VBoxContainer.new()
 		_banner_column.size_flags_vertical = SIZE_SHRINK_CENTER
+		_banner_column.size_flags_horizontal = SIZE_EXPAND_FILL  # the profile fills the banner, which the text above sizes
 		profile_row.add_child(_banner_column)
 		_route_profile = ElevationProfile.new()
 		_route_profile.route = _route

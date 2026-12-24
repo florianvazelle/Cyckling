@@ -105,9 +105,9 @@ jobs:
             target/x86_64-apple-darwin/release/libroulibrr_router.dylib
       - name: Build for Android
         if: matrix.android
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
         run: |
+          # ANDROID_NDK_LATEST_HOME is a runner variable: the env context doesn't see it, so read it in the shell
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           cargo install cargo-ndk --locked
           cargo ndk -t arm64-v8a -t x86_64 build --release
           mkdir -p target/release
