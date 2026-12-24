@@ -47,6 +47,7 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 - **Free rides** through a 3D world with your rider on the road
 - **Real routes**: Alpe d'Huez, Mont Ventoux, Lac d'Annecy and Chianti
 - **Import** your own `.gpx` routes
+- **Route editor**: draw your own route on the real roads of a map pack
 - **Map packs** with the real terrain and roads around a route
 - **Climb bests** and an elevation profile with the route map
 - **Sprints** against a rival on route rides
@@ -115,7 +116,8 @@ Connect your smart trainer, pick a workout or a climb, and ride.
 <td width="50%"><img src="docs/screenshots/devices.jpg" alt="Devices: trainer, heart rate and controller tiles with Reconnect, and the Scan switch" /><br/><sub><b>Devices</b></sub></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><img src="docs/screenshots/profile.jpg" width="50%" alt="Profile: the rider's name, weights, FTP, units and language" /><br/><sub><b>Profile</b></sub></td>
+<td width="50%"><img src="docs/screenshots/route-editor.jpg" alt="Route editor: a 104 km route drawn on the map pack's roads from Orléans towards Paris, with its distance, climbing and elevation profile" /><br/><sub><b>Route editor</b></sub></td>
+<td width="50%"><img src="docs/screenshots/profile.jpg" alt="Profile: the rider's name, weights, FTP, units and language" /><br/><sub><b>Profile</b></sub></td>
 </tr>
 </table>
 

@@ -48,12 +48,12 @@ func open(d: RouteDraft) -> void:
 	fit([b[0], b[1], b[2], b[3]])
 
 
-## Fits [south, west, north, east] in view.
+## Fits [south, west, north, east] in view, with a margin so its ends and markers stay clear of the edges.
 func fit(area: Array) -> void:
 	centre = Vector2((area[0] + area[2]) / 2.0, (area[1] + area[3]) / 2.0)
 	var w := maxf(size.x, custom_minimum_size.x)
 	var h := maxf(size.y, custom_minimum_size.y)
-	scale_px = minf(h / maxf(area[2] - area[0], 0.01), w / maxf((area[3] - area[1]) * _cos(), 0.01)) * 0.95
+	scale_px = minf(h / maxf(area[2] - area[0], 0.01), w / maxf((area[3] - area[1]) * _cos(), 0.01)) * 0.8
 	_moved()
 
 
@@ -308,10 +308,10 @@ func _draw_route(xf: Transform2D) -> void:
 		var line := PackedVector2Array()
 		for k in range(0, p.size(), 2):
 			line.append(Vector2(p[k + 1], p[k]))
-		draw_polyline(xf * line, UI.C.shadow, 6.0, true)
-		draw_polyline(xf * line, UI.C.accent, 3.5, true)
+		draw_polyline(xf * line, UI.C.shadow, 7.5, true)
+		draw_polyline(xf * line, UI.C.brand, 4.5, true)  # no road is green: yellow read as one more main road
 	for i in draft.points.size():
 		var at := xf * Vector2(draft.points[i].y, draft.points[i].x)
 		var last := i == draft.points.size() - 1
 		draw_circle(at, 7.0 if last else 5.0, UI.C.on_accent)
-		draw_circle(at, 5.0 if last else 3.5, UI.C.brand if i == 0 else UI.C.accent)
+		draw_circle(at, 5.0 if last else 3.5, UI.C.text if i == 0 else UI.C.brand)  # the start stands out in white

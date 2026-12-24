@@ -247,8 +247,9 @@ func _route_editor_keys() -> void:
 	var under := map.to_lat_lon(wheel.position)
 	map._gui_input(wheel)  # headless windows are tiny: a pushed event would land outside them
 	var still := map.to_lat_lon(wheel.position)
-	check(map.scale_px > before and under.distance_to(still) < 1e-6, "the wheel zooms around the pointer: %.1f -> %.1f, %s -> %s"
-		% [before, map.scale_px, under, still])
+	# Vector2 is 32-bit: near 6.6° a degree keeps about 7 digits, so 1e-5° (about 1 m, far under a pixel) is still
+	check(map.scale_px > before and under.distance_to(still) < 1e-5, "the wheel zooms around the pointer: %.1f -> %.1f, off by %.8f°"
+		% [before, map.scale_px, under.distance_to(still)])
 	map.fit([45.45, 6.25, 45.55, 6.75])
 	await create_timer(RouteDrawMap.SETTLE + 0.2).timeout  # the view settles: zoomed in, the tile loads
 	await process_frame
