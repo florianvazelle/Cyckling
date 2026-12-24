@@ -1,7 +1,7 @@
 # Builds everything: the NativeBle libraries (native.yml), the RoulibrrBle Android plugin,
 # the headless tests, then an export of every preset in export_presets.cfg.
 # On main, the Web export is also deployed to GitHub Pages.
-# On a tag (e.g. 0.1.1), the exports are attached to a GitHub release, notes from CHANGELOG.md.
+# On a tag (e.g. 0.1.1), the exports and the France map pack are attached to a GitHub release, notes from CHANGELOG.md.
 name: build
 
 on:
@@ -218,8 +218,43 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
+  # The France map pack, cached under a hash of the builder's source: it is rebuilt only when the builder changes.
+  # Runs on main too, because a tag run can only restore caches made on the default branch, and pushes to main
+  # keep the cache from expiring. OSM and Copernicus data are only refreshed on a rebuild.
+  ridepack:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build/packs/france.ridepack
+          key: ridepack-france-${{ hashFiles('native/ridepack/Cargo.toml', 'native/ridepack/Cargo.lock', 'native/ridepack/src/**') }}
+          lookup-only: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Free disk space  # the France extract and its height tiles take about 10 GB
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          toolchain: stable
+      - name: Build the France map pack
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p build/packs
+          cargo run --release --manifest-path native/ridepack/Cargo.toml -- build --france --out build/packs/france.ridepack
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: roulibrr-ridepack-france
+          path: build/packs/france.ridepack
+          compression-level: 0  # already a zip
+
   release:
-    needs: [export, appimage, snap]
+    needs: [export, appimage, snap, ridepack]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
@@ -234,7 +269,7 @@ jobs:
           path: build
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: roulibrr-{appimage,snap}
+          pattern: roulibrr-{appimage,snap,ridepack-france}
           path: dist
           merge-multiple: true
       - name: Package
@@ -245,6 +280,7 @@ jobs:
           cp build/macos/roulibrr.zip "dist/roulibrr-$v-macos.zip"
           cp build/android/roulibrr.apk "dist/roulibrr-$v-android.apk"
           ls "dist/roulibrr_${v}_amd64.snap" "dist/Roulibrr-$v-x86_64.AppImage"  # from the snap and appimage jobs
+          mv dist/france.ridepack "dist/roulibrr-$v-france.ridepack"  # from the ridepack job
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}

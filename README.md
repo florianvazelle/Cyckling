@@ -183,6 +183,7 @@ them on every push.
 Map packs (`.ridepack`) are built on a computer, then imported from the Routes
 screen (not on the web). The builder needs Rust, and downloads OpenStreetMap
 and Copernicus data; the app itself stays offline.
+Each release ships a ready-made France pack (`roulibrr-<version>-france.ridepack`).
 
 ```sh
 cargo run --release --manifest-path native/ridepack/Cargo.toml -- \
