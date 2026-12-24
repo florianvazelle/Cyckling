@@ -168,7 +168,7 @@ func _gui_input(event: InputEvent) -> void:
 			var after := sd.position.distance_to(other)
 			if before > 1.0:
 				zoom_by(after / before, (sd.position + other) / 2.0)
-			pan_by(-sd.relative / 2.0)
+			pan_by(sd.relative / 2.0)
 		accept_event()
 	elif event is InputEventMagnifyGesture:
 		zoom_by((event as InputEventMagnifyGesture).factor, (event as InputEventMagnifyGesture).position)
@@ -196,7 +196,7 @@ func _drag_to(at: Vector2, relative: Vector2) -> void:
 	if not _press.moved and at.distance_to(_press.at) < DRAG_START:
 		return
 	_press.moved = true
-	pan_by(-relative)
+	pan_by(relative)  # pan_by moves the map itself: it follows the pointer
 
 
 ## Keyboard and controller: Enter (A) takes the map, then arrows or the stick pan, +/− or the shoulder buttons zoom,

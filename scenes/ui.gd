@@ -1031,6 +1031,12 @@ static func error_label(parent: Control) -> Label:
 	return node
 
 
+## Shows an {ok, message} result in an error_label: green when it worked, red when it failed.
+static func show_result(node: Label, result: Dictionary) -> void:
+	node.text = result.message
+	node.theme_type_variation = "OkLabel" if result.ok else "ErrorLabel"
+
+
 ## Asks before a destructive action: a modal with the question, Cancel (focused) and ok_text in red.
 static func confirm(parent: Node, text: String, ok_text: String, on_ok: Callable) -> void:
 	var m := modal(parent, ok_text, text)

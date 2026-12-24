@@ -8,6 +8,7 @@ static var open_id := ""
 
 var _list: VBoxContainer
 var _message: Label
+var _draw: Button  # New route: enabled once a pack with roads is installed
 var _selected := ""  # the route the footer's Ride starts
 
 
@@ -23,10 +24,7 @@ func _ready() -> void:
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var top := UI.row(head)
 	if not OS.has_feature("web"):  # packs are hundreds of MB: not in browser storage for now
-		var draw := UI.button(top, "New route", func(): _edit(""))
-		draw.disabled = not RouteDraft.available()
-		if draw.disabled:
-			draw.tooltip_text = tr("Install a map pack with roads to draw routes. Older packs must be rebuilt.")
+		_draw = UI.button(top, "New route", func(): _edit(""))
 	UI.button(top, "Import GPX", func(): FilePicker.open_text(self, "gpx", _on_file))
 	if not OS.has_feature("web"):
 		UI.button(top, "Import map pack", func(): FilePicker.open_path(self, "ridepack", _on_pack))
@@ -42,6 +40,10 @@ func _ready() -> void:
 func _refresh() -> void:
 	for child in _list.get_children():
 		child.queue_free()
+	if _draw:  # a pack was imported or deleted
+		_draw.disabled = not RouteDraft.available()
+		_draw.tooltip_text = tr("Install a map pack with roads to draw routes. Older packs must be rebuilt.") \
+			if _draw.disabled else ""
 	var routes := RouteLibrary.list()
 	if routes.filter(func(e): return e.id == _selected).is_empty():
 		_selected = routes[0].id if routes else ""
@@ -96,13 +98,12 @@ func _edit(id: String) -> void:
 
 
 func _on_pack(file_name: String, path: String) -> void:
-	_message.text = RidePacks.import(path, file_name).message
+	UI.show_result(_message, RidePacks.import(path, file_name))
 	_refresh()
 
 
 func _on_file(file_name: String, text: String) -> void:
-	var result := RouteLibrary.import_gpx(text, file_name)
-	_message.text = result.message
+	UI.show_result(_message, RouteLibrary.import_gpx(text, file_name))
 	_refresh()
 
 
@@ -112,6 +113,6 @@ func _ride(id: String) -> void:
 	RouteLibrary.selected = RouteLibrary.load_route(id)
 	RouteLibrary.selected_id = id
 	if RouteLibrary.selected == null:
-		_message.text = "This route can't be read."
+		UI.show_result(_message, {"ok": false, "message": "This route can't be read."})
 		return
 	UI.go(get_tree(), "free_ride")
