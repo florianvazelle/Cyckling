@@ -53,6 +53,7 @@ func _ready() -> void:
 func say(message: String, message_kind := "info", seconds := 0.0) -> void:
 	if message == "":
 		return
+	print("[%s] %s" % [message_kind, message])  # in godot.log too, so a ride's Bluetooth drops can be read afterwards
 	var same: bool = _box.visible and _box.get_meta("fade_to", true) and message == text and message_kind == kind
 	text = message
 	kind = message_kind if KINDS.has(message_kind) else "info"

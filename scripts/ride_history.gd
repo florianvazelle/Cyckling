@@ -49,7 +49,7 @@ static func _entry(ride: Dictionary) -> Dictionary:
 
 
 static func _write_index(index: Array) -> Error:
-	index.sort_custom(func(a, b): return a.start > b.start)
+	index.sort_custom(func(a, b): return float(a.start) > float(b.start))  # float(): one odd entry must not stop the save
 	return JsonFile.write(dir.path_join("index.json"), index)
 
 

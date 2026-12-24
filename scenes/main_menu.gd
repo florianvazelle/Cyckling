@@ -84,6 +84,7 @@ func _ready() -> void:
 	_corner_bottom = UI.row(self, 12)
 	UI.button(_corner_bottom, "Try the demo", _demo_card)
 	UI.button(_corner_bottom, "Credits", UI.go.bind(get_tree(), "credits"))
+	UI.button(_corner_bottom, "User guide", OS.shell_open.bind("https://roulibrr.com/docs/"))
 	var version := UI.label(_corner_bottom, "v" + str(ProjectSettings.get_setting("application/config/version", "0.1")), "MutedLabel")
 	version.size_flags_vertical = SIZE_SHRINK_CENTER
 	_hints = UI.row(self, 8)  # the keys, as the references show their pad buttons

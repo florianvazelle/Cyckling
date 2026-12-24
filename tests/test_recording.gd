@@ -262,3 +262,21 @@ func test_saved_ride_keeps_template(t) -> void:
 	var loaded = RideHistory.load_ride(ride.id)
 	t.check(loaded.workout.template == "ramp-test" and RideMetrics.ramp_ftp(loaded) == 188, "template kept after save, %s" % [loaded.workout])
 	rec.free()
+
+
+func test_trailing_pause_not_counted(t) -> void:
+	var rec := _recorder(t)
+	_ride(rec, 100, {"power": 200, "cadence": 90})
+	_ride(rec, 400, {"power": 0, "cadence": 0})  # stopped, then sat paused before holding Finish
+	var ride := rec.finish()
+	t.check(ride.summary.elapsed_time == 103 and ride.pauses.is_empty(), "ends when the rider stopped, got %d %s" % [ride.summary.elapsed_time, ride.pauses])
+	rec.free()
+
+
+func test_save_survives_an_odd_index_entry(t) -> void:
+	var rec := _recorder(t)
+	JsonFile.write(DIR + "/index.json", [{"id": "old", "start": "2026-12-01T10:00:00"}])
+	_ride(rec, 60, {"power": 200, "cadence": 90})
+	var ride := rec.finish()
+	t.check(RideHistory.save(ride) == OK and RideHistory.list()[0].id == ride.id, "saved and listed first")
+	rec.free()

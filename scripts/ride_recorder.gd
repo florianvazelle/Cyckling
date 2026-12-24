@@ -107,7 +107,7 @@ func lap() -> void:
 ## Ends the ride and returns it with its summary. current.jsonl stays until save or discard.
 func finish() -> Dictionary:
 	if state == State.PAUSED:
-		ride.pauses.back()[1] = ride.elapsed
+		ride.elapsed = ride.pauses.pop_back()[0]  # the ride ended when the rider stopped, not when Finish was held
 	if _timer:
 		_timer.stop()
 	_flush()

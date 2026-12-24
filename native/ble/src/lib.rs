@@ -27,6 +27,8 @@ const CYCLING_POWER: u16 = 0x1818;
 const HEART_RATE: u16 = 0x180d;
 const ZWIFT_RIDE: u16 = 0xfc82;
 /// Zwift controllers' vendor base: 0000000N-19CA-4651-86E5-FA29DCDD09D1, N = 1 (service) to 4.
+/// Zwift, Inc.; the first byte of its manufacturer data is the device type.
+const ZWIFT_MANUFACTURER: u16 = 0x094A;
 const ZWIFT_BASE: u128 = 0x00000000_19ca_4651_86e5_fa29dcdd09d1;
 /// Short ids of the services the app uses, as reported to GDScript.
 const KNOWN: [&str; 5] = ["1826", "1818", "180d", "fc82", "0001"];
@@ -226,7 +228,13 @@ async fn report(
     let Ok(Some(props)) = peripheral.properties().await else { return };
     let listed = if scan_all { props.local_name.is_some() } else { props.services.iter().any(|s| wanted.contains(s)) };
     if listed && reported.insert(key.clone()) {
-        let name = props.local_name.unwrap_or_else(|| "Bluetooth device".to_string());
+        let mut name = props.local_name.unwrap_or_else(|| "Bluetooth device".to_string());
+        // A Click v2 is two pods with one name; Zwift locks the left one, so the rider must see which is which.
+        match props.manufacturer_data.get(&ZWIFT_MANUFACTURER).and_then(|d| d.first()) {
+            Some(0x0A) => name.push_str(" (right)"),
+            Some(0x0B) => name.push_str(" (left)"),
+            _ => {}
+        }
         let services: Vec<String> = props.services.iter().map(short_hex).filter(|s| KNOWN.contains(&s.as_str())).collect();
         // Keep a connected device's object: a fresh one has no discovered characteristics, so writes would fail.
         peripherals.entry(key.clone()).or_insert(peripheral);
@@ -260,6 +268,8 @@ async fn handle(
             *wanted = services.clone();
             *scan_all = all;
             let filter = if all { ScanFilter::default() } else { ScanFilter { services } };
+            // A scan already running keeps its old service filter and BlueZ refuses a second one ("in progress").
+            let _ = adapter.stop_scan().await;
             if let Err(e) = adapter.start_scan(filter).await {
                 return fail("", format!("Could not scan: {e}"));
             }
