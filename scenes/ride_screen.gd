@@ -452,6 +452,12 @@ func _fit() -> void:
 		cell.caption.visible = not compact
 		if cell != _power:
 			cell.caption.get_parent().get_child(0).visible = compact
+		# small windows draw at SMALL_WINDOW_SCALE, so 13 there is ~17 px and keeps the top row inside 593 px
+		for small in [cell.unit, cell.sub]:
+			if compact:
+				small.add_theme_font_size_override("font_size", 13)
+			else:
+				small.remove_theme_font_size_override("font_size")
 		if cell in [_speed, _cadence, _hr]:
 			cell.value.theme_type_variation = "HudLineLabel" if compact else "MetricLabel"
 			if cell.value.is_inside_tree():

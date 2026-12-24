@@ -15,6 +15,7 @@ var distance := 0.0:
 
 
 func _init() -> void:
+	accessibility_name = TranslationServer.translate("Route map")
 	custom_minimum_size = Vector2(120, 90)
 	mouse_filter = MOUSE_FILTER_IGNORE
 
@@ -33,6 +34,6 @@ func _draw() -> void:
 	var offset := size / 2.0 - box.get_center() * scale_by
 	for i in points.size():
 		points[i] = points[i] * scale_by + offset
-	draw_polyline(points, Color(1, 1, 1, 0.8), 2.0, true)
+	draw_polyline(points, Color(UI.C.text, 0.8), 2.0, true)
 	var at := route.position_at(distance)
 	draw_circle(Vector2(at.x, at.z) * scale_by + offset, 4.0, UI.C.accent)

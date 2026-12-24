@@ -20,6 +20,7 @@ var by_grade := false
 
 
 func _init() -> void:
+	accessibility_name = TranslationServer.translate("Elevation profile")
 	custom_minimum_size = Vector2(300, 80)
 
 
@@ -50,9 +51,9 @@ func _draw() -> void:
 			band.append(Vector2(band[-1].x, size.y))
 			draw_colored_polygon(band, grade_colour(grade))
 	else:
-		draw_colored_polygon(line, Color(0.25, 0.55, 0.35, 0.8))
+		draw_colored_polygon(line, Color(UI.C.brand_dark, 0.8))
 	var x := size.x * clampf((distance - from) / length, 0.0, 1.0)
-	draw_line(Vector2(x, 0), Vector2(x, size.y), Color.WHITE, 2.0)
+	draw_line(Vector2(x, 0), Vector2(x, size.y), UI.C.text, 2.0)
 
 
 ## Green under 3 %, yellow under 6 %, orange under 9 %, red above (the workout zone colours).

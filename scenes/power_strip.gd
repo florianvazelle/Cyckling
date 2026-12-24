@@ -15,6 +15,7 @@ var hr_range := Vector2i(60, 200)
 
 
 func _init() -> void:
+	accessibility_name = TranslationServer.translate("Power")
 	custom_minimum_size = Vector2(300, 70)
 
 
@@ -44,5 +45,5 @@ func _draw() -> void:
 		WorkoutGraph.draw_hr(self, values, hr_range, Rect2(0, 0, step * values.size(), size.y))
 	var ftp_y := size.y - ftp / top * size.y
 	draw_dashed_line(Vector2(0, ftp_y), Vector2(size.x, ftp_y), Color(UI.C.muted, 0.6), 1.0, 6.0)
-	draw_string(UI.font(UI.TEXT_BOLD_FONT), Vector2(4, ftp_y - 4), "FTP %d W" % ftp, HORIZONTAL_ALIGNMENT_LEFT, -1, 13,
+	draw_string(UI.font(UI.TEXT_BOLD_FONT), Vector2(4, ftp_y - 4), "FTP %d W" % ftp, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 		UI.C.muted)

@@ -6,9 +6,13 @@ const C := {
 	"text": Color("f4f6fb"), "muted": Color("98a6c0"), "accent": Color("f6c619"), "on_accent": Color("0e1729"),
 	"ok": Color("5fd38d"), "warn": Color("f59e2c"), "error": Color("ef5b4c"),
 	"brand": Color("5fbf45"), "brand_dark": Color("3d8f2c"), "shadow": Color("050a14", 0.6),
+	# error, darkened as a fill under white text and lightened as text on raised, both for 4.5:1
+	"danger": Color("c4392f"), "danger_ink": Color("f5877b"),
 }
 ## The colours a rider can pick for their tile; profiles store the index.
 const RIDER_COLOURS := [Color("ffe02a"), Color("469c3d"), Color("3390db"), Color("e68a2e"), Color("de4a3d"), Color("a57fe0")]
+## Their names, read out by a screen reader on the colour swatches.
+const RIDER_COLOUR_NAMES := ["Yellow", "Green", "Blue", "Orange", "Red", "Purple"]
 ## Display face: titles, buttons, section headings and numbers. Text face: everything else.
 const DISPLAY_FONT := "res://assets/fonts/BarlowCondensed-ExtraBold.ttf"
 const TEXT_FONT := "res://assets/fonts/Barlow-Regular.ttf"
@@ -54,7 +58,7 @@ static func theme() -> Theme:
 	t.default_font_size = 16
 	t.set_stylebox("panel", "PanelContainer", box(C.panel))  # flat: a drop band under every card read as a stray margin
 	t.set_type_variation("HudPanel", "PanelContainer")
-	t.set_stylebox("panel", "HudPanel", box(Color(C.panel, 0.82), NONE, 8))
+	t.set_stylebox("panel", "HudPanel", box(Color(C.panel, 0.9), NONE, 8))  # 0.9 keeps muted text at 4.5:1 even over a white sky
 	t.set_type_variation("BannerPanel", "PanelContainer")
 	t.set_stylebox("panel", "BannerPanel", box(Color(C.ok, 0.16)))
 	t.set_type_variation("HudInset", "PanelContainer")  # a darker box inside a HUD card
@@ -63,11 +67,11 @@ static func theme() -> Theme:
 	t.set_type_variation("PrimaryButton", "Button")
 	_buttons(t, "PrimaryButton", C.accent, C.on_accent, SLANT)
 	t.set_type_variation("DangerButton", "Button")
-	_buttons(t, "DangerButton", C.error, C.text, SLANT)
+	_buttons(t, "DangerButton", C.danger, C.text, SLANT)
 	t.set_type_variation("HudButton", "Button")  # tighter, for the ride HUD's row of icon and text buttons
 	_buttons(t, "HudButton", C.raised, C.text)
 	t.set_type_variation("StopButton", "HudButton")  # its red text warns, such as the ride's Finish
-	_buttons(t, "StopButton", C.raised, C.error)
+	_buttons(t, "StopButton", C.raised, C.danger_ink)
 	for type in ["HudButton", "StopButton"]:
 		t.set_constant("icon_max_width", type, 18)
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -145,9 +149,9 @@ static func theme() -> Theme:
 		t.set_color("caret_color", type, C.brand)
 		t.set_color("selection_color", type, Color(C.brand, 0.35))
 	t.set_color("font_color", "Label", C.text)
-	for v in [["MutedLabel", C.muted, 13], ["TitleLabel", C.text, 40], ["SectionLabel", C.text, 22],
+	for v in [["MutedLabel", C.muted, 14], ["TitleLabel", C.text, 40], ["SectionLabel", C.text, 22],
 			["MetricLabel", C.text, 32], ["FocalLabel", C.text, 64], ["HudLineLabel", C.text, 20], ["OkLabel", C.ok, 16],
-			["WarnLabel", C.warn, 16], ["ErrorLabel", C.error, 16], ["SmallLabel", C.text, 13]]:
+			["WarnLabel", C.warn, 16], ["ErrorLabel", C.error, 16], ["SmallLabel", C.text, 14]]:
 		t.set_type_variation(v[0], "Label")
 		t.set_color("font_color", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
@@ -621,6 +625,7 @@ static func icon_button(parent: Control, icon_name: String, tip: String, pressed
 	set_icon(node, icon_name)
 	node.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	node.tooltip_text = TranslationServer.translate(tip)  # caps() turned auto-translation off
+	node.accessibility_name = node.tooltip_text  # tooltips never show on touch or to a screen reader
 	return node
 
 
@@ -898,8 +903,9 @@ static func paint_tile(node: Button, mark: String, fill: Variant) -> void:
 
 
 ## A round colour choice, ringed while chosen. Move the ring with set_pressed_no_signal.
-static func swatch(parent: Control, colour: Color, on: bool, pressed: Callable) -> Button:
+static func swatch(parent: Control, colour: Color, on: bool, pressed: Callable, colour_name := "") -> Button:
 	var node := Button.new()
+	node.accessibility_name = TranslationServer.translate(colour_name)
 	node.toggle_mode = true
 	node.button_pressed = on
 	node.custom_minimum_size = Vector2(MIN_TOUCH, MIN_TOUCH)
@@ -923,6 +929,7 @@ static func initials(rider_name: String) -> String:
 static func avatar(parent: Control, rider_name: String, pressed: Callable, fill: Color) -> Button:
 	var node := rider_tile(parent, initials(rider_name), fill, "", "", pressed, MIN_TOUCH)
 	node.tooltip_text = rider_name
+	node.accessibility_name = rider_name
 	node.theme_type_variation = "Avatar"
 	return node
 

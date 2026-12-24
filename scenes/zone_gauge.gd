@@ -13,6 +13,7 @@ var pct: Variant = null:
 
 
 func _init() -> void:
+	accessibility_name = TranslationServer.translate("Power zones")
 	custom_minimum_size.y = 6
 	mouse_filter = MOUSE_FILTER_IGNORE
 

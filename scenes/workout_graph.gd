@@ -27,6 +27,7 @@ var hr_range := Vector2i(60, 200)
 
 
 func _init() -> void:
+	accessibility_name = TranslationServer.translate("Workout profile")
 	custom_minimum_size = Vector2(300, 110)
 
 
@@ -63,12 +64,12 @@ func _draw() -> void:
 	draw_dashed_line(Vector2(0, ftp_y), Vector2(size.x, ftp_y), Color(UI.C.muted, 0.6), 1.0, 6.0)
 	if labels:
 		var font := UI.font(UI.TEXT_BOLD_FONT)
-		draw_string(font, Vector2(4, ftp_y - 4), "FTP %d W" % ftp, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.C.muted)
+		draw_string(font, Vector2(4, ftp_y - 4), "FTP %d W" % ftp, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.C.muted)
 		for k in 5:
 			var t := total * k / 4
-			var tx := clampf(t / float(total) * size.x, 0.0, size.x - 30.0)
+			var tx := clampf(t / float(total) * size.x, 0.0, size.x - 34.0)
 			draw_string(font, Vector2(tx, size.y - 2), "%d:%02d" % [t / 60, t % 60] if total < 3600 else "%dh%02d" % [t / 3600, t / 60 % 60],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.C.muted)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.C.muted)
 	if position_s >= 0:
 		var px := position_s / float(total) * size.x
 		draw_line(Vector2(px, 0), Vector2(px, h), Color.WHITE, 2.0)
@@ -87,8 +88,8 @@ static func draw_hr(canvas: Control, values: Array, bpm: Vector2i, area: Rect2) 
 	canvas.draw_polyline(line, UI.C.error, 1.5)
 	var text := TranslationServer.translate("HR %d–%d bpm") % [bpm.x, bpm.y]
 	var font := UI.font(UI.TEXT_BOLD_FONT)
-	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	canvas.draw_string(font, Vector2(canvas.size.x - width - 4, 15), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.C.error)
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	canvas.draw_string(font, Vector2(canvas.size.x - width - 4, 15), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.C.error)
 
 
 ## A free ride block: no target, so its top ripples around 50 % FTP, with the same wavelength on every chart size.

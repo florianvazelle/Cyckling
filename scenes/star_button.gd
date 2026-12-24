@@ -8,6 +8,7 @@ func _init() -> void:
 	flat = true
 	focus_mode = FOCUS_NONE
 	custom_minimum_size = Vector2(UI.MIN_TOUCH, UI.MIN_TOUCH)
+	accessibility_name = TranslationServer.translate("Favourite")
 	toggled.connect(func(_on): queue_redraw())
 
 

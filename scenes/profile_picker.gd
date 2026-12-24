@@ -88,7 +88,7 @@ func _new_rider() -> void:
 			pick.colour = i
 			for j in swatches.get_child_count():
 				swatches.get_child(j).set_pressed_no_signal(j == i)
-			name_input.text_changed.emit(name_input.text))
+			name_input.text_changed.emit(name_input.text), UI.RIDER_COLOUR_NAMES[i])
 	form.add_child(HSeparator.new())
 	var values := UI.row(form, 24)
 	var ftp := UI.field(values, "FTP (optional)", str(RiderProfile.DEFAULTS.ftp_w), "W")
