@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packs a Linux export (roulibrr.x86_64 + libroulibrr_ble.so) into Roulibrr-<version>-x86_64.AppImage.
+# Packs a Linux export (roulibrr.x86_64 + libroulibrr_ble.so + libroulibrr_router.so) into Roulibrr-<version>-x86_64.AppImage.
 # Usage: packaging/appimage/build.sh <linux export dir> <out dir>
 # Nothing from the system is bundled: Godot opens GL, X11/Wayland, audio and dbus from the host.
 set -euo pipefail
@@ -13,6 +13,7 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 app=$work/AppDir
 install -Dm755 "$src/roulibrr.x86_64" "$app/usr/bin/roulibrr.x86_64"
 install -Dm644 "$src/libroulibrr_ble.so" "$app/usr/bin/libroulibrr_ble.so"  # Godot loads GDExtensions from beside the binary
+[ -f "$src/libroulibrr_router.so" ] && install -Dm644 "$src/libroulibrr_router.so" "$app/usr/bin/libroulibrr_router.so"
 ln -s usr/bin/roulibrr.x86_64 "$app/AppRun"
 sed -e 's/^Exec=.*/Exec=roulibrr/' -e 's/^Icon=.*/Icon=roulibrr/' "$here/../app.roulibrr.trainer.desktop" > "$app/app.roulibrr.trainer.desktop"
 install -Dm644 "$app/app.roulibrr.trainer.desktop" "$app/usr/share/applications/app.roulibrr.trainer.desktop"  # appstreamcli looks for it here

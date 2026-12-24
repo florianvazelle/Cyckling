@@ -1,6 +1,8 @@
 //! Builds `.ridepack` map packs (FORMAT.md) from OpenStreetMap and Copernicus GLO-90. The only part of Roulibrr
 //! that downloads anything; the game reads the packs offline.
 
+#[allow(dead_code)] // decode and the flags are for the game's router (native/ble), and tests
+mod graph;
 mod heights;
 mod osm;
 
@@ -12,7 +14,7 @@ use std::path::{Path, PathBuf};
 const USAGE: &str = "ridepack build (--departement <name> | --france | --osm <file.osm.pbf|url>) --out <file.ridepack> [--name <name>] [--no-tracks]
     --departement takes the openstreetmap.fr extract name: haute_savoie, isere, finistere…
 ridepack fixture --out <file.ridepack>
-    a tiny synthetic pack for the game's tests (FORMAT.md, one 120x120 tile with a height ramp)";
+    a tiny synthetic pack for the game's tests (FORMAT.md, one 120x120 tile with a height ramp, a secondary road and a track)";
 const CREDITS: [&str; 2] = [
     "© OpenStreetMap contributors (ODbL)",
     "Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA",
@@ -66,20 +68,26 @@ fn build(args: &[String], opt: &dyn Fn(&str) -> Option<String>, out: &Path) -> R
             tiles.insert(((la + dy * TILE_MARGIN).floor() as i32, (lo + dx * TILE_MARGIN).floor() as i32));
         }
     }
-    let mut entries: Vec<(String, Vec<u8>)> = vec![];
+    let mut entries: Vec<(String, Vec<u8>, Vec<u8>)> = vec![];
     for (k, &(lat, lon)) in tiles.iter().enumerate() {
         eprintln!("heights {}/{} {}", k + 1, tiles.len(), heights::tile_name(lat, lon));
         let Some(path) = download(&heights::cog_url(lat, lon))? else { continue }; // no land: Copernicus has no tile
         let tile = heights::from_cog(&std::fs::read(&path).map_err(|e| e.to_string())?, lat, lon)?;
-        entries.push((format!("heights/{}.bin", heights::tile_name(lat, lon)), heights::encode(&tile)));
+        entries.push((heights::tile_name(lat, lon), heights::encode(&tile), heights::shade(&tile, lat, heights::SHADE)));
     }
+    eprintln!("road graphs");
+    let (coarse, road_tiles) = graph::build(&roads.nodes, &roads.ways);
     let round = |v: f64| (v * 1e4).round() / 1e4;
-    write_pack(out, &name, [round(s), round(w), round(n), round(e)], entries, osm::encode_roads(&roads), osm::encode_towns(&towns))
+    write_pack(out, &name, [round(s), round(w), round(n), round(e)], entries, &coarse, &road_tiles, osm::encode_towns(&towns))
 }
 
-fn write_pack(out: &Path, name: &str, bounds: [f64; 4], heights: Vec<(String, Vec<u8>)>, roads: Vec<u8>, towns: Vec<u8>) -> Result<(), String> {
-    let tiles: Vec<&str> = heights.iter().map(|(p, _)| p.trim_start_matches("heights/").trim_end_matches(".bin")).collect();
-    let manifest = serde_json::json!({"format": 1, "name": name, "bounds": bounds, "tiles": tiles, "credits": CREDITS, "built": today()});
+type RoadTiles = std::collections::BTreeMap<(i32, i32), graph::Graph>;
+
+/// heights: (tile name, RPH1 bytes, RPS1 bytes) per tile with land.
+fn write_pack(out: &Path, name: &str, bounds: [f64; 4], heights: Vec<(String, Vec<u8>, Vec<u8>)>, coarse: &graph::Graph, roads: &RoadTiles, towns: Vec<u8>) -> Result<(), String> {
+    let tiles: Vec<&str> = heights.iter().map(|(t, _, _)| t.as_str()).collect();
+    let road_tiles: Vec<String> = roads.keys().map(|&(la, lo)| heights::tile_name(la, lo)).collect();
+    let manifest = serde_json::json!({"format": 2, "name": name, "bounds": bounds, "tiles": tiles, "road_tiles": road_tiles, "credits": CREDITS, "built": today()});
     let err = |e: &dyn std::fmt::Display| e.to_string();
     let mut zip = zip::ZipWriter::new(File::create(out).map_err(|e| err(&e))?);
     let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated).compression_level(Some(9));
@@ -88,32 +96,41 @@ fn write_pack(out: &Path, name: &str, bounds: [f64; 4], heights: Vec<(String, Ve
         zip.write_all(bytes).map_err(|e| err(&e))
     };
     put("manifest.json", serde_json::to_string_pretty(&manifest).unwrap().as_bytes())?;
-    for (path, bytes) in &heights {
-        put(path, bytes)?;
+    for (tile, h, shade) in &heights {
+        put(&format!("heights/{tile}.bin"), h)?;
+        put(&format!("shade/{tile}.bin"), shade)?;
     }
-    put("roads.bin", &roads)?;
+    put("roads/coarse.bin", &coarse.encode())?;
+    for (name, g) in road_tiles.iter().zip(roads.values()) {
+        put(&format!("roads/{name}.bin"), &g.encode())?;
+    }
     put("towns.bin", &towns)?;
     zip.finish().map_err(|e| err(&e))?;
     report(out)
 }
 
-/// Prints the pack's size, split into heights, roads and towns.
+/// Prints the pack's size, split into heights, shading, roads and towns.
 fn report(path: &Path) -> Result<(), String> {
     let mut zip = zip::ZipArchive::new(File::open(path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-    let (mut h, mut r, mut t) = (0u64, 0u64, 0u64);
+    let (mut h, mut sh, mut c, mut r, mut t) = (0u64, 0u64, 0u64, 0u64, 0u64);
     for k in 0..zip.len() {
         let f = zip.by_index(k).map_err(|e| e.to_string())?;
         let size = f.compressed_size();
         match f.name().map_err(|e| e.to_string())?.as_ref() {
             n if n.starts_with("heights/") => h += size,
-            "roads.bin" => r += size,
+            n if n.starts_with("shade/") => sh += size,
+            "roads/coarse.bin" => c += size,
+            n if n.starts_with("roads/") => r += size,
             "towns.bin" => t += size,
             _ => {}
         }
     }
     let mb = |b: u64| b as f64 / 1e6;
     let total = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
-    println!("{}: {:.1} MB (heights {:.1}, roads {:.1}, towns {:.2}, manifest and ZIP {:.2})", path.display(), mb(total), mb(h), mb(r), mb(t), mb(total - h - r - t));
+    println!(
+        "{}: {:.1} MB (heights {:.1}, shading {:.1}, big roads {:.1}, road tiles {:.1}, towns {:.2}, manifest and ZIP {:.2})",
+        path.display(), mb(total), mb(h), mb(sh), mb(c), mb(r), mb(t), mb(total - h - sh - c - r - t)
+    );
     Ok(())
 }
 
@@ -121,13 +138,15 @@ fn report(path: &Path) -> Result<(), String> {
 fn fixture(out: &Path) -> Result<(), String> {
     let (w, h) = (120u16, 120u16);
     let data = (0..h as i32).flat_map(|i| (0..w as i32).map(move |j| (500 + 10 * j - 5 * i) as i16)).collect();
-    let tile = heights::encode(&heights::Tile { width: w, height: h, data });
+    let tile = heights::Tile { width: w, height: h, data };
     let roads = osm::Roads {
         nodes: vec![(45_500_000, 6_200_000), (45_500_000, 6_500_000), (45_500_000, 6_800_000), (45_300_000, 6_500_000)],
-        ways: vec![(3, osm::PAVED, vec![0, 1, 2]), (8, osm::BRIDGE, vec![3, 1])],
+        ways: vec![(1, osm::PAVED, vec![0, 1, 2]), (8, osm::BRIDGE, vec![3, 1])],
     };
+    let (coarse, road_tiles) = graph::build(&roads.nodes, &roads.ways);
     let towns = [osm::Town { lat: 45_500_000, lon: 6_500_000, population: 1200, place: 2, name: "Testville".into() }];
-    write_pack(out, "Test pack", [45.0, 6.0, 46.0, 7.0], vec![("heights/N45E006.bin".into(), tile)], osm::encode_roads(&roads), osm::encode_towns(&towns))
+    let shade = heights::shade(&tile, 45, 32);
+    write_pack(out, "Test pack", [45.0, 6.0, 46.0, 7.0], vec![("N45E006".into(), heights::encode(&tile), shade)], &coarse, &road_tiles, osm::encode_towns(&towns))
 }
 
 /// The openstreetmap.fr extract of a département, found by looking through the region folders.
@@ -205,17 +224,27 @@ mod tests {
         fixture(&out).unwrap();
         let mut zip = zip::ZipArchive::new(File::open(&out).unwrap()).unwrap();
         let names: Vec<String> = (0..zip.len()).map(|k| zip.by_index(k).unwrap().name().unwrap().to_string()).collect();
-        assert_eq!(names, ["manifest.json", "heights/N45E006.bin", "roads.bin", "towns.bin"]);
+        assert_eq!(names, ["manifest.json", "heights/N45E006.bin", "shade/N45E006.bin", "roads/coarse.bin", "roads/N45E006.bin", "towns.bin"]);
         let mut manifest = String::new();
         zip.by_name("manifest.json").unwrap().read_to_string(&mut manifest).unwrap();
         let m: serde_json::Value = serde_json::from_str(&manifest).unwrap();
-        assert_eq!(m["format"], 1);
+        assert_eq!(m["format"], 2);
+        assert_eq!(m["road_tiles"][0], "N45E006");
         assert_eq!(m["tiles"][0], "N45E006");
         assert!(m["credits"][0].as_str().unwrap().contains("OpenStreetMap") && m["credits"][1].as_str().unwrap().contains("Copernicus"));
         let mut tile = vec![];
         zip.by_name("heights/N45E006.bin").unwrap().read_to_end(&mut tile).unwrap();
         let t = heights::decode(&tile).unwrap();
         assert_eq!((t.data[0], t.data[119], t.data[120]), (500, 1690, 495));
+        let mut bytes = vec![];
+        zip.by_name("roads/coarse.bin").unwrap().read_to_end(&mut bytes).unwrap();
+        assert_eq!(graph::Graph::decode(&bytes).unwrap().edges.len(), 1, "the secondary road only: no junction with the track there");
+        bytes.clear();
+        zip.by_name("roads/N45E006.bin").unwrap().read_to_end(&mut bytes).unwrap();
+        assert_eq!(graph::Graph::decode(&bytes).unwrap().edges.len(), 3);
+        bytes.clear();
+        zip.by_name("shade/N45E006.bin").unwrap().read_to_end(&mut bytes).unwrap();
+        assert_eq!((&bytes[..4], bytes.len()), (&b"RPS1"[..], 8 + 32 * 32));
         let mut towns = vec![];
         zip.by_name("towns.bin").unwrap().read_to_end(&mut towns).unwrap();
         assert_eq!(osm::decode_towns(&towns).unwrap()[0].name, "Testville");

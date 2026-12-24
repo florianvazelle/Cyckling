@@ -28,7 +28,7 @@ static func list() -> Array:
 
 ## Elevation missing from the GPX comes from the map packs, and their tiles along the route are read now.
 static func load_route(id: String) -> Route:
-	var dir := import_dir if id.begins_with("import-") else BUNDLED_DIR
+	var dir := import_dir if id.begins_with("import-") or id.begins_with("drawn-") else BUNDLED_DIR
 	return load_file(dir.path_join(id + ".gpx"))
 
 
@@ -59,6 +59,46 @@ static func import_gpx(text: String, file_name: String) -> Dictionary:
 	elif not route.has_elevation:
 		warning = " " + TranslationServer.translate("It has no elevation data, so it will be ridden flat.")
 	return {"ok": true, "message": TranslationServer.translate("Imported %s.%s") % [route.name, warning], "id": id}
+
+
+## Saves a route drawn in the route editor, over id when it is one, as a GPX with no elevation (it comes from the
+## map pack each time the route loads) and its points in the index. Returns {ok, message, id}.
+static func save_drawn(id: String, route_name: String, draft: RouteDraft) -> Dictionary:
+	var route := draft.to_route(route_name)
+	if route == null:
+		return {"ok": false, "message": TranslationServer.translate("A route needs at least two points."), "id": id}
+	if id == "":
+		id = "drawn-%d-%d" % [Time.get_unix_time_from_system(), randi() % 10000]
+	var body := PackedStringArray()
+	for p in draft.track():
+		body.append('<trkpt lat="%.7f" lon="%.7f"/>' % [p[0], p[1]])
+	var text := '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Roulibrr"><trk><name>%s</name><trkseg>\n%s\n</trkseg></trk></gpx>\n' % [
+		route_name.xml_escape(), "\n".join(body)]
+	DirAccess.make_dir_recursive_absolute(import_dir)
+	var file := FileAccess.open(import_dir.path_join(id + ".gpx"), FileAccess.WRITE)
+	if file == null or not file.store_string(text):
+		return {"ok": false, "message": TranslationServer.translate("Could not save the route: %s") % error_string(FileAccess.get_open_error()), "id": id}
+	file.close()
+	var entry := _summary(id, route, false)
+	entry.drawn = draft.layout()
+	var index := _index().filter(func(e): return e.id != id)
+	index.append(entry)
+	JsonFile.write(import_dir.path_join("index.json"), index)
+	return {"ok": true, "message": "", "id": id}
+
+
+## A drawn route as the editor opens it: {id, name, track: [[lat, lon]...], layout}, or {} when id is not one.
+static func drawn(id: String) -> Dictionary:
+	var found := _index().filter(func(e): return e.id == id and e.has("drawn"))
+	if found.is_empty():
+		return {}
+	var track := []
+	var parser := XMLParser.new()
+	if parser.open(import_dir.path_join(id + ".gpx")) == OK:
+		while parser.read() == OK:
+			if parser.get_node_type() == XMLParser.NODE_ELEMENT and parser.get_node_name() == "trkpt":
+				track.append([parser.get_named_attribute_value_safe("lat").to_float(), parser.get_named_attribute_value_safe("lon").to_float()])
+	return {"id": id, "name": found[0].name, "track": track, "layout": found[0].drawn}
 
 
 static func delete(id: String) -> void:

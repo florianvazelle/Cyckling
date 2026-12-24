@@ -1,7 +1,8 @@
 extends RefCounted
 ## Map packs: import checks, real heights, GPX elevation from a pack, and the real ground beside the road.
-## tests/fixtures/tiny.ridepack is written by `just ridepack fixture`: one 120x120 tile at N45E006 whose heights are
-## 500 + 10·column − 5·row, so 500 + 1200·(lon − 6) − 600·(46 − lat) anywhere inside it.
+## tests/fixtures/tiny.ridepack (format 2) is written by `just ridepack fixture`: one 120x120 tile at N45E006 whose
+## heights are 500 + 10·column − 5·row, so 500 + 1200·(lon − 6) − 600·(46 − lat) anywhere inside it; a secondary road
+## along 45.5°N from 6.2 to 6.8°E, a track from 45.3°N joining it at 6.5°E, and the village Testville there.
 
 const DIR := "user://test/packs"
 const SCRATCH := "user://test/pack-files"
@@ -74,7 +75,11 @@ func test_bad_packs_refused(t) -> void:
 	var cases := {
 		"not a zip": [text_file, "not a usable"],
 		"no manifest": [_zip("a.ridepack", {"heights/N45E006.bin": _tile(4, 4)}), "not a usable"],
-		"newer format": [_zip("b.ridepack", {"manifest.json": JSON.stringify({"format": 2, "name": "X", "tiles": []})}), "newer version"],
+		"newer format": [_zip("b.ridepack", {"manifest.json": JSON.stringify({"format": 3, "name": "X", "tiles": []})}), "newer version"],
+		"missing road tile": [_zip("g.ridepack", {"manifest.json": JSON.stringify({"format": 2, "name": "X", "tiles": [], "road_tiles": ["N45E006"]}),
+			"roads/coarse.bin": "RPG1".to_ascii_buffer()}), "not a usable"],
+		"bad road graph": [_zip("h.ridepack", {"manifest.json": JSON.stringify({"format": 2, "name": "X", "tiles": [], "road_tiles": ["N45E006"]}),
+			"roads/coarse.bin": "RPG1".to_ascii_buffer(), "roads/N45E006.bin": "XXXX".to_ascii_buffer()}), "not a usable"],
 		"climbing tile name": [_zip("c.ridepack", {"manifest.json": JSON.stringify({"format": 1, "name": "X", "tiles": ["../x"]}), "heights/../x.bin": _tile(4, 4)}), "not a usable"],
 		"short tile": [_zip("d.ridepack", {"manifest.json": good_manifest, "heights/N45E006.bin": _tile(4, 4, true)}), "not a usable"],
 		"missing tile": [_zip("e.ridepack", {"manifest.json": good_manifest}), "not a usable"],
@@ -85,7 +90,47 @@ func test_bad_packs_refused(t) -> void:
 	t.check(DirAccess.get_files_at(DIR).is_empty(), "nothing kept: %s" % [DirAccess.get_files_at(DIR)])
 	var extra := _zip("f.ridepack", {"manifest.json": good_manifest, "heights/N45E006.bin": _tile(4, 4), "../evil.txt": "x"})
 	t.check(RidePacks.import(extra, "extra.ridepack").ok, "an unexpected entry is ignored, not fatal")
+	t.check(RidePacks.list()[0].format == 1 and RidePacks.road_pack().is_empty(), "a format 1 pack is kept, but has no roads to draw on")
 	t.check(not FileAccess.file_exists("user://test/evil.txt") and not FileAccess.file_exists("user://evil.txt"), "and never written out")
+	_uninstall()
+
+
+func test_roads_towns_shade(t) -> void:
+	_install(t)
+	var pack := RidePacks.road_pack()
+	t.check(pack.format == 2 and pack.road_tiles == ["N45E006"], "the fixture is a road pack: %s" % [pack])
+	var towns := RidePacks.towns(pack)
+	t.check(towns.size() == 1 and towns[0].name == "Testville" and towns[0].place == 2 and towns[0].population == 1200
+		and absf(towns[0].lat - 45.5) < 1e-6, "towns: %s" % [towns])
+	var img := RidePacks.shade(pack, "N45E006")
+	t.check(img != null and img.get_width() == 32 and img.get_format() == Image.FORMAT_L8, "shading image")
+	t.check(RidePacks.shade(pack, "N44E006") == null, "no shading outside the pack")
+	t.check(RidePacks.entry(pack, "roads/coarse.bin").slice(0, 4).get_string_from_ascii() == "RPG1", "big-road graph readable")
+	_uninstall()
+
+
+func test_router(t) -> void:
+	if not ClassDB.class_exists("RoadRouter"):
+		t.check(OS.has_feature("web"), "the RoadRouter extension is loaded")
+		return
+	_install(t)
+	var pack := RidePacks.road_pack()
+	var router: RefCounted = ClassDB.instantiate("RoadRouter")
+	t.check(router.load_coarse(RidePacks.entry(pack, "roads/coarse.bin")), "big roads load")
+	t.check(router.load_tile("N45E006", RidePacks.entry(pack, "roads/N45E006.bin")), "tile loads")
+	t.check(not router.load_tile("N45E007", PackedByteArray([1, 2, 3])), "junk refused")
+	var big: Dictionary = router.route(45.51, 6.3, 45.49, 6.7, false, 100000.0)
+	var p: PackedFloat64Array = big.points
+	t.check(big.error == "" and p.size() >= 4 and absf(p[0] - 45.5) < 1e-6 and absf(p[p.size() - 1] - 6.7) < 1e-6,
+		"along the secondary road: %s" % [big])
+	var fine: Dictionary = router.route(45.3, 6.5, 45.5, 6.7, true, 100000.0)
+	t.check(fine.error == "" and fine.points.size() == 6, "up the track, then along the road: %s" % [fine])
+	t.check((router.route(45.3, 6.5, 45.5, 6.7, false, 100000.0) as Dictionary).points.size() == 4,
+		"zoomed out, the track is not a big road: snapped to the road")
+	t.check((router.route(45.5, 6.2, 45.5, 6.8, false, 1000.0) as Dictionary).error == "too_far", "over the cap")
+	var lines: Array = router.lines(45.0, 6.0, 46.0, 7.0, 0.0, true, 9)
+	t.check(lines.size() == 10 and (lines[1] as PackedVector2Array).size() == 4 and (lines[8] as PackedVector2Array).size() == 2,
+		"lines by class")
 	_uninstall()
 
 

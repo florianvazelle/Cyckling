@@ -21,6 +21,7 @@ func _initialize() -> void:
 	await _ride_modes()
 	await _home_pill()
 	await _workout_editor_keys()
+	await _route_editor_keys()
 	await _rider_button()  # last: it changes scene
 	print("%d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -214,6 +215,60 @@ func _click_keeps_no_focus_look() -> void:
 	view.gui_release_focus()
 	await process_frame  # the lift runs deferred on focus loss
 	view.free()
+
+
+## The route editor on the test pack: the wheel zooms around the pointer, Enter takes the map, Enter adds points,
+## arrows pan between them, Esc gives the arrows back.
+func _route_editor_keys() -> void:
+	if not ClassDB.class_exists("RoadRouter"):
+		check(false, "the RoadRouter extension is loaded")
+		return
+	var packs := DIR + "/packs"
+	DirAccess.make_dir_recursive_absolute(packs)
+	for f in DirAccess.get_files_at(packs):
+		DirAccess.remove_absolute(packs.path_join(f))
+	RidePacks.dir = packs  # never the rider's own packs or routes
+	RidePacks._changed()
+	RouteLibrary.import_dir = DIR + "/routes"
+	check(RidePacks.import(ProjectSettings.globalize_path("res://tests/fixtures/tiny.ridepack"), "tiny.ridepack").ok, "test pack in")
+	var editor = load("res://scenes/route_editor.tscn").instantiate()  # untyped: it names autoloads
+	editor.size = Vector2(1280, 720)
+	root.add_child(editor)
+	for i in 5:
+		await process_frame
+	var map: RouteDrawMap = editor._map
+	check(map.draft != null and map.draft.pack.name == "Test pack", "the map opens on the road pack")
+	var before := map.scale_px
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = map.size / 2.0 + Vector2(100, 0)
+	var under := map.to_lat_lon(wheel.position)
+	map._gui_input(wheel)  # headless windows are tiny: a pushed event would land outside them
+	var still := map.to_lat_lon(wheel.position)
+	check(map.scale_px > before and under.distance_to(still) < 1e-6, "the wheel zooms around the pointer: %.1f -> %.1f, %s -> %s"
+		% [before, map.scale_px, under, still])
+	map.fit([45.45, 6.25, 45.55, 6.75])
+	await create_timer(RouteDrawMap.SETTLE + 0.2).timeout  # the view settles: zoomed in, the tile loads
+	await process_frame
+	check(map.fine and editor._draft.router.loaded_tiles() == PackedStringArray(["N45E006"]), "zoomed in, every road")
+	map.grab_focus()
+	await _key("ui_accept")  # takes the map
+	map.centre = Vector2(45.5, 6.3)
+	await _key("ui_accept")
+	check(editor._draft.points.size() == 1, "Enter adds a point at the crosshair")
+	for i in 3:
+		await _key("ui_right")
+	check(map.centre.y > 6.5, "Right looks east: %s" % map.centre)
+	await _key("ui_accept")
+	check(editor._draft.legs.size() == 1 and editor._distance.value.text != "0.00 km", "a second point and its leg: %s, %s, centre %s" % [editor._distance.value.text, editor._message.text, map.centre])
+	await _key("ui_cancel")
+	check(not map._crosshair and map.has_focus(), "Esc gives the arrows back, the map keeps the focus")
+	await _key("ui_down")
+	check(not map.has_focus(), "then Down leaves the map")
+	editor.free()
+	RidePacks.dir = "user://test/no-packs"
+	RidePacks._changed()
 
 
 const DIR := "user://tests/ui_check"

@@ -43,6 +43,38 @@ pub fn encode(tile: &Tile) -> Vec<u8> {
     out
 }
 
+pub const SHADE: u16 = 256;
+
+/// Relief shading of a tile for the map, `RPS1` (FORMAT.md): size×size grey levels, lit from the north-west.
+pub fn shade(tile: &Tile, lat: i32, size: u16) -> Vec<u8> {
+    let (w, h, n) = (tile.width as usize, tile.height as usize, size as usize);
+    let at = |i: f64, j: f64| {
+        let (i, j) = ((i.max(0.0) as usize).min(h - 1), (j.max(0.0) as usize).min(w - 1));
+        tile.data[i * w + j] as f64
+    };
+    let (sy, sx) = (h as f64 / n as f64, w as f64 / n as f64);
+    let dy = 110_574.0 / h as f64 * sy;
+    let dx = 111_320.0 * ((lat as f64 + 0.5).to_radians().cos()) / w as f64 * sx;
+    let (az, alt) = (315f64.to_radians(), 45f64.to_radians());
+    let mut out = Vec::with_capacity(8 + n * n);
+    out.extend_from_slice(b"RPS1");
+    out.extend_from_slice(&size.to_le_bytes());
+    out.extend_from_slice(&size.to_le_bytes());
+    for r in 0..n {
+        for c in 0..n {
+            let (i, j) = ((r as f64 + 0.5) * sy, (c as f64 + 0.5) * sx);
+            let gx = (at(i, j + sx) - at(i, j - sx)) / (2.0 * dx); // rises eastward
+            let gy = (at(i - sy, j) - at(i + sy, j)) / (2.0 * dy); // rises northward
+            // Surface normal (east, north, up) against the sun's direction from azimuth 315°, altitude 45°.
+            let norm = (gx * gx + gy * gy + 1.0).sqrt();
+            let sun = (az.sin() * alt.cos(), az.cos() * alt.cos(), alt.sin());
+            let lit = (-gx * sun.0 - gy * sun.1 + sun.2) / norm;
+            out.push((lit.clamp(0.0, 1.0) * 255.0) as u8);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 pub fn decode(bytes: &[u8]) -> Option<Tile> {
     if bytes.len() < 8 || &bytes[..4] != b"RPH1" {

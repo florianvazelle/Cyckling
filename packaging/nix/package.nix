@@ -1,4 +1,4 @@
-# Roulibrr built from source: the NativeBle library, then the Godot "Linux" export
+# Roulibrr built from source: the NativeBle and RoadRouter libraries, then the Godot "Linux" export
 # (godot-overlay's mkGodot), then patched to run on NixOS.
 {
   lib,
@@ -33,6 +33,14 @@
     doCheck = false; # the tests need a Bluetooth adapter
   };
 
+  roulibrr-router = rustPlatform.buildRustPackage {
+    pname = "roulibrr-router";
+    inherit version;
+    src = ../../native;  # the crate includes native/ridepack/src/graph.rs
+    sourceRoot = "native/router";
+    cargoLock.lockFile = ../../native/router/Cargo.lock;
+  };
+
   exported = mkGodot {
     pname = "roulibrr";
     inherit version src;
@@ -41,11 +49,12 @@
     addons = [(runCommand "no-addons" {} "mkdir -p $out/nix-no-addons")];
     preBuildPhase = ''
       install -m644 ${roulibrr-ble}/lib/libroulibrr_ble.so bin/libroulibrr_ble.so
+      install -m644 ${roulibrr-router}/lib/libroulibrr_router.so bin/libroulibrr_router.so
       # mkGodot installs a separate roulibrr.pck.
       sed -i 's|^binary_format/embed_pck=true|binary_format/embed_pck=false|' export_presets.cfg
     '';
     preInstallPhase = ''
-      install -D -m 644 -t $out/share/roulibrr ./build/libroulibrr_ble.so
+      install -D -m 644 -t $out/share/roulibrr ./build/libroulibrr_ble.so ./build/libroulibrr_router.so
     '';
   };
 in

@@ -1,0 +1,14 @@
+[package]
+name = "roulibrr-router"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+godot = "0.5.6"
+
+[lib]
+name = "roulibrr_router"
+crate-type = ["cdylib"]
+
+[profile.release]
+strip = true

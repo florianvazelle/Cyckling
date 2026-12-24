@@ -1,24 +1,29 @@
-# `.ridepack` format, version 1
+# `.ridepack` format, version 2
 
 A map pack is a ZIP file (deflate) holding exactly these entries:
 
 ```
 manifest.json
 heights/<tile>.bin    one per 1°x1° tile within 500 m of the pack's roads, when it has land
-roads.bin
+shade/<tile>.bin      relief shading of each heights tile, for the route editor's map
+roads/coarse.bin      the big roads (classes 0–1) of the whole pack, as one road graph
+roads/<tile>.bin      every road inside one 1°x1° tile, as one road graph
 towns.bin
 ```
 
-The game never extracts a pack. It reads entries by name, and only these names: `manifest.json`, the `tiles` the manifest lists, `roads.bin` and `towns.bin`. All integers are little-endian.
+The game never extracts a pack. It reads entries by name, and only these names: `manifest.json`, the `tiles` and `road_tiles` the manifest lists under `heights/`, `shade/` and `roads/`, `roads/coarse.bin` and `towns.bin`. All integers are little-endian.
+
+Version 1 had a single `roads.bin` (every node of the pack delta-coded from the previous one) and no `shade/` or `roads/` entries. The game still reads version 1 packs for their heights.
 
 ## manifest.json
 
 ```json
 {
-  "format": 1,
+  "format": 2,
   "name": "Haute-Savoie",
   "bounds": [45.68, 5.80, 46.42, 7.05],
   "tiles": ["N45E005", "N45E006", "N46E006"],
+  "road_tiles": ["N45E005", "N45E006", "N46E006"],
   "credits": ["© OpenStreetMap contributors (ODbL)", "Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA"],
   "built": "2026-12-23"
 }
@@ -26,7 +31,8 @@ The game never extracts a pack. It reads entries by name, and only these names: 
 
 - `format`: an integer. A game reads packs whose format is at most the one it knows.
 - `bounds`: `[south, west, north, east]` in degrees, around the pack's roads.
-- `tiles`: names of the heights entries, `[NS]dd[EW]ddd`, from the tile's south-west corner (`N45E006` covers 45–46°N, 6–7°E; `S01W072` covers 1–0°S, 72–71°W).
+- `road_tiles`: names of the `roads/` tile entries, one per tile with roads.
+- `tiles`: names of the heights and shading entries, `[NS]dd[EW]ddd`, from the tile's south-west corner (`N45E006` covers 45–46°N, 6–7°E; `S01W072` covers 1–0°S, 72–71°W).
 
 ## heights/&lt;tile&gt;.bin
 
@@ -43,29 +49,47 @@ The game never extracts a pack. It reads entries by name, and only these names: 
 - **Deltas:** the value at (i, j) is the value at (i, j-1) plus the delta. The value at (i, 0) is the value at (i-1, 0) plus the delta. The value at (0, 0) is its own delta.
 - **Checks:** an entry is valid only if its size is exactly `8 + 2·width·height`.
 
-## roads.bin
+## shade/&lt;tile&gt;.bin
 
 | Bytes | Field |
 |---|---|
-| 4 | magic `RPR1` |
+| 4 | magic `RPS1` |
+| 2 | `u16` width |
+| 2 | `u16` height |
+| width·height | `u8` grey levels, row by row, north to south |
+
+- 256×256 per tile, lit from the north-west (azimuth 315°, altitude 45°): 255 faces the sun, flat ground is about 180.
+
+## roads/coarse.bin and roads/&lt;tile&gt;.bin: road graphs
+
+| Bytes | Field |
+|---|---|
+| 4 | magic `RPG1` |
 | 4 | `u32` node count N |
-| 8·N | nodes: `i32` latitude delta, `i32` longitude delta, in microdegrees, each from the previous node (the first from 0) |
-| 4 | `u32` way count W |
-| W × … | ways |
+| 8·N | nodes: `i32` latitude delta, `i32` longitude delta, in microdegrees, each from the previous node of this file (the first from 0) |
+| 4 | `u32` edge count E |
+| E × … | edges |
 
-Each way:
+Each edge:
 
 | Bytes | Field |
 |---|---|
+| 4 | `u32` from node |
+| 4 | `u32` to node |
 | 1 | `u8` class |
 | 1 | `u8` flags |
-| 4 | `u32` node count n (at least 2) |
-| 4·n | `u32` node indices into the node table |
+| 4 | `f32` length in metres along the shape |
+| 4 | `u32` shape point count n |
+| 8·n | shape points strictly between the two nodes: `i32` latitude and longitude deltas, each from the previous point (the first from the from node) |
 
+- **Nodes** are junctions only: the ends of a road and every point two roads share. A road is split into edges there.
+- **Tiles:** a road crossing a whole-degree line is cut there. The cut point, rounded to the microdegree, is written to both tiles, so the router joins tiles by matching node positions. A tile's entry holds every road piece inside it.
+- **Big roads:** `roads/coarse.bin` holds classes 0–1, uncut, at the same points as the tiles.
 - **Class:** 0 primary (and trunk), 1 secondary, 2 tertiary, 3 unclassified, 4 residential, 5 living street, 6 service, 7 cycleway, 8 track, 9 path (path, bridleway).
-- **Flags:** bit 0 one-way along the node order, bit 1 bridge, bit 2 tunnel, bit 3 paved.
+- **Flags:** bit 0 one-way from `from` to `to`, bit 1 bridge, bit 2 tunnel, bit 3 paved.
 - **Left out:** motorway, motorway_link, footway, steps, construction, proposed, `access=private|no`, and `bicycle=no`.
 - **Shape:** simplified with Douglas–Peucker at 5 m. A node shared by two ways, or that ends a way, is always kept.
+- **Checks:** a graph is valid only if every node index is below N and the entry ends exactly after the last edge.
 
 ## towns.bin
 

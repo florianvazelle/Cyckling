@@ -1,4 +1,4 @@
-//! Roads and towns from an OpenStreetMap PBF extract, written as roads.bin and towns.bin (see FORMAT.md).
+//! Roads and towns from an OpenStreetMap PBF extract, written as road graphs (graph.rs) and towns.bin (see FORMAT.md).
 
 use osmpbf::{Element, ElementReader};
 use std::collections::HashMap;
@@ -212,27 +212,6 @@ pub fn read(path: &Path, tracks: bool) -> Result<(Roads, Vec<Town>), String> {
     Ok((build_roads(&ways, &coord), towns))
 }
 
-pub fn encode_roads(roads: &Roads) -> Vec<u8> {
-    let mut out = b"RPR1".to_vec();
-    out.extend_from_slice(&(roads.nodes.len() as u32).to_le_bytes());
-    let mut prev = (0i32, 0i32);
-    for &(lat, lon) in &roads.nodes {
-        out.extend_from_slice(&(lat - prev.0).to_le_bytes());
-        out.extend_from_slice(&(lon - prev.1).to_le_bytes());
-        prev = (lat, lon);
-    }
-    out.extend_from_slice(&(roads.ways.len() as u32).to_le_bytes());
-    for (class, flags, ids) in &roads.ways {
-        out.push(*class);
-        out.push(*flags);
-        out.extend_from_slice(&(ids.len() as u32).to_le_bytes());
-        for id in ids {
-            out.extend_from_slice(&id.to_le_bytes());
-        }
-    }
-    out
-}
-
 pub fn encode_towns(towns: &[Town]) -> Vec<u8> {
     let mut out = b"RPT1".to_vec();
     out.extend_from_slice(&(towns.len() as u32).to_le_bytes());
@@ -315,8 +294,6 @@ mod tests {
         assert_eq!(first.len(), 3, "ends and the junction only: {first:?}");
         assert_eq!(roads.nodes[first[1] as usize], coords[&4]);
         assert_eq!(roads.ways[1].2[1], first[1], "both roads share the junction node");
-        let bin = encode_roads(&roads);
-        assert_eq!(&bin[..4], b"RPR1");
     }
 
     #[test]

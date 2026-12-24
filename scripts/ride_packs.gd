@@ -2,8 +2,9 @@ class_name RidePacks
 ## Map packs (.ridepack, native/ridepack/FORMAT.md): checked import, list, delete, credits, and real heights by
 ## latitude and longitude. A pack is never extracted: entries are read by names built from checked tile names.
 
-const FORMAT := 1
+const FORMAT := 2  # format 1 packs (no road graphs) still give heights
 const MAGIC := "RPH1"
+const GRAPH_MAGIC := "RPG1"
 
 static var dir := "user://packs"
 static var _packs = null  # cached list(), null when stale
@@ -11,7 +12,7 @@ static var _tiles := {}  # Vector2i(lat, lon) of the corner -> {w, h, data: Pack
 static var _tile_re: RegEx
 
 
-## Installed packs: [{id, path, name, size, credits, tiles}], read from their manifests.
+## Installed packs: [{id, path, name, size, credits, tiles, format, road_tiles, bounds}], read from their manifests.
 static func list() -> Array:
 	if _packs == null:
 		_packs = []
@@ -22,7 +23,8 @@ static func list() -> Array:
 				if checked.ok:
 					var m: Dictionary = checked.manifest
 					_packs.append({"id": file.get_basename(), "path": path, "name": str(m.name),
-						"size": FileAccess.get_size(path), "credits": m.get("credits", []), "tiles": m.tiles})
+						"size": FileAccess.get_size(path), "credits": m.get("credits", []), "tiles": m.tiles,
+						"format": int(m.format), "road_tiles": m.get("road_tiles", []), "bounds": m.get("bounds", [])})
 	return _packs
 
 
@@ -103,12 +105,74 @@ static func check(path: String) -> Dictionary:
 		return checked
 	var zip := ZIPReader.new()
 	zip.open(path)
+	var bad := {"ok": false, "message": "%s is not a usable map pack."}
 	for name in checked.manifest.tiles:
 		if not _header_ok(zip.read_file("heights/%s.bin" % name)):
 			zip.close()
-			return {"ok": false, "message": "%s is not a usable map pack."}
+			return bad
+	if int(checked.manifest.format) >= 2:
+		var graphs := ["roads/coarse.bin"]
+		for name in checked.manifest.road_tiles:
+			graphs.append("roads/%s.bin" % name)
+		for graph in graphs:
+			if zip.read_file(graph).slice(0, 4).get_string_from_ascii() != GRAPH_MAGIC:
+				zip.close()
+				return bad
 	zip.close()
 	return checked
+
+
+## The pack the route editor draws on: the first installed pack with road graphs (format 2), or {} when none.
+## shortcut: one pack at a time; offer a choice if riders ever install several format 2 packs.
+static func road_pack() -> Dictionary:
+	for p in list():
+		if p.format >= 2:
+			return p
+	return {}
+
+
+## An entry of an installed pack, read by a name built here from checked tile names; empty when missing.
+static func entry(pack: Dictionary, path: String) -> PackedByteArray:
+	var zip := ZIPReader.new()
+	if zip.open(pack.path) != OK:
+		return PackedByteArray()
+	var bytes := zip.read_file(path) if path in zip.get_files() else PackedByteArray()
+	zip.close()
+	return bytes
+
+
+## The pack's towns.bin: [{name, lat, lon, population, place}], place 0 city, 1 town, 2 village.
+static func towns(pack: Dictionary) -> Array:
+	var b := entry(pack, "towns.bin")
+	var out := []
+	if b.size() < 8 or b.slice(0, 4).get_string_from_ascii() != "RPT1":
+		return out
+	var count := b.decode_u32(4)
+	var k := 8
+	for _i in count:
+		if k + 15 > b.size():
+			return []
+		var length := b.decode_u16(k + 13)
+		if k + 15 + length > b.size():
+			return []
+		out.append({"lat": b.decode_s32(k) * 1e-6, "lon": b.decode_s32(k + 4) * 1e-6, "population": b.decode_u32(k + 8),
+			"place": b[k + 12], "name": b.slice(k + 15, k + 15 + length).get_string_from_utf8()})
+		k += 15 + length
+	return out
+
+
+## The relief shading of a heights tile (shade/<tile>.bin, RPS1) as a grey image; null when the pack has none.
+static func shade(pack: Dictionary, tile: String) -> Image:
+	if not tile in pack.tiles:
+		return null
+	var b := entry(pack, "shade/%s.bin" % tile)
+	if b.size() < 8 or b.slice(0, 4).get_string_from_ascii() != "RPS1":
+		return null
+	var w := b.decode_u16(4)
+	var h := b.decode_u16(6)
+	if w == 0 or h == 0 or b.size() != 8 + w * h:
+		return null
+	return Image.create_from_data(w, h, false, Image.FORMAT_L8, b.slice(8))
 
 
 ## Opens the pack and reads its manifest: format, name and tile names checked, tile entries present.
@@ -129,6 +193,12 @@ static func _manifest(path: String) -> Dictionary:
 	for name in m.tiles:
 		if not (name is String and _tile_re.search(name) and "heights/%s.bin" % name in files):
 			return bad
+	if int(m.format) >= 2:
+		if not (m.get("road_tiles") is Array and "roads/coarse.bin" in files):
+			return bad
+		for name in m.road_tiles:
+			if not (name is String and _tile_re.search(name) and "roads/%s.bin" % name in files):
+				return bad
 	return {"ok": true, "message": "", "manifest": m}
 
 
