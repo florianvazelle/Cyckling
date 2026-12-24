@@ -7,7 +7,6 @@ extends Control
 static var open_id := ""
 
 var _list: VBoxContainer
-var _message: Label
 var _draw: Button  # New route: enabled once a pack with roads is installed
 var _selected := ""  # the route the footer's Ride starts
 
@@ -31,7 +30,6 @@ func _ready() -> void:
 	_list = UI.scroll(box, 6)
 	_selected = open_id
 	open_id = ""
-	_message = UI.error_label(box)
 	UI.footer(box, UI.go.bind(get_tree(), "main_menu"), "Ride", func(): _ride(_selected))
 	_refresh()
 
@@ -98,12 +96,12 @@ func _edit(id: String) -> void:
 
 
 func _on_pack(file_name: String, path: String) -> void:
-	UI.show_result(_message, RidePacks.import(path, file_name))
+	Notify.result(RidePacks.import(path, file_name))
 	_refresh()
 
 
 func _on_file(file_name: String, text: String) -> void:
-	UI.show_result(_message, RouteLibrary.import_gpx(text, file_name))
+	Notify.result(RouteLibrary.import_gpx(text, file_name))
 	_refresh()
 
 
@@ -113,6 +111,6 @@ func _ride(id: String) -> void:
 	RouteLibrary.selected = RouteLibrary.load_route(id)
 	RouteLibrary.selected_id = id
 	if RouteLibrary.selected == null:
-		UI.show_result(_message, {"ok": false, "message": "This route can't be read."})
+		Notify.say("This route can't be read.", "error")
 		return
 	UI.go(get_tree(), "free_ride")

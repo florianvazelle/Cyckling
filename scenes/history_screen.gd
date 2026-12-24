@@ -2,14 +2,12 @@ extends Control
 ## Saved rides, newest first. Each opens its report, where it can be exported or deleted.
 
 var _list: VBoxContainer
-var _error: Label
 var _unreadable := {}  # ids found unreadable when opened; the index doesn't know yet
 
 
 func _ready() -> void:
 	var box := UI.screen(self, "History")
 	_list = UI.scroll(box, 6)
-	_error = UI.error_label(box)
 	UI.footer(box, UI.go.bind(get_tree(), "main_menu"))
 	_refresh()
 
@@ -38,7 +36,7 @@ func _open(entry: Dictionary) -> void:
 	var ride = RideHistory.load_ride(entry.id)
 	if ride == null:
 		_unreadable[entry.id] = true
-		_error.text = "That ride can't be read; it can only be deleted."
+		Notify.say("That ride can't be read; it can only be deleted.", "error")
 		_refresh()
 		return
 	RideReport.open(get_tree(), ride, "history")
@@ -46,5 +44,6 @@ func _open(entry: Dictionary) -> void:
 
 func _delete(id: String) -> void:
 	var err := RideHistory.delete(id)
-	_error.text = "" if err == OK else tr("Could not delete the ride: %s") % error_string(err)
+	if err != OK:
+		Notify.say(tr("Could not delete the ride: %s") % error_string(err), "error")
 	_refresh()

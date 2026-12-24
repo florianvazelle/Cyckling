@@ -79,7 +79,6 @@ var _sprint_result_card: Control
 var _sprint_result_text: Label
 var _workout_graph: WorkoutGraph
 var _power_strip: PowerStrip
-var _message: Label
 var _fps: Label
 var _help: Button
 var _keys_card: Control
@@ -216,9 +215,9 @@ func _ready() -> void:
 	message_box.size_flags_horizontal = SIZE_EXPAND_FILL
 	message_box.mouse_filter = MOUSE_FILTER_IGNORE
 	bottom_row.add_child(message_box)
-	_message_box = message_box
-	_message = UI.label(message_box, "", "WarnLabel")
-	_message.visible = false
+	_message_box = message_box  # empty: Notify shows ride notes and trainer messages inside it
+	message_box.add_to_group("notify_anchor")
+	message_box.set_meta("notify_side", "line")
 	_build_trainer(bottom_row)
 	var strip := UI.card(page, true)
 	_strip = strip.get_parent()
@@ -238,7 +237,6 @@ func _ready() -> void:
 	_build_overlays()
 	_build_debug()
 	Recorder.state_changed.connect(_update_buttons)
-	Trainer.message.connect(_say)
 	Trainer.control_pressed.connect(_on_control)
 	Trainer.devices_changed.connect(_update_buttons)
 	get_viewport().size_changed.connect(_fit)
@@ -799,22 +797,9 @@ func pop(label: Control, grow := 1.35) -> void:
 	t.tween_property(label, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## Shows a short note (like the camera view's name) in the message label for a few seconds.
+## Shows a short note (like the camera view's name) in the message line for a few seconds.
 func flash(text: String, seconds := 2.0) -> void:
-	_say(text)
-	get_tree().create_timer(seconds).timeout.connect(_clear_message.bind(text))
-
-
-## Shows text in the message line, or fades the line out for "" (the old text stays while it fades).
-func _say(text: String) -> void:
-	if text != "":
-		_message.text = text
-	UI.fade_visible(_message, text != "")
-
-
-func _clear_message(text: String) -> void:
-	if _message.text == text:
-		_say("")
+	Notify.say(text, "info", seconds)
 
 
 func _on_start() -> void:
@@ -835,7 +820,7 @@ func _start_workout(note := {}) -> void:
 	add_child(_player)
 	_player.setup(_workout.name, note.get("segments", _workout.segments), Profile.data.ftp_w, Trainer, Recorder)
 	_player.ends_on_failure = _workout.get("template") == "ramp-test"
-	_player.test_ended.connect(func(): _say(tr("Ramp test over. Cool down, then press Finish.")))
+	_player.test_ended.connect(func(): Notify.say(tr("Ramp test over. Cool down, then press Finish.")))
 	if note:  # the player ticks once per stored sample, so the samples since the note are workout seconds
 		_player.resume_at(int(note.elapsed) + samples - int(note.at), note.offset)
 		_workout_graph.segments = _player.segments

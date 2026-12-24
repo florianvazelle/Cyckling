@@ -10,7 +10,6 @@ static var pending := {}
 
 var _ride: Dictionary
 var _mode: String
-var _message: Label
 
 
 static func open(tree: SceneTree, ride: Dictionary, mode: String, note := "") -> void:
@@ -74,7 +73,6 @@ func _ready() -> void:
 	_zones(UI.card(columns))
 	for card in columns.get_children():
 		card.size_flags_horizontal = SIZE_EXPAND_FILL
-	_message = UI.error_label(page)
 	var actions := HFlowContainer.new()  # the rarer actions wrap above the footer on narrow windows
 	actions.alignment = FlowContainer.ALIGNMENT_END
 	actions.add_theme_constant_override("h_separation", 8)
@@ -110,7 +108,7 @@ func _ftp_card(card: VBoxContainer, estimate: int) -> void:
 	use.pressed.connect(func():
 		var err := Profile.set_value("ftp_w", estimate)
 		if err:
-			_message.text = err
+			Notify.say(err, "error")
 			return
 		use.queue_free()
 		UI.status(card, tr("FTP set to %d W") % estimate, "ok"))
@@ -160,13 +158,13 @@ func _zones(card: VBoxContainer) -> void:
 
 
 func _show(text: String) -> void:
-	_message.text = text
+	Notify.say(text, "error")
 
 
 func _save() -> void:
 	var err := RideHistory.save(_ride)
 	if err != OK:
-		_message.text = tr("Could not save the ride: %s") % error_string(err)
+		Notify.say(tr("Could not save the ride: %s") % error_string(err), "error")
 		return
 	Recorder.discard_current()
 	UI.go(get_tree(), "history_screen")
@@ -181,6 +179,6 @@ func _discard() -> void:
 func _delete() -> void:
 	var err := RideHistory.delete(_ride.id)
 	if err != OK:
-		_message.text = tr("Could not delete the ride: %s") % error_string(err)
+		Notify.say(tr("Could not delete the ride: %s") % error_string(err), "error")
 		return
 	UI.go(get_tree(), "history_screen")

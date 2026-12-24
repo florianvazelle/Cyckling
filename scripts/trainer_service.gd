@@ -5,7 +5,7 @@ extends Node
 
 signal devices_changed
 signal found_changed
-signal message(text: String)
+signal message(text: String, kind: String)  # a Notify kind: ok, warn or error
 ## A ride controller button: shift_up, shift_down, plus or minus.
 signal control_pressed(action: String)
 
@@ -387,14 +387,14 @@ func _on_connected(id: String, services: PackedStringArray) -> void:
 	if kind == "any":
 		kind = kind_for(services)
 		if kind == "unknown":
-			message.emit(tr("%s is not a trainer, heart rate strap or controller.") % tr(device_name))
+			message.emit(tr("%s is not a trainer, heart rate strap or controller.") % tr(device_name), "error")
 			backend.disconnect_device(id)
 			return
 		var old = heart_rate if kind == "hr" else controller if kind == "controller" else trainer
 		if old != null and not (old is BleDevice and old.id == id):
 			disconnect_kind(kind)  # the picked device replaces the slot's old one
 	elif not WANTED[kind].any(func(s): return s in services):
-		message.emit(tr("%s is not a %s.") % [tr(device_name), tr(KIND_NAMES[kind])])
+		message.emit(tr("%s is not a %s.") % [tr(device_name), tr(KIND_NAMES[kind])], "error")
 		backend.disconnect_device(id)
 		return
 	var device: BleDevice
@@ -404,8 +404,8 @@ func _on_connected(id: String, services: PackedStringArray) -> void:
 		device = zwift
 	else:
 		device = BleDevice.new(backend, id, device_name, services)
-	device.failed.connect(func(text): message.emit(text))
-	device.message.connect(func(text): message.emit(text))
+	device.failed.connect(func(text): message.emit(text, "error"))
+	device.message.connect(func(text): message.emit(text, "ok"))  # only good news: ERG is back
 	device.calibration_changed.connect(func(_text): if not device.calibrating: _apply_mode(true))  # resume the mode
 	match kind:  # drops the old device first: on a reconnection it has the same id
 		"hr":
@@ -423,7 +423,7 @@ func _on_connected(id: String, services: PackedStringArray) -> void:
 	JsonFile.write(devices_path, remembered)
 	_apply_mode(true)
 	if again and not again.get("startup", false):
-		message.emit(tr("%s reconnected.") % tr(device_name))
+		message.emit(tr("%s reconnected.") % tr(device_name), "ok")
 	devices_changed.emit()
 
 
@@ -432,7 +432,7 @@ func _on_failed(id: String, text: String) -> void:
 		found[id].connecting = false
 		found_changed.emit()
 	if not _reconnect.has(id):  # retries fail quietly
-		message.emit(text)
+		message.emit(text, "error")
 
 
 func _on_disconnected(id: String) -> void:
@@ -442,7 +442,7 @@ func _on_disconnected(id: String) -> void:
 	device.on_disconnected()
 	var kind := "hr" if device == heart_rate else "controller" if device == controller else "trainer"
 	_reconnect[id] = {"kind": kind, "name": device.display_name, "attempt": 0, "next_at": clock.call() + RECONNECT_DELAYS[0]}
-	message.emit(tr("%s disconnected.") % tr(device.display_name))
+	message.emit(tr("%s disconnected.") % tr(device.display_name), "warn")
 	devices_changed.emit()
 
 

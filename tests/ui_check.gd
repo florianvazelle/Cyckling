@@ -22,6 +22,7 @@ func _initialize() -> void:
 	await _home_pill()
 	await _workout_editor_keys()
 	await _route_editor_keys()
+	await _screens_fit()
 	await _rider_button()  # last: it changes scene
 	print("%d failure(s)" % failures)
 	quit(1 if failures else 0)
@@ -261,7 +262,7 @@ func _route_editor_keys() -> void:
 		await _key("ui_right")
 	check(map.centre.y > 6.5, "Right looks east: %s" % map.centre)
 	await _key("ui_accept")
-	check(editor._draft.legs.size() == 1 and editor._distance.value.text != "0.00 km", "a second point and its leg: %s, %s, centre %s" % [editor._distance.value.text, editor._message.text, map.centre])
+	check(editor._draft.legs.size() == 1 and editor._distance.value.text != "0.00 km", "a second point and its leg: %s, %s, centre %s" % [editor._distance.value.text, root.get_node("Notify").text, map.centre])
 	await _key("ui_cancel")
 	check(not map._crosshair and map.has_focus(), "Esc gives the arrows back, the map keeps the focus")
 	await _key("ui_down")
@@ -272,6 +273,24 @@ func _route_editor_keys() -> void:
 
 
 const DIR := "user://tests/ui_check"
+
+
+## The screens whose message labels moved to Notify still fit the smallest window, with no result label left.
+func _screens_fit() -> void:
+	var size := Vector2i(593, 356)
+	for scene in ["devices_screen", "routes_screen", "workouts_screen", "history_screen"]:
+		var viewport := SubViewport.new()
+		viewport.size = size
+		root.add_child(viewport)
+		var screen: Control = load("res://scenes/%s.tscn" % scene).instantiate()
+		viewport.add_child(screen)
+		for i in 10:
+			await process_frame
+		for problem in LayoutCheck.problems(screen, Rect2(Vector2.ZERO, size)):
+			check(false, "%s at 593x356: %s" % [scene, problem])
+		check(screen.find_children("*", "Label", true, false).filter(func(l): return l.theme_type_variation == "ErrorLabel").is_empty(),
+			"%s keeps no red result label" % scene)
+		viewport.free()
 
 
 func _write_unfinished(recorder: RideRecorder) -> void:

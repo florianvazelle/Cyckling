@@ -22,7 +22,7 @@ func _initialize() -> void:
 	if trainer_service.backend == null or not trainer_service.backend.is_available():
 		_finish("Bluetooth is not available: %s" % (trainer_service.backend.unavailable_reason() if trainer_service.backend else "no library, run `just ble`"), 1)
 		return
-	trainer_service.message.connect(func(text): print("[app] " + text))
+	trainer_service.message.connect(func(text, _kind): print("[app] " + text))
 	trainer_service.connect_remembered()
 	print("Connecting the remembered trainer %s… pedal gently to wake it up." % trainer_service.remembered.get("trainer", {}))
 	var t := 0.0

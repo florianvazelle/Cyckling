@@ -250,7 +250,9 @@ func test_disconnect_during_ride(t) -> void:
 	rec.start(200)
 	service.backend.notified.emit("1", "2ad2", _bytes([0x44, 0x00, 0xA8, 0x0C, 0xB4, 0x00, 0xFA, 0x00]))
 	var messages := []
-	service.message.connect(func(text): messages.append(text))
+	service.message.connect(func(text, _kind): messages.append(text))
+	var kinds := []
+	service.message.connect(func(_text, kind): kinds.append(kind))
 	service._process(0.0)
 	rec.tick()
 	service.backend.disconnected.emit("1")
@@ -259,6 +261,7 @@ func test_disconnect_during_ride(t) -> void:
 	t.check(rec.state == RideRecorder.State.RECORDING, "still recording")
 	t.check(rec.ride.samples.power == [250, null], "power absent after disconnect, got %s" % [rec.ride.samples.power])
 	t.check(messages == ["KICKR disconnected."], "user told, got %s" % [messages])
+	t.check(kinds.back() == "warn", "KICKR disconnected. is warn, got %s" % [kinds])
 	rec.free()
 	service.free()
 
@@ -268,7 +271,7 @@ func test_control_refused(t) -> void:
 	var now := _clocked(service)
 	var backend: FakeBackend = service.backend
 	var messages := []
-	service.message.connect(func(text): messages.append(text))
+	service.message.connect(func(text, _kind): messages.append(text))
 	backend.device_found.emit("1", "KICKR")
 	backend.connected.emit("1", PackedStringArray(["1826"]))
 	t.check(backend.subscriptions.has("2ada"), "machine status subscribed")
@@ -445,7 +448,7 @@ func test_native_backend_events(t) -> void:
 	backend.handle_event(["found", "11:22", "Assioma", PackedByteArray()])
 	t.check(service.found.get("11:22", {}).get("name") == "Assioma", "found device listed, not auto-connected")
 	var messages := []
-	service.message.connect(func(text): messages.append(text))
+	service.message.connect(func(text, _kind): messages.append(text))
 	backend.handle_event(["unavailable", "", "No Bluetooth adapter found.", PackedByteArray()])
 	t.check(backend.unavailable_reason() == "No Bluetooth adapter found." and changed[0] == 1, "unavailable reason kept, screen refreshed")
 	backend.handle_event(["failed", "11:22", "timeout", PackedByteArray()])
@@ -726,7 +729,7 @@ func test_remembered_connect_at_start(t) -> void:
 	service.attach_backend(backend)
 	service.remembered = {"trainer": {"id": "1", "name": "KICKR"}, "controller": {"id": "3", "name": "Zwift Click"}}
 	var messages := []
-	service.message.connect(func(text): messages.append(text))
+	service.message.connect(func(text, _kind): messages.append(text))
 	service.connect_remembered()
 	service._process(0.0)
 	t.check(backend.connects == ["1", "3"], "both remembered devices tried at once, with no scan result, got %s" % [backend.connects])
@@ -762,7 +765,7 @@ func test_calm_reconnection(t) -> void:
 	_granted(service)
 	var backend: FakeBackend = service.backend
 	var messages := []
-	service.message.connect(func(text): messages.append(text))
+	service.message.connect(func(text, _kind): messages.append(text))
 	backend.connects.clear()  # the first pairing
 	backend.disconnected.emit("1")
 	var attempts := []
@@ -796,7 +799,9 @@ func test_trainer_reconnects_during_workout(t) -> void:
 	var player := WorkoutPlayer.new()
 	player.setup("Test", [{"duration": 600, "from": 100.0, "to": 100.0}], 200, service, rec)
 	var messages := []
-	service.message.connect(func(text): messages.append(text))
+	service.message.connect(func(text, _kind): messages.append(text))
+	var kinds := []
+	service.message.connect(func(_text, kind): kinds.append(kind))
 	var ride := func(seconds: int) -> void:
 		for i in seconds:
 			now[0] += 1.0
@@ -817,6 +822,7 @@ func test_trainer_reconnects_during_workout(t) -> void:
 	t.check(backend.writes.back()[0] == BleProtocol.target_power(200)[0] and service.erg_watts == 200,
 		"ERG target resent (ramping up from standstill), got %s" % [backend.writes.back()])
 	t.check(messages.back() == "KICKR reconnected.", "user told, got %s" % [messages])
+	t.check(kinds.back() == "ok", "KICKR reconnected. is ok, got %s" % [kinds])
 	ride.call(5)
 	t.check(rec.state == RideRecorder.State.RECORDING and player.elapsed == 68, "resumed where it was, at %d s" % player.elapsed)
 	player.free()
@@ -891,7 +897,7 @@ func test_power_meter_replaces_trainer(t) -> void:
 func test_unknown_device_refused(t) -> void:
 	var service := _searching(t)
 	var texts := []
-	service.message.connect(func(text): texts.append(text))
+	service.message.connect(func(text, _kind): texts.append(text))
 	service.backend.device_found.emit("7", "Speaker", -50)
 	service.connect_found("7")
 	service.backend.failed.emit("7", "Bluetooth: timeout")

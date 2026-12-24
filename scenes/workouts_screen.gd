@@ -27,7 +27,6 @@ var _params := {}
 var _stats: Array = []
 var _graph: WorkoutGraph
 var _blocks: VBoxContainer
-var _message: Label
 var _start: Button
 var _page_scroll: ScrollContainer  # small windows: one scroll for the list and the details under it
 
@@ -46,8 +45,6 @@ func _ready() -> void:
 	subtitle.visible = not compact
 	UI.button(top, "New workout", _edit.bind({"name": tr("My workout"), "segments": []}))
 	UI.button(top, "Import workout", func(): FilePicker.open_bytes(self, WorkoutImport.EXTENSIONS, _preview))
-	_message = UI.error_label(box)
-	_message.visible = false
 	var split := BoxContainer.new()  # list beside details; small windows stack them (an HBoxContainer can't turn)
 	split.vertical = compact
 	split.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -395,9 +392,8 @@ static func _minutes(seconds: int) -> String:
 ## Preview card over the screen (a card, not a system dialog): nothing is stored until Save.
 func _preview(file_name: String, bytes: PackedByteArray) -> void:
 	var r := WorkoutImport.parse(file_name, bytes, Profile.data.ftp_w)
-	_message.text = r.message
-	_message.visible = not r.ok
 	if not r.ok:
+		Notify.result(r)
 		return
 	var compact := UI.is_compact(get_viewport().get_visible_rect().size)
 	var m := UI.modal(self, "Import workout")

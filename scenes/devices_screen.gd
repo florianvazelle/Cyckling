@@ -13,7 +13,6 @@ const SLOTS := [["trainer", "Trainer / power"], ["hr", "Heart rate"], ["controll
 const PICK_TITLE := {"trainer": "Pick a trainer", "hr": "Pick a heart rate strap", "controller": "Pick a controller"}
 
 var _rows: VBoxContainer
-var _message: Label
 var _details_open := false
 var _tab := "devices"  # the band tab shown: "devices" or "riding"
 var _picker: UI.Modal  # the open device picker, or null
@@ -32,7 +31,6 @@ func _ready() -> void:
 		_tab = t
 		_refresh())
 	_rows = UI.scroll(box, 12)
-	_message = UI.error_label(box)
 	var leave := UI.go.bind(get_tree(), "main_menu")
 	var back := leave
 	if FirstRunTour.step == "devices":  # the tour's second step: Next goes on, Back (Esc) returns to who's riding
@@ -48,7 +46,6 @@ func _ready() -> void:
 	Trainer.devices_changed.connect(_refresh)
 	Trainer.devices_changed.connect(_auto_search)  # the desktop adapter check may finish after the screen opens
 	Trainer.found_changed.connect(_refresh)
-	Trainer.message.connect(func(text): _message.text = text)
 	Trainer.searched = false
 	_auto_search()
 	_refresh()

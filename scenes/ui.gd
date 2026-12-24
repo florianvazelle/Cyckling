@@ -462,6 +462,7 @@ class TitleBand extends PanelContainer:
 ## on the right when main_text is given. Esc anywhere on the screen does back too. Returns the row.
 static func footer(page: Control, back: Callable, main_text := "", main := Callable()) -> HBoxContainer:
 	var bar := row(page, 12)
+	bar.add_to_group("notify_anchor")  # notifications sit just above the footer
 	keycap(bar, "Esc")
 	var back_button := button(bar, "Back", back)
 	back_button.name = "Back"
@@ -1029,12 +1030,6 @@ static func error_label(parent: Control) -> Label:
 	var node := label(parent, "", "ErrorLabel")
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return node
-
-
-## Shows an {ok, message} result in an error_label: green when it worked, red when it failed.
-static func show_result(node: Label, result: Dictionary) -> void:
-	node.text = result.message
-	node.theme_type_variation = "OkLabel" if result.ok else "ErrorLabel"
 
 
 ## Asks before a destructive action: a modal with the question, Cancel (focused) and ok_text in red.

@@ -23,6 +23,7 @@ Trainer="*res://scripts/trainer_service.gd"
 Audio="*res://scripts/audio_service.gd"
 Profile="*res://scripts/rider_profile.gd"
 Graphics="*res://scripts/graphics.gd"
+Notify="*res://scripts/notify.gd"
 
 [display]
 

@@ -14,7 +14,7 @@ var _distance: UI.Metric
 var _climbing: UI.Metric
 var _map: RouteDrawMap
 var _level: Label
-var _message: Label
+var _hint := ""  # the editor's own notification, cleared once a tap is accepted
 var _profile: ElevationProfile
 var _opened := false
 
@@ -43,14 +43,8 @@ func _ready() -> void:
 	_level.add_theme_color_override("font_outline_color", UI.C.bg)
 	_level.add_theme_constant_override("outline_size", 6)
 	_level.mouse_filter = MOUSE_FILTER_IGNORE
-	_message = UI.label(_map, "", "")
-	_message.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	_message.offset_top = -34
-	_message.offset_left = 10
-	_message.add_theme_color_override("font_color", UI.C.warn)
-	_message.add_theme_color_override("font_outline_color", UI.C.bg)
-	_message.add_theme_constant_override("outline_size", 6)
-	_message.mouse_filter = MOUSE_FILTER_IGNORE
+	_map.add_to_group("notify_anchor")  # hints sit at the bottom of the map
+	_map.set_meta("notify_side", "bottom")
 	_profile = ElevationProfile.new()
 	_profile.custom_minimum_size = Vector2(0, 30 if compact else 64)
 	box.add_child(_profile)
@@ -59,12 +53,12 @@ func _ready() -> void:
 	for b in [UI.button(bar, "Undo", _undo), UI.button(bar, "Clear", _clear), UI.button(bar, "Save", _save)]:
 		bar.move_child(b, main.get_index())
 	if not _draft.open():
-		_message.text = tr("Install a map pack with roads to draw routes. Older packs must be rebuilt.")
+		_say(tr("Install a map pack with roads to draw routes. Older packs must be rebuilt."))
 		return
 	if _id:
 		var saved := RouteLibrary.drawn(_id)
 		if saved.is_empty() or not _draft.restore(saved.track, saved.layout):
-			_message.text = tr("This route can't be read.")
+			_say(tr("This route can't be read."), "error")
 		else:
 			_name.text = saved.name
 	_map.tapped.connect(_on_tap)
@@ -93,15 +87,24 @@ func _on_view() -> void:
 
 func _on_tap(lat: float, lon: float) -> void:
 	var reason := _draft.add(lat, lon, _map.fine)
-	_message.text = tr(reason) if reason else ""
+	_say(tr(reason) if reason else "")
 	if not reason:
 		_dirty = true
 		_refresh()
 
 
+## Shows a hint or failure as a notification; "" takes back the editor's own one, never another screen's message.
+func _say(text: String, kind := "warn") -> void:
+	if text:
+		Notify.say(text, kind)
+	elif _hint and Notify.text == _hint:
+		Notify.clear()
+	_hint = text
+
+
 func _undo() -> void:
 	_draft.undo()
-	_message.text = ""
+	_say("")
 	_dirty = true
 	_refresh()
 
@@ -127,14 +130,14 @@ func _refresh() -> void:
 func _store() -> bool:
 	var name := _name.text.strip_edges()
 	if name == "":
-		_message.text = tr("Give the route a name.")
+		_say(tr("Give the route a name."))
 		return false
 	if _draft.legs.is_empty():
-		_message.text = tr("A route needs at least two points.")
+		_say(tr("A route needs at least two points."))
 		return false
 	var result := RouteLibrary.save_drawn(_id, name, _draft)
 	if not result.ok:
-		_message.text = result.message
+		_say(result.message, "error")
 		return false
 	_id = result.id
 	_dirty = false
@@ -152,7 +155,7 @@ func _ride() -> void:
 	RouteLibrary.selected = RouteLibrary.load_route(_id)
 	RouteLibrary.selected_id = _id
 	if RouteLibrary.selected == null:
-		_message.text = tr("This route can't be read.")
+		_say(tr("This route can't be read."), "error")
 		return
 	UI.go(get_tree(), "free_ride")
 

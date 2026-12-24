@@ -20,6 +20,7 @@ test: import
     godot --headless -s tests/run_tests.gd
     godot --headless -s tests/hud_fit_check.gd
     godot --headless -s tests/ui_check.gd
+    godot --headless -s tests/notify_check.gd
     godot --headless -s tests/world_load_check.gd
 
 # ERG check on the real trainer (ride it: see tests/trainer_check.gd)
