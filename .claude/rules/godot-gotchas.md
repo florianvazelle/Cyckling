@@ -12,3 +12,6 @@
 - `just test` runs `tests/run_tests.gd`, `tests/hud_fit_check.gd` and `tests/ui_check.gd`. The HUD fit check is the one that catches small-window overflow (593×356 logical).
 - Performance numbers come from `just bench low|medium|high`. Draw calls are 3D-only (visible plus shadow passes). On the dev machine's Intel HD 530, Low was about 130–150 draw calls on Chianti in Dec 2026, against a 150 budget.
 - Chianti is the only bundled route that crosses all four areas (fields, forest, vineyard, mountain). Alpe d'Huez and Mont Ventoux are mountain only.
+- In `-s` scripts, naming a class whose script uses autoloads fails to compile even for a static var (`RouteEditor.pending = ...`). Write `load("res://scenes/route_editor.gd").pending = ...`.
+- Headless `-s` windows use canvas_items stretch on a 1152×648 base, so `root.size = ...` changes only the physical size and `root.push_input` clicks land scaled, missing their target. Set `root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED` before `root.size` in click tests (`tests/notify_check.gd`).
+

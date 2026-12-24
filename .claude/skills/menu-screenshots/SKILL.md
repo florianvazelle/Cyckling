@@ -29,3 +29,10 @@ A scratch scene is a 12-line `.tscn` whose root `Control` (anchors full rect) po
 - To read a capture, open the PNG with Read. ImageMagick isn't installed; for a contact sheet, use `world-screenshots/scripts/sheet.py`.
 - Screens that open the devices screen start a real Bluetooth search, which is harmless.
 - A capture shows your profile's real state (for example the unfinished-ride recovery modal). Never press anything that writes data.
+
+Special captures (write a scratch `-s` script in the scratchpad from `capture.gd`):
+- **A notification:** `Notify` is a CanvasLayer on the root, so it never shows in the SubViewport. Do `root.get_node("Notify").reparent(view)` before adding the screen, then `Notify.say(...)` (for the ride HUD, `screen.flash(text, s)`).
+- **Route editor with a route:** `load("res://scenes/route_editor.gd").pending = {"id": id}` before instantiating (not `RouteEditor.pending`: compile error in `-s`), then wait about 8 s for map tiles. The rider's drawn routes are in `user://routes/index.json` (ids `drawn-...`); it needs a format 2 pack in `user://packs`. Opening only reads; never call Save.
+- **PNG to JPEG** for README and website: `godot --headless -s .claude/skills/design-canvas-sync/scripts/to_jpg.gd -- <src dir> <dst dir> name:out ...`.
+- **Checking numbered boxes** for the user guide: no PIL or ImageMagick here. Draw the rects with `Image.fill_rect` in a tiny `-s` script and Read the PNG.
+
