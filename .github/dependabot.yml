@@ -1,0 +1,37 @@
+# No gradle entry: the versions in native/android-ble must match Godot's Android template
+# (android/build/config.gradle) and GODOT_VERSION, so they only move with a Godot upgrade.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directories:
+      - /native/ble
+      - /native/router
+      - /native/ridepack
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # Major updates get their own pull request.
+    groups:
+      cargo:
+        update-types: [minor, patch]
+
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      flake:
+        patterns: ["*"]
