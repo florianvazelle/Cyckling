@@ -1,6 +1,6 @@
-# Builds the NativeBle GDExtension (native/ble) for each desktop platform, and the RoadRouter GDExtension
-# (native/router) for each desktop platform and Android.
-# Download the artifacts into bin/ before exporting the Windows or macOS presets.
+# Builds the NativeBle GDExtension (native/ble) for Linux and Windows, and the RoadRouter GDExtension
+# (native/router) for Linux, Windows and Android. The macOS libraries are built by build.yml (native-macos).
+# Download the artifacts into bin/ before exporting the Windows preset.
 # Called by build.yml on every push; can still be run alone by hand.
 name: native-ble
 
@@ -21,8 +21,6 @@ jobs:
             artifact: libroulibrr_ble.so
           - os: windows-latest
             artifact: roulibrr_ble.dll
-          - os: macos-latest
-            artifact: libroulibrr_ble.dylib
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -34,7 +32,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: stable
-          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: native/ble
@@ -42,17 +39,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
       - name: Build
-        if: matrix.os != 'macos-latest'
         run: cargo build --release
-      - name: Build universal macOS library
-        if: matrix.os == 'macos-latest'
-        run: |
-          cargo build --release --target aarch64-apple-darwin
-          cargo build --release --target x86_64-apple-darwin
-          mkdir -p target/release
-          lipo -create -output target/release/libroulibrr_ble.dylib \
-            target/aarch64-apple-darwin/release/libroulibrr_ble.dylib \
-            target/x86_64-apple-darwin/release/libroulibrr_ble.dylib
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.artifact }}
@@ -67,8 +54,6 @@ jobs:
             artifact: libroulibrr_router.so
           - os: windows-latest
             artifact: roulibrr_router.dll
-          - os: macos-latest
-            artifact: libroulibrr_router.dylib
           - os: ubuntu-latest
             artifact: libroulibrr_router.android
             android: true
@@ -83,7 +68,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: stable
-          targets: ${{ matrix.android && 'aarch64-linux-android,x86_64-linux-android' || matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.android && 'aarch64-linux-android,x86_64-linux-android' || '' }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: native/router
@@ -92,17 +77,8 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && !matrix.android
         run: cargo test --release
       - name: Build
-        if: matrix.os != 'macos-latest' && !matrix.android
+        if: ${{ !matrix.android }}
         run: cargo build --release
-      - name: Build universal macOS library
-        if: matrix.os == 'macos-latest'
-        run: |
-          cargo build --release --target aarch64-apple-darwin
-          cargo build --release --target x86_64-apple-darwin
-          mkdir -p target/release
-          lipo -create -output target/release/libroulibrr_router.dylib \
-            target/aarch64-apple-darwin/release/libroulibrr_router.dylib \
-            target/x86_64-apple-darwin/release/libroulibrr_router.dylib
       - name: Build for Android
         if: matrix.android
         run: |

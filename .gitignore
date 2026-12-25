@@ -9,6 +9,9 @@ native/android-ble/build/
 native/android-ble/.gradle/
 native/android-ble/local.properties
 
+# Python
+__pycache__/
+
 # Android signing keys (tools/make_release_keystore.sh keeps them in ~/.android)
 *.keystore
 *.jks

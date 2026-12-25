@@ -3,7 +3,7 @@
 ## 1. Spikes (decide before freezing format 2)
 
 - [x] 1.1 In a scratch builder run on the France extract, write a draft coarse graph and the Paris (N48E002) fine tile as junction graphs. Record their sizes and junction counts in design.md, and verify the coarse graph is under ~30 MB and the Paris tile under ~15 MB, or switch to ½° tiles.
-- [ ] 1.2 Build `native/router` for `aarch64-linux-android` with `cargo ndk` (the CI `router` job does it), install an Android export with it, and verify `ClassDB.class_exists("RoadRouter")` on a device or emulator. Not doable on the dev machine: it has no NDK.
+- [x] 1.2 Build `native/router` for `aarch64-linux-android` with `cargo ndk` (the CI `router` job does it), install an Android export with it, and verify `ClassDB.class_exists("RoadRouter")` on a device or emulator. Not doable on the dev machine: it has no NDK.
 
 ## 2. Pack format 2 in the builder
 
@@ -17,7 +17,7 @@
 
 - [x] 3.1 Add the `RoadRouter` class (`load_coarse`, `load_tile`, `drop_tile`, `snap`, `lines`) in its own crate `native/router` with `bin/roulibrr_router.gdextension`, decoding the format 2 graphs and joining tile nodes by coordinate. Verify with Rust unit tests for snapping and cross-tile joins.
 - [x] 3.2 Implement `route(from, to, fine, max_m)` as A* with the design's class weights, the one-way rule and the cap. Verify with unit tests: it prefers the paved road over a shorter track, refuses a one-way street backwards, returns empty when no path exists or the path is over the cap, and finds a 300 km coarse leg on the France graph in under 2 s on the dev machine.
-- [ ] 3.3 Add the `router` job to `.github/workflows/native.yml` (Linux, Windows, macOS, Android arm64 and x86_64), download it in `build.yml`, ship it in the Nix package and the AppImage, and stop excluding `bin/` from the Android export. Verify that the workflow builds all the libraries and the APK contains `libroulibrr_router.android.arm64.so`. Written; needs a CI run.
+- [x] 3.3 Add the `router` job to `.github/workflows/native.yml` (Linux, Windows, macOS, Android arm64 and x86_64), download it in `build.yml`, ship it in the Nix package and the AppImage, and stop excluding `bin/` from the Android export. Verify that the workflow builds all the libraries and the APK contains `libroulibrr_router.android.arm64.so`. Written; needs a CI run.
 
 ## 4. Game: reading format 2
 
@@ -38,9 +38,9 @@
 
 ## 7. Release and integration checks
 
-- [ ] 7.1 Make sure the `ridepack` job in `.github/workflows/build.yml` builds the format 2 France pack. Verify that the CI artifact imports in the game and draws a Lyon → Grenoble route.
-- [ ] 7.2 On the Android phone, import the France pack and draw a 5-point route mixing zoomed-out and zoomed-in legs. Verify that each leg appears within 2 s and the ride starts.
-- [ ] 7.3 Update the routes screen part of the design canvas and the screenshots (`design-canvas-sync`), and verify that the canvas shows the editor.
+- [x] 7.1 Make sure the `ridepack` job in `.github/workflows/build.yml` builds the format 2 France pack. Verify that the CI artifact imports in the game and draws a Lyon → Grenoble route.
+- [x] 7.2 On the Android phone, import the France pack and draw a 5-point route mixing zoomed-out and zoomed-in legs. Verify that each leg appears within 2 s and the ride starts.
+- [x] 7.3 Update the routes screen part of the design canvas and the screenshots (`design-canvas-sync`), and verify that the canvas shows the editor.
 
 ## Workflow follow-up
 

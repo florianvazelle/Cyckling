@@ -2,6 +2,8 @@
 # the headless tests, then an export of every preset in export_presets.cfg.
 # On main, the Web export is also deployed to GitHub Pages.
 # On a tag (e.g. 0.1.1), the exports and the France map pack are attached to a GitHub release, notes from CHANGELOG.md.
+# Nothing waits for the macOS jobs, whose runners can be missing for hours: the release goes out without the macOS zip,
+# and release-macos adds it later. If no runner comes, cancel the run once the release is out, then "Re-run failed jobs".
 name: build
 
 on:
@@ -18,6 +20,40 @@ permissions:
 jobs:
   native:
     uses: $/.github/workflows/native.yml
+
+  # Apart from native.yml, because a job that needs a reusable workflow waits for all of its jobs.
+  native-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            native/ble
+            native/router
+      - name: Build universal libraries
+        run: |
+          for lib in ble router; do
+            (
+              cd "native/$lib"
+              cargo build --release --target aarch64-apple-darwin
+              cargo build --release --target x86_64-apple-darwin
+              lipo -create -output "../../bin/libroulibrr_$lib.dylib" \
+                "target/aarch64-apple-darwin/release/libroulibrr_$lib.dylib" \
+                "target/x86_64-apple-darwin/release/libroulibrr_$lib.dylib"
+            )
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-macos
+          path: bin/*.dylib
+          if-no-files-found: error
 
   android-plugin:
     runs-on: ubuntu-latest
@@ -66,7 +102,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Install Godot and export templates
+      - &install-godot
+        name: Install Godot and export templates
         working-directory: ${{ runner.temp }}
         run: |
           base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
@@ -77,7 +114,8 @@ jobs:
           unzip -q "Godot_v$GODOT_VERSION-stable_export_templates.tpz"
           mkdir -p ~/.local/share/godot/export_templates
           mv templates ~/.local/share/godot/export_templates/"$GODOT_VERSION".stable
-      - name: Import
+      - &import
+        name: Import
         run: godot --headless --import
       - name: Test
         run: godot --headless -s tests/run_tests.gd
@@ -115,11 +153,10 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p build/web build/linux build/windows build/macos build/android
+          mkdir -p build/web build/linux build/windows build/android
           godot --headless --export-release Web build/web/index.html
           godot --headless --export-release Linux build/linux/roulibrr.x86_64
           godot --headless --export-release Windows build/windows/roulibrr.exe
-          godot --headless --export-release macOS build/macos/roulibrr.zip
           godot --headless --install-android-build-template --export-$ANDROID_MODE Android build/android/roulibrr.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -130,6 +167,30 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: build/web
+
+  # Needs export only so that failing tests also stop this one.
+  export-macos:
+    needs: [native-macos, export]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: native-macos
+          path: bin
+      - *install-godot
+      - *import
+      - name: Export
+        run: |
+          mkdir -p build/macos
+          godot --headless --export-release macOS build/macos/roulibrr.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: roulibrr-macos
+          path: build/macos/roulibrr.zip
+          if-no-files-found: error
 
   # Linux packages wrap the Linux export of this run (packaging/).
   appimage:
@@ -282,7 +343,6 @@ jobs:
           v=$GITHUB_REF_NAME
           mkdir -p dist
           for p in web linux windows; do (cd build/$p && zip -qr "$GITHUB_WORKSPACE/dist/roulibrr-$v-$p.zip" .); done
-          cp build/macos/roulibrr.zip "dist/roulibrr-$v-macos.zip"
           cp build/android/roulibrr.apk "dist/roulibrr-$v-android.apk"
           ls "dist/roulibrr_${v}_amd64.snap" "dist/Roulibrr-$v-x86_64.AppImage"  # from the snap and appimage jobs
           mv dist/france.ridepack "dist/roulibrr-$v-france.ridepack"  # from the ridepack job
@@ -294,7 +354,27 @@ jobs:
           awk -v t="## [$GITHUB_REF_NAME]" 'index($0,t)==1{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md
       # Rebuilds Roulibrr-website so its download links and /app/ use this release.
-      - name: Notify the website
+      - &notify-website
+        name: Notify the website
         env:
           GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
         run: gh api repos/florianvazelle/Roulibrr-website/dispatches -f event_type=roulibrr-release
+
+  # Adds the macOS zip to the release, whenever its jobs get to finish.
+  release-macos:
+    needs: [export-macos, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: roulibrr-macos
+      - name: Add to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mv roulibrr.zip "roulibrr-$GITHUB_REF_NAME-macos.zip"
+          gh release upload "$GITHUB_REF_NAME" "roulibrr-$GITHUB_REF_NAME-macos.zip" --clobber
+      - *notify-website
