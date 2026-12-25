@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.0] - 2026-12-25
+
+### Added
+- Route editor: draw your own route on the real roads of a map pack, with its
+  distance, climbing and elevation profile. Not on the web. Map packs built
+  before this version still give the terrain, but must be rebuilt to draw on.
+- A ready-made France map pack, attached to each release.
+- German, Spanish, Italian, Portuguese and Dutch.
+- User guide button on Home.
+
+### Changed
+- Results and trainer messages now show as notifications on every screen.
+- Controls have names for screen readers, and text has more contrast.
+- Builds are about 30 MB smaller.
+- On computers, the two halves of a Zwift Click v2 are listed as left and right.
+
+### Fixed
+- A ride could fail to save when the history held an unreadable date.
+- Time spent stopped before holding Finish no longer counts in the ride.
+- On computers, a device search could fail when another was still running.
+
 ## [0.2.1] - 2026-12-23
 
 ### Changed
@@ -50,6 +71,7 @@
 
 - First release.
 
+[0.3.0]: https://github.com/florianvazelle/Roulibrr/compare/0.2.1...0.3.0
 [0.2.1]: https://github.com/florianvazelle/Roulibrr/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/florianvazelle/Roulibrr/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/florianvazelle/Roulibrr/compare/0.1.1...0.1.2

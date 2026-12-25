@@ -32,6 +32,7 @@ func _init(backend: BleBackend, device_id: String, device_name: String, device_s
 	_backend.subscribe(id, _service, ASYNC)
 	_backend.subscribe(id, _service, SYNC_TX)
 	_backend.write(id, _service, SYNC_RX, PackedByteArray(RIDE_ON))
+	print("[click-debug] %s connected, service %s, services %s" % [id.right(5), _service, services])  # TEMP
 
 
 func kind_label() -> String:
@@ -39,6 +40,7 @@ func kind_label() -> String:
 
 
 func on_notified(_characteristic: String, bytes: PackedByteArray) -> void:
+	print("[click-debug] %s %s %s -> %s" % [id.right(5), _characteristic, bytes.hex_encode(), actions(bytes)])  # TEMP: remove after the Click diagnosis
 	if bytes.slice(0, 8) == PackedByteArray(RIDE_ON + CLICK_V2_ANSWER):
 		_backend.write(id, _service, SYNC_RX, PackedByteArray(CLICK_V2_START))
 		return

@@ -1,0 +1,6 @@
+- Route editor: draw your own route on the real roads of a map pack
+- Ready-made France map pack on the releases page
+- German, Spanish, Italian, Portuguese and Dutch
+- Notifications on every screen, and a user guide button on Home
+- Better contrast and screen reader names, smaller download
+- Fixed a ride that could fail to save, and stopped time counted at the end

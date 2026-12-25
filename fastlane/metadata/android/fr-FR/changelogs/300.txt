@@ -1,0 +1,6 @@
+- Éditeur de parcours : tracez votre parcours sur les vraies routes d'une carte
+- Carte de France prête à l'emploi sur la page des versions
+- Allemand, espagnol, italien, portugais et néerlandais
+- Notifications sur tous les écrans, bouton Guide d'utilisation sur l'accueil
+- Meilleur contraste, noms pour les lecteurs d'écran, téléchargement allégé
+- Corrigé : sortie parfois non enregistrée, temps d'arrêt final compté
