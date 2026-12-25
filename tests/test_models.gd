@@ -75,6 +75,12 @@ func test_uvs_inside_the_atlas(t) -> void:
 			t.check(outside == 0, "%s has %d UVs outside the atlas" % [name, outside])
 
 
+## The game draws every world model with the shared atlas: an image inside a .glb would only add a copy to the build.
+func test_models_carry_no_images(t) -> void:
+	for file in DirAccess.get_files_at("res://assets/models"):
+		t.check(not file.contains("_atlas.png"), "%s is a copy of the atlas" % file)
+
+
 func test_every_prop_has_a_budget(t) -> void:
 	for name in Areas.prop_names():
 		t.check(BUDGETS.has(name), "%s has no triangle budget" % name)

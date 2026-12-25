@@ -299,7 +299,8 @@ def world_export(name, fit=None, far=None, wind=1.0, ao=True):
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f"{out_dir}/{name}.glb", export_format="GLB", use_selection=True,
-                              export_apply=True, export_vertex_color="ACTIVE")
+                              export_apply=True, export_vertex_color="ACTIVE",
+                              export_image_format="NONE")  # Scenery.mesh_of adds the atlas: a copy per model is 30 MB
     print("exported", name)
     if thumbs:
         thumbnail(obj, f"{thumbs}/{name}.png")
